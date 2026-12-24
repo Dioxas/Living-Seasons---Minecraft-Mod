@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "dev.livingseasons.mixin.client",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractSoundInstanceMixin",
+		"AtmosphericFogEnvironmentMixin",
+		"BiomeMixin",
+		"ClientLevelMixin",
+		"CreateWorldMoreTabMixin",
+		"CreateWorldScreenMixin",
+		"FallingParticlesLeavesBlockMixin",
+		"FoxRendererMixin",
+		"LivingEntityMixin",
+		"RabbitRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

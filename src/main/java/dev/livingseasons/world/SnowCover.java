@@ -126,13 +126,16 @@ public final class SnowCover {
 		int leaves = pile.getValue(LeafPileBlock.LAYERS);
 		int ours = tracked.get(Tracked.PILE, AT);
 		tracked.put(Tracked.PILE, AT, 0);
-		if (leaves > 1) {
+		// Something that stood here before the leaves is worth more than the leaves.
+		BlockState before = tracked.original(AT);
+		boolean keepLeaves = leaves > 1 && (before == null || ModBlocks.isPile(before));
+		if (keepLeaves) {
 			tracked.setOriginal(AT, pile.setValue(LeafPileBlock.LAYERS, leaves - 1));
 		}
 		int snow = Math.clamp(leaves / 2, 1, FULL);
 		Edits.set(level, AT, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, snow));
 		tracked.put(Tracked.SNOW, AT, snow);
-		if (leaves > 1 && ours > 0) {
+		if (keepLeaves && ours > 0) {
 			tracked.put(Tracked.BURIED_PILE, AT, Math.min(ours, leaves - 1));
 		}
 		Edits.setSnowyBelow(level, BELOW, AT, true);

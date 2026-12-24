@@ -230,7 +230,7 @@ def cube(low, high, texture, cull=True, faces="north south east west up down"):
           "west": [z0, 16 - y1, z1, 16 - y0], "up": [x0, z0, x1, z1], "down": [x0, 16 - z1, x1, 16 - z0]}
     result = {}
     for face in faces.split():
-        result[face] = {"uv": uv[face], "texture": texture}
+        result[face] = {"uv": [min(16, max(0, v)) for v in uv[face]], "texture": texture}
         if cull:
             result[face]["cullface"] = face
     return {"from": low, "to": high, "faces": result}
@@ -287,11 +287,27 @@ def flat(name):
     model(f"item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{name}"}})
 
 
+def worn_hat():
+    """The hat on a head, which fills 1.6 to 14.4 in every direction. The brim ends well above the eyes."""
+    def box(low, high, side, top):
+        faces = {f: {"uv": side, "texture": "#hat"} for f in ("north", "south", "east", "west")}
+        faces |= {f: {"uv": top, "texture": "#hat"} for f in ("up", "down")}
+        return {"from": low, "to": high, "faces": faces}
+
+    model("item/straw_hat_worn", {"textures": {"hat": f"{MOD}:item/straw_hat_worn", "particle": f"{MOD}:item/straw_hat_worn"}, "elements": [
+        box([-3.6, 11, -3.6], [19.6, 12, 19.6], [0, 0, 13, 0.5], [0, 0, 13, 13]),
+        box([0.4, 12, 0.4], [15.6, 14, 15.6], [0, 14, 9, 16], [1, 1, 10, 10]),
+        box([0.6, 14, 0.6], [15.4, 17, 15.4], [1, 1, 10, 3], [1, 1, 10, 10]),
+        box([2.2, 17, 2.2], [13.8, 18.4, 13.8], [1, 3, 8, 4], [2, 2, 9, 9])]})
+
+
 def items():
     seasons = ["spring", "summer", "autumn", "winter"]
     for name in ["straw_hat", "water_flask", "water_flask_empty", "freezing_bag", "freezing_bag_thawed"] + [f"season_calendar_{s}" for s in seasons]:
         flat(name)
-    item("straw_hat", plain("item/straw_hat"))
+    item("straw_hat", {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [
+        {"when": "head", "model": plain("item/straw_hat_worn")}], "fallback": plain("item/straw_hat")})
+    worn_hat()
     item("water_flask", {"type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{MOD}:sips",
                          "on_true": plain("item/water_flask"), "on_false": plain("item/water_flask_empty")})
     item("freezing_bag", {"type": "minecraft:condition", "property": f"{MOD}:frozen",

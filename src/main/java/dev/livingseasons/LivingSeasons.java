@@ -5,6 +5,7 @@ import dev.livingseasons.command.SeasonsCommand;
 import dev.livingseasons.net.Net;
 import dev.livingseasons.registry.ModBlocks;
 import dev.livingseasons.registry.ModItems;
+import dev.livingseasons.registry.ModParticles;
 import dev.livingseasons.registry.ModSounds;
 import dev.livingseasons.season.SeasonServer;
 import dev.livingseasons.settings.WorldSettings;
@@ -24,6 +25,7 @@ public final class LivingSeasons implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModSounds.register();
+		ModParticles.register();
 		ModBlocks.register();
 		ModItems.register();
 		Body.register();

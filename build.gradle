@@ -8,6 +8,11 @@ base { archivesName = 'living-seasons' }
 loom {
 	splitEnvironmentSourceSets()
 
+	runs.configureEach {
+		vmArg '-Xmx2g'
+		vmArg "-Dliving_seasons.parts=${providers.gradleProperty('parts').getOrElse('')}"
+	}
+
 	mods {
 		"living_seasons" {
 			sourceSet sourceSets.main
@@ -24,10 +29,25 @@ fabricApi {
 	}
 }
 
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Only for its entry point; the mod runs without it.
+	clientCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }

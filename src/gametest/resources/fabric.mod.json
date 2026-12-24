@@ -12,6 +12,9 @@
 			"dev.livingseasons.world.ItemTests",
 			"dev.livingseasons.world.SettingsTests",
 			"dev.livingseasons.world.YearTests"
+		],
+		"fabric-client-gametest": [
+			"dev.livingseasons.client.ClientTest"
 		]
 	},
 	"depends": {

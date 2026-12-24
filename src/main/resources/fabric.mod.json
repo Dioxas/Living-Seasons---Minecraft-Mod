@@ -10,10 +10,15 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["dev.livingseasons.LivingSeasons"],
-		"client": ["dev.livingseasons.client.LivingSeasonsClient"]
+		"client": ["dev.livingseasons.client.LivingSeasonsClient"],
+		"modmenu": ["dev.livingseasons.client.screen.ModMenuEntry"]
 	},
 	"mixins": [
-		"living_seasons.mixins.json"
+		"living_seasons.mixins.json",
+		{
+			"config": "living_seasons.client.mixins.json",
+			"environment": "client"
+		}
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
