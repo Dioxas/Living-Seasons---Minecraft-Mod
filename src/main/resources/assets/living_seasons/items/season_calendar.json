@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "living_seasons:season",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "living_seasons:item/season_calendar_spring"
+    },
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "living_seasons:item/season_calendar_spring"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "living_seasons:item/season_calendar_summer"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "living_seasons:item/season_calendar_autumn"
+        }
+      },
+      {
+        "threshold": 3.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "living_seasons:item/season_calendar_winter"
+        }
+      }
+    ]
+  }
+}

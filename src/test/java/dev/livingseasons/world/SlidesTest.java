@@ -1,0 +1,119 @@
+package dev.livingseasons.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class SlidesTest {
+	private static final int SIZE = 64;
+	private static final int LIMIT = 100_000;
+
+	private static final class Field implements Slides.Grid {
+		final int[][] ground = new int[SIZE][SIZE];
+		final int[][] snow = new int[SIZE][SIZE];
+
+		private boolean inside(int x, int z) {
+			return x >= 0 && z >= 0 && x < SIZE && z < SIZE;
+		}
+
+		@Override
+		public int height(int x, int z) {
+			return inside(x, z) ? ground[x][z] + snow[x][z] : Slides.UNKNOWN;
+		}
+
+		@Override
+		public int loose(int x, int z, int enough) {
+			return Math.min(enough, snow[x][z]);
+		}
+
+		@Override
+		public boolean move(int fromX, int fromZ, int toX, int toZ) {
+			snow[fromX][fromZ]--;
+			snow[toX][toZ]++;
+			return true;
+		}
+
+		int total() {
+			int sum = 0;
+			for (int[] row : snow) {
+				for (int layers : row) {
+					sum += layers;
+				}
+			}
+			return sum;
+		}
+	}
+
+	private static int settle(Slides slides, Field field) {
+		int moves = 0;
+		int steps = 0;
+		while (!slides.isEmpty()) {
+			if (slides.step(field, 13, 4, LIMIT)) {
+				moves++;
+			}
+			assertTrue(++steps < 5_000_000, "the queue must empty");
+		}
+		return moves;
+	}
+
+	@Test
+	void twelveLayersHoldAndThirteenSlide() {
+		Field field = new Field();
+		Slides slides = new Slides();
+		field.snow[30][30] = 12;
+		slides.check(30, 30, LIMIT);
+		assertEquals(0, settle(slides, field));
+		field.snow[30][30] = 13;
+		slides.check(30, 30, LIMIT);
+		assertEquals(1, settle(slides, field));
+		assertEquals(12, field.snow[30][30]);
+	}
+
+	@Test
+	void largePileSettlesWithoutLosingSnow() {
+		Field field = new Field();
+		field.snow[32][32] = 4000;
+		Slides slides = new Slides();
+		slides.check(32, 32, LIMIT);
+		assertTrue(settle(slides, field) > 1000);
+		assertEquals(4000, field.total());
+		for (int x = 1; x < SIZE - 1; x++) {
+			for (int z = 1; z < SIZE - 1; z++) {
+				if (field.snow[x][z] >= 4) {
+					for (int dx = -1; dx <= 1; dx++) {
+						for (int dz = -1; dz <= 1; dz++) {
+							assertTrue(field.height(x, z) - field.height(x + dx, z + dz) < 13);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	@Test
+	void cliffsKeepAThinCover() {
+		Field field = new Field();
+		for (int x = 0; x < 32; x++) {
+			java.util.Arrays.fill(field.ground[x], 200);
+			java.util.Arrays.fill(field.snow[x], 3);
+		}
+		Slides slides = new Slides();
+		for (int z = 0; z < SIZE; z++) {
+			slides.check(31, z, LIMIT);
+		}
+		assertEquals(0, settle(slides, field));
+	}
+
+	@Test
+	void queueRespectsItsLimit() {
+		Slides slides = new Slides();
+		for (int i = 0; i < 100; i++) {
+			slides.check(i, 0, 10);
+		}
+		assertEquals(10, slides.size());
+		slides.clear();
+		assertFalse(!slides.isEmpty());
+	}
+}

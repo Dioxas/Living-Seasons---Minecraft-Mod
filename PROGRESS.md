@@ -1,0 +1,22 @@
+# Progress
+
+- [x] Project setup, documents, build
+- [x] Settings registry, files, sync, commands, game rules
+- [x] Calendar, day length, weather, climate groups
+- [x] Wind, rooms, scheduler, block tracking
+- [x] Body temperature, heat sources, effects (server)
+- [x] Leaf piles: falling, drift, trail, sinking, rot
+- [x] Snow, paths, avalanches, roofs, lake ice, icicles, blizzards, greenhouse (server)
+- [x] Melt, rivers, mud, flowers, mushrooms, animals (server)
+- [x] Drought, wildfires, scorched grass (server)
+- [x] Items, machines, recipes, tags, loot tables
+- [x] English and Portuguese texts
+- [ ] Leaf tint, bare trees, smooth piles, grass tint
+- [ ] Particles, fog, sounds, footprints, white coats
+- [ ] Thermometer and overlays
+- [ ] Calendar screen
+- [ ] Settings screen, presets, world creation
+- [ ] Textures, reviewed twice
+- [ ] Performance measured
+- [ ] Simulated year, dedicated server, client start
+- [ ] Publishing files, SETTINGS.md, release jar

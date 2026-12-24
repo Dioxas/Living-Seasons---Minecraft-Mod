@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:leather"
+  ],
+  "category": "equipment",
+  "result": {
+    "id": "living_seasons:water_flask"
+  }
+}

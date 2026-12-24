@@ -1,0 +1,97 @@
+{
+  "avalanche": {
+    "subtitle": "subtitles.living_seasons.avalanche",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity.ravager.step",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "roof_creak": {
+    "subtitle": "subtitles.living_seasons.roof_creak",
+    "sounds": [
+      {
+        "name": "minecraft:entity.creaking.sway",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:entity.creaking.twitch",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.wooden_door.open",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "roof_collapse": {
+    "subtitle": "subtitles.living_seasons.roof_collapse",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.break_wooden_door",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "ice_crack": {
+    "subtitle": "subtitles.living_seasons.ice_crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.brittle_ice.crack",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "ice_break": {
+    "subtitle": "subtitles.living_seasons.ice_break",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "blizzard": {
+    "subtitle": "subtitles.living_seasons.blizzard",
+    "sounds": [
+      {
+        "name": "minecraft:item.elytra.flying",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "heartbeat": {
+    "subtitle": "subtitles.living_seasons.heartbeat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ]
+  }
+}

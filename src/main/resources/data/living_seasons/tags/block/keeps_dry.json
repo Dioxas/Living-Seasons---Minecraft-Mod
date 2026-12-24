@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:farmland",
+    "minecraft:dirt_path",
+    "#minecraft:rails",
+    "#minecraft:wool_carpets",
+    "#minecraft:slabs",
+    "#minecraft:stairs",
+    "#minecraft:planks",
+    "#minecraft:concrete",
+    "#minecraft:stone_bricks",
+    "minecraft:redstone_wire",
+    "minecraft:cobblestone",
+    "minecraft:bricks"
+  ]
+}

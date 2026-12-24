@@ -1,0 +1,242 @@
+# id | English name | English description | Portuguese name | Portuguese description
+# S = one setting per season, C = one per climate group, E = an effect (last two fields: what the strength means)
+calendar.season_length|Season length|Days in each season. Always a multiple of three, because every season has three stages.|Duração da estação|Dias de cada estação. É sempre um múltiplo de três, porque cada estação tem três fases.
+calendar.start_season|Starting season|The season a new world begins in.|Estação inicial|A estação em que um mundo novo começa.
+calendar.freeze_season|Stop the calendar|The date stands still, so the current season lasts forever.|Parar o calendário|A data fica parada e a estação atual dura para sempre.
+S calendar.season_enabled|Season happens|Switched off, the calendar skips this season.|Estação ativa|Se estiver desligada, o calendário salta esta estação.
+calendar.day_length|Changing day length|Days get longer in summer and shorter in winter. A full day always lasts 20 minutes.|Duração do dia variável|Os dias ficam maiores no verão e menores no inverno. Um dia completo dura sempre 20 minutos.
+S calendar.daylight|Daylight|Share of the day with the sun up, in the middle of the season.|Luz do dia|Parte do dia com sol, a meio da estação.
+C climate.behaviour|Behaves like|Which climate these biomes follow. It decides whether snow falls and lakes freeze.|Comporta-se como|O clima que estes biomas seguem. Decide se neva e se os lagos gelam.
+C climate.offset|Temperature difference|How much warmer or colder these biomes are than plains.|Diferença de temperatura|Quanto estes biomas são mais quentes ou mais frios do que as planícies.
+C climate.season_strength|Strength of the seasons|How much the temperature changes over the year. At 0% it stays the same.|Força das estações|Quanto a temperatura muda ao longo do ano. Com 0% fica sempre igual.
+S climate.air_temperature|Air temperature|Daytime temperature in plains, in the middle of the season.|Temperatura do ar|Temperatura de dia nas planícies, a meio da estação.
+climate.altitude|Colder at height|Mountains are colder than valleys.|Mais frio em altitude|As montanhas são mais frias do que os vales.
+climate.altitude_drop|Cooling with height|How much colder it gets for every 100 blocks above the sea.|Arrefecimento com a altitude|Quanto arrefece por cada 100 blocos acima do mar.
+climate.night_drop|Cooling at night|How much colder nights are than days.|Arrefecimento noturno|Quanto as noites são mais frias do que os dias.
+climate.snow_below|Snow line|Below this air temperature it snows instead of raining, and outdoor crops stop growing.|Limite da neve|Abaixo desta temperatura do ar neva em vez de chover, e as plantações ao ar livre param de crescer.
+climate.weather|Seasonal weather|How often it rains, storms or snows depends on the season. Off means vanilla weather.|Tempo sazonal|A frequência de chuva, trovoada e neve depende da estação. Desligado, o tempo é o do jogo original.
+S climate.rain|Rain and snow|Share of the time with rain or snow.|Chuva e neve|Parte do tempo com chuva ou neve.
+S climate.thunder|Thunderstorms|Chance that a rain shower becomes a thunderstorm.|Trovoadas|Probabilidade de um aguaceiro se tornar trovoada.
+S climate.snowfall|Snowfall|How heavily it snows when it is cold enough.|Queda de neve|Intensidade da neve quando está frio suficiente.
+body.enabled|Body temperature|You can get too cold or too hot. Also the game rule living_seasons:body_temperature.|Temperatura corporal|Podes ficar com demasiado frio ou calor. É também a regra living_seasons:body_temperature.
+body.cold|Cold|Cold air lowers your body temperature.|Frio|O ar frio baixa a tua temperatura corporal.
+body.heat|Heat|Hot sun raises your body temperature.|Calor|O sol forte sobe a tua temperatura corporal.
+body.normal|Normal temperature|The body temperature you return to when you are comfortable.|Temperatura normal|A temperatura a que voltas quando estás confortável.
+body.cooling_speed|Cooling speed|How quickly you get cold.|Velocidade a arrefecer|A rapidez com que ficas com frio.
+body.heating_speed|Heating speed|How quickly you get hot.|Velocidade a aquecer|A rapidez com que ficas com calor.
+body.recovery_speed|Recovery speed|How quickly you return to normal once you are safe.|Velocidade de recuperação|A rapidez com que voltas ao normal quando estás a salvo.
+body.comfort_low|Coldest comfortable air|Colder air than this starts to cool you down.|Ar mais frio confortável|Abaixo desta temperatura do ar começas a arrefecer.
+body.comfort_high|Hottest comfortable air|Hotter air than this starts to heat you up.|Ar mais quente confortável|Acima desta temperatura do ar começas a aquecer.
+body.night_cooling|Cold nights|How much faster you cool down at night.|Noites frias|Quanto mais depressa arrefeces à noite.
+body.blizzard_cooling|Cold blizzards|How much faster you cool down in a blizzard.|Nevascas frias|Quanto mais depressa arrefeces numa nevasca.
+body.freezing_effect|Freezing effect|How much faster you cool down under the vanilla freezing effect.|Efeito de congelamento|Quanto mais depressa arrefeces com o efeito de congelamento do jogo.
+body.room_cooling|Unheated rooms|How fast you cool down in a room without heat, compared to outdoors.|Divisões sem aquecimento|A que velocidade arrefeces numa divisão sem aquecimento, em comparação com o exterior.
+body.shade_relief|Shade|How much cooler it feels out of the sun.|Sombra|Quanto parece mais fresco fora do sol.
+body.water_relief|Water|How much cooler it feels while you are in water.|Água|Quanto parece mais fresco dentro de água.
+body.hot_room|Hot rooms|The body temperature that rooms in hot biomes hold in summer without a cooler.|Divisões quentes|A temperatura corporal nas divisões de biomas quentes, no verão, sem refrigerador.
+body.rain_chill|Rain|How much cooler it feels while you stand in the rain.|Chuva|Quanto parece mais fresco à chuva.
+body.mild_season_limit|Mild cold limit|Before Mid Winter, cold in mild biomes never takes you below this. It slows you but does not kill.|Limite do frio ligeiro|Antes de Meados do Inverno, o frio nos biomas amenos nunca te leva abaixo disto. Abranda-te mas não mata.
+body.underground|Safe underground|Deep below the surface it is neither hot nor cold.|Seguro no subsolo|Bem abaixo da superfície não faz frio nem calor.
+body.underground_depth|Safe depth|How far below the surface you have to be.|Profundidade segura|A que distância da superfície tens de estar.
+E effects.cold_mining|Cold: slow mining|You mine more slowly.|Frio: escavação lenta|Escavas mais devagar.|How much slower at its worst.|Quanto mais lento no pior caso.
+E effects.cold_hunger|Cold: hunger|You get hungry faster.|Frio: fome|Ficas com fome mais depressa.|Extra exhaustion per second.|Exaustão adicional por segundo.
+E effects.cold_walking|Cold: slow walking|You walk more slowly.|Frio: andar lento|Andas mais devagar.|How much slower at its worst.|Quanto mais lento no pior caso.
+E effects.cold_attack_speed|Cold: slow attacks|Your attacks take longer to recharge.|Frio: ataques lentos|Os teus ataques demoram mais a recarregar.|How much slower at its worst.|Quanto mais lento no pior caso.
+E effects.cold_attack_damage|Cold: weak attacks|Your attacks deal less damage.|Frio: ataques fracos|Os teus ataques causam menos dano.|How much weaker at its worst.|Quanto mais fraco no pior caso.
+E effects.cold_damage|Cold: damage|You lose health from time to time.|Frio: dano|Perdes vida de vez em quando.|Health lost each time. 2 is one heart.|Vida perdida de cada vez. 2 é um coração.
+E effects.cold_immobile|Cold: frozen stiff|You can no longer move.|Frio: paralisia|Deixas de te conseguir mexer.|How much slower. 100% means you cannot move at all.|Quanto mais lento. 100% significa que não te mexes.
+E effects.cold_death|Cold: freezing to death|You lose health quickly until you die or warm up.|Frio: morrer congelado|Perdes vida rapidamente até morreres ou aqueceres.|Health lost each time. 2 is one heart.|Vida perdida de cada vez. 2 é um coração.
+E effects.heat_walking|Heat: slow walking|You walk more slowly.|Calor: andar lento|Andas mais devagar.|How much slower at its worst.|Quanto mais lento no pior caso.
+E effects.heat_mining|Heat: slow mining|You mine more slowly.|Calor: escavação lenta|Escavas mais devagar.|How much slower at its worst.|Quanto mais lento no pior caso.
+E effects.heat_hunger|Heat: hunger|You get hungry faster.|Calor: fome|Ficas com fome mais depressa.|Extra exhaustion per second.|Exaustão adicional por segundo.
+E effects.heat_tunnel|Heat: tunnel vision|The edges of the screen darken from time to time.|Calor: visão em túnel|As margens do ecrã escurecem de vez em quando.|How dark it gets.|Quanto escurece.
+E effects.heat_nausea|Heat: dizziness|The view wobbles in waves.|Calor: tonturas|A visão oscila em ondas.|How strong the wobble is.|A força da oscilação.
+E effects.heat_grain|Heat: grainy view|The view becomes grainy in waves.|Calor: visão granulada|A visão fica granulada em ondas.|How visible the grain is.|Quanto se nota o grão.
+E effects.heat_damage|Heat: damage|You lose health from time to time.|Calor: dano|Perdes vida de vez em quando.|Health lost each time. 2 is one heart.|Vida perdida de cada vez. 2 é um coração.
+E effects.heat_immobile|Heat: collapse|You can no longer move.|Calor: colapso|Deixas de te conseguir mexer.|How much slower. 100% means you cannot move at all.|Quanto mais lento. 100% significa que não te mexes.
+E effects.heat_death|Heat: heat stroke|You lose health quickly until you die or cool down.|Calor: insolação|Perdes vida rapidamente até morreres ou arrefeceres.|Health lost each time. 2 is one heart.|Vida perdida de cada vez. 2 é um coração.
+effects.damage_interval|Time between damage|Seconds between two hits of cold or heat damage.|Tempo entre danos|Segundos entre dois danos de frio ou calor.
+effects.death_interval|Time between deadly damage|Seconds between two hits once you are freezing to death or have heat stroke.|Tempo entre danos mortais|Segundos entre dois danos quando estás a morrer de frio ou de calor.
+heat.radius|Heat source range|How close a torch, campfire or other heat source has to be.|Alcance do calor|A que distância pode estar uma tocha, fogueira ou outra fonte de calor.
+heat.sources_needed|Heat sources needed outdoors|This many sources bring you back to your normal temperature.|Fontes de calor no exterior|Este número de fontes leva-te de volta à temperatura normal.
+heat.one_source|Warmth of too few sources|The body temperature you keep with at least one source, but fewer than needed.|Calor de poucas fontes|A temperatura que manténs com pelo menos uma fonte, mas menos do que as necessárias.
+heat.held_torch|Held torch|A torch in either hand counts as a heat source.|Tocha na mão|Uma tocha em qualquer das mãos conta como fonte de calor.
+heat.room|Room heating|Heat sources warm the whole enclosed room they are in.|Aquecimento de divisões|As fontes de calor aquecem toda a divisão fechada onde estão.
+heat.room_sources_needed|Heat sources needed in a room|This many sources keep an enclosed room warm.|Fontes de calor numa divisão|Este número de fontes mantém quente uma divisão fechada.
+heat.small_limit|Limit for small flames|Torches, lanterns and candles together count as at most this many sources.|Limite de chamas pequenas|Tochas, lanternas e velas juntas contam no máximo como este número de fontes.
+heat.overheating|Overheating|Too many heat sources make you hot.|Sobreaquecimento|Demasiadas fontes de calor fazem-te aquecer.
+heat.overheat_from|Overheating starts at|From this many sources on, it gets too hot.|Sobreaquecimento a partir de|A partir deste número de fontes fica quente demais.
+heat.overheat_step|Overheating per source|How much hotter every further source makes you.|Sobreaquecimento por fonte|Quanto cada fonte adicional te aquece.
+heat.armour_protection|Armour keeps you warm|Every piece of armour slows down cooling. Off by default.|Armadura protege do frio|Cada peça de armadura abranda o arrefecimento. Desligado por predefinição.
+heat.armour_piece|Warmth per armour piece|How much slower you cool down for each piece you wear.|Calor por peça de armadura|Quanto mais devagar arrefeces por cada peça que usas.
+rooms.enabled|Rooms|The mod recognises enclosed rooms. Heaters, coolers and greenhouses need this.|Divisões|O mod reconhece divisões fechadas. Aquecedores, refrigeradores e estufas precisam disto.
+rooms.max_size|Largest room|Rooms with more air blocks than this count as outdoors.|Divisão máxima|Divisões com mais blocos de ar do que isto contam como exterior.
+rooms.open_doors_seal|Open doors seal|A room stays closed while its doors are open.|Portas abertas vedam|Uma divisão continua fechada com as portas abertas.
+rooms.open_trapdoors_seal|Open trapdoors seal|A room stays closed while its trapdoors are open.|Alçapões abertos vedam|Uma divisão continua fechada com os alçapões abertos.
+rooms.fences_leak|Fences leak|Fences, gates and bars in a wall let the outside air in.|Vedações deixam passar o ar|Vedações, portões e grades numa parede deixam entrar o ar de fora.
+wind.enabled|Wind|Wind moves leaves, petals and snow.|Vento|O vento move folhas, pétalas e neve.
+wind.strength|Wind strength|How hard the wind blows.|Força do vento|A força com que o vento sopra.
+wind.change|Wind changes every|About how often the wind turns or changes strength.|O vento muda a cada|Com que frequência o vento muda de direção ou de força.
+wind.gusts|Gusts|How strong single gusts are.|Rajadas|A força das rajadas.
+wind.forest_shelter|Shelter in forests|How much trees block the wind. 0 lets it blow through.|Abrigo nas florestas|Quanto as árvores bloqueiam o vento. Com 0 passa por elas.
+leaves.colour|Autumn colours|Leaves change colour before they fall.|Cores de outono|As folhas mudam de cor antes de caírem.
+leaves.bare|Bare trees|Trees lose their leaves until only twigs are left. Leaf blocks stay solid.|Árvores despidas|As árvores perdem as folhas até só ficarem ramos. Os blocos continuam sólidos.
+leaves.falling|Falling leaves|Leaves drift through the air in autumn.|Folhas a cair|No outono há folhas a esvoaçar.
+leaves.evergreens|Evergreens stay green|Spruce and mangrove keep their leaves all year.|Folha persistente|Os abetos e os mangues mantêm as folhas todo o ano.
+leaves.turn_from|Colours start|When the first leaves turn. 0 is the start of Early Spring, each stage adds 1.|Início das cores|Quando as primeiras folhas mudam. 0 é o início da primavera e cada fase soma 1.
+leaves.turn_until|Colours complete|When every tree has turned. Leaves only start to fall after this.|Cores completas|Quando todas as árvores mudaram de cor. Só depois começam a cair folhas.
+leaves.fall_until|Trees bare by|When the last leaf has fallen.|Árvores despidas em|Quando cai a última folha.
+leaves.regrow_from|Buds start|When the first buds open in the valleys.|Início dos rebentos|Quando abrem os primeiros rebentos nos vales.
+leaves.regrow_until|Leaves full by|When the last mountaintop is green again.|Folhagem completa em|Quando o último cume volta a ficar verde.
+leaves.piles|Leaf piles|Fallen leaves collect in piles on the ground.|Montes de folhas|As folhas caídas juntam-se em montes no chão.
+leaves.pile_height|Highest pile|How many layers one block of leaves can have.|Altura máxima do monte|Quantas camadas pode ter um bloco de folhas.
+leaves.pile_rate|Falling rate|How quickly piles build up under trees.|Ritmo de queda|A rapidez com que se formam montes debaixo das árvores.
+leaves.drift|Wind moves piles|Piles drift with the wind and gather at obstacles.|O vento move os montes|Os montes deslocam-se com o vento e juntam-se nos obstáculos.
+leaves.drift_speed|Drift speed|How quickly the wind carries piles along.|Velocidade da deriva|A rapidez com que o vento leva os montes.
+leaves.rain_stops_drift|Rain stops the drift|Wet piles stay where they are until the rain ends.|A chuva para a deriva|Os montes molhados ficam no lugar até a chuva parar.
+leaves.trail|Pushing leaves|Walking through a pile pushes leaves ahead and leaves a trail.|Empurrar folhas|Andar por um monte empurra as folhas e deixa um rasto.
+leaves.trail_interval|Time between pushes|How long it takes until the same player or mob pushes another layer.|Tempo entre empurrões|Quanto tempo passa até o mesmo jogador ou criatura empurrar outra camada.
+leaves.sinking|Sinking into leaves|You sink slowly into deep piles. It never hurts.|Afundar nas folhas|Afundas-te devagar nos montes altos. Nunca magoa.
+leaves.slowdown|Slowdown in leaves|How much slower you are inside a pile.|Lentidão nas folhas|Quanto mais devagar andas dentro de um monte.
+leaves.snow_buries|Snow buries piles|Snow settles on top of leaf piles and crushes them slowly.|A neve cobre os montes|A neve assenta sobre os montes de folhas e esmaga-os aos poucos.
+leaves.rot_speed|Rotting speed|How quickly the last piles disappear in spring.|Velocidade a apodrecer|A rapidez com que os últimos montes desaparecem na primavera.
+snow.accumulation|Snow builds up|Snow gets deeper as it falls. Off, fallen snow melts and vanilla snow remains.|A neve acumula|A neve fica mais funda à medida que cai. Desligado, a neve caída derrete e fica só a do jogo original.
+snow.speed|Build-up speed|How quickly snow gets deeper.|Velocidade de acumulação|A rapidez com que a neve fica mais funda.
+snow.max_layers|Deepest snow|The most layers snow can reach by falling. 8 layers are one block, 0 means no limit.|Neve máxima|O máximo de camadas que a neve atinge ao cair. 8 camadas são um bloco e 0 significa sem limite.
+snow.settling|Settling|How quickly deep snow sinks together. Higher values keep it lower.|Assentamento|A rapidez com que a neve funda se compacta. Valores altos mantêm-na mais baixa.
+snow.paths|Snow paths|Walking the same way wears a path into the snow.|Trilhos na neve|Andar sempre pelo mesmo sítio abre um trilho na neve.
+snow.path_steps|Steps per layer|How many steps wear away one layer.|Passos por camada|Quantos passos desgastam uma camada.
+snow.footprints|Footprints|Steps leave prints that fill up again when it snows.|Pegadas|Os passos deixam pegadas que se enchem quando neva.
+snow.melting|Snow melts|Seasonal snow melts when it gets warm.|A neve derrete|A neve sazonal derrete quando aquece.
+snow.melt_speed|Melting speed|How quickly snow melts.|Velocidade de degelo|A rapidez com que a neve derrete.
+avalanches.enabled|Avalanches|Steep snow slides down. Also the game rule living_seasons:avalanches.|Avalanches|A neve em declives fortes desliza. É também a regra living_seasons:avalanches.
+avalanches.difference|Steepness that slides|Snow slides when a neighbour is this many layers lower.|Inclinação que desliza|A neve desliza quando um vizinho está este número de camadas mais abaixo.
+avalanches.min_loose|Loose snow needed|A column with fewer layers than this does not slide, so cliffs keep a thin cover.|Neve solta necessária|Uma coluna com menos camadas não desliza, por isso as falésias mantêm uma camada fina.
+avalanches.speed|Slide speed|The most layers that can slide in one tick.|Velocidade do deslizamento|O máximo de camadas que podem deslizar num tick.
+avalanches.large_from|Large avalanche|From this many slides at once there is rumbling, a snow cloud and a push.|Avalanche grande|A partir deste número de deslizamentos há estrondo, nuvem de neve e empurrão.
+avalanches.push|Push|How hard large avalanches push you.|Empurrão|A força com que as avalanches grandes te empurram.
+avalanches.burying|Burying|Avalanches can bury players. You can always dig yourself out.|Soterramento|As avalanches podem soterrar jogadores. Consegues sempre escavar a saída.
+avalanches.buried_cooling|Cooling when buried|How much faster you get cold while you are buried.|Arrefecer soterrado|Quanto mais depressa arrefeces quando estás soterrado.
+avalanches.snowball|Snowballs add snow|A snowball can leave a layer of snow where it lands.|Bolas de neve somam neve|Uma bola de neve pode deixar uma camada onde cai.
+avalanches.snowball_chance|Snowball chance|How often a snowball leaves a layer.|Probabilidade da bola de neve|Com que frequência uma bola de neve deixa uma camada.
+roofs.enabled|Roof collapse|Too much snow breaks wide roofs. Also the game rule living_seasons:roof_collapse.|Colapso de telhados|Demasiada neve parte telhados largos. É também a regra living_seasons:roof_collapse.
+roofs.layers|Snow a roof can carry|A roof block gives way from this many layers. 8 layers are one block.|Neve que um telhado aguenta|Um bloco do telhado cede a partir deste número de camadas. 8 camadas são um bloco.
+roofs.support_distance|Distance to a support|Only roof blocks at least this far from a wall or pillar can collapse.|Distância ao suporte|Só cedem os blocos a pelo menos esta distância de uma parede ou pilar.
+roofs.wood|Wooden roofs|How much more snow wood carries.|Telhados de madeira|Quanta neve a mais a madeira aguenta.
+roofs.glass|Glass roofs|How much more snow glass carries.|Telhados de vidro|Quanta neve a mais o vidro aguenta.
+roofs.stone|Stone roofs|How much more snow stone and brick carry.|Telhados de pedra|Quanta neve a mais a pedra e o tijolo aguentam.
+roofs.other|Other roofs|How much more snow other building materials carry.|Outros telhados|Quanta neve a mais aguentam os outros materiais.
+roofs.falling_damage|Falling roof damage|Damage per block of height when a roof falls on somebody.|Dano do telhado|Dano por bloco de altura quando um telhado cai em alguém.
+roofs.warning|Warning time|How long a roof creaks before it breaks.|Tempo de aviso|Durante quanto tempo o telhado range antes de ceder.
+ice.enabled|Lakes freeze|Lakes, ponds and rivers freeze from the shore. Off, frozen lakes turn back into water.|Os lagos gelam|Lagos, charcos e rios gelam a partir da margem. Desligado, os lagos gelados voltam a ser água.
+ice.speed|Freezing speed|How quickly ice grows and thaws.|Velocidade do gelo|A rapidez com que o gelo cresce e derrete.
+ice.thin|Thin ice|The first stage, which breaks under anybody.|Gelo fino|A primeira fase, que parte debaixo de qualquer um.
+ice.lake|Lake ice|The second stage, which only breaks when several stand close together.|Gelo de lago|A segunda fase, que só parte quando há vários juntos.
+ice.deep|Deep freeze|The last stage, which is always safe.|Gelo profundo|A última fase, sempre segura.
+ice.breaking|Ice breaks|Thin ice and lake ice can crack and break.|O gelo parte|O gelo fino e o gelo de lago podem estalar e partir.
+ice.break_time|Time until it breaks|Seconds between the first crack and the hole.|Tempo até partir|Segundos entre a primeira fenda e o buraco.
+ice.thin_entities|Breaks thin ice|How many players or mobs it takes to break thin ice.|Parte o gelo fino|Quantos jogadores ou criaturas são precisos para partir o gelo fino.
+ice.lake_entities|Breaks lake ice|How many players or mobs it takes to break lake ice.|Parte o gelo de lago|Quantos jogadores ou criaturas são precisos para partir o gelo de lago.
+ice.radius|Counting distance|How close together they have to stand.|Distância de contagem|A que distância têm de estar uns dos outros.
+ice.shore_distance|Farthest ice from the shore|Water farther out than this stays open.|Gelo mais longe da margem|A água mais afastada do que isto não gela.
+blizzards.enabled|Blizzards|Winter storms with strong wind and little visibility.|Nevascas|Tempestades de inverno com vento forte e pouca visibilidade.
+blizzards.chance|Blizzard chance|How often snowfall in winter turns into a blizzard.|Probabilidade de nevasca|Com que frequência a neve de inverno se torna nevasca.
+blizzards.strength|Blizzard wind|How strong the wind gets in a blizzard.|Vento da nevasca|A força do vento numa nevasca.
+blizzards.visibility|Visibility|How far you can see in a blizzard.|Visibilidade|Até onde consegues ver numa nevasca.
+blizzards.drifts|Snowdrifts|Blizzards pile snow up in front of obstacles.|Montes de neve|As nevascas acumulam neve diante dos obstáculos.
+icicles.enabled|Icicles on roofs|Icicles grow under the edges of roofs.|Pingentes nos telhados|Crescem pingentes de gelo na beira dos telhados.
+icicles.speed|Icicle growth|How quickly icicles grow.|Crescimento dos pingentes|A rapidez com que os pingentes crescem.
+icicles.length|Longest icicle|How many blocks long an icicle can get.|Pingente máximo|Quantos blocos pode ter um pingente.
+icicles.falling|Falling icicles|Icicles come loose, most of all in the thaw. Off, they just melt.|Pingentes a cair|Os pingentes soltam-se, sobretudo no degelo. Desligado, apenas derretem.
+icicles.damage|Icicle damage|Damage of an icicle that hits somebody.|Dano do pingente|Dano de um pingente que acerta em alguém.
+crops.enabled|Seasonal crops|How fast crops grow depends on the season.|Plantações sazonais|A velocidade a que as plantações crescem depende da estação.
+S crops.growth|Crop growth|How fast crops grow, compared to vanilla.|Crescimento das plantações|A velocidade das plantações em relação ao jogo original.
+crops.winter_outdoors|Crops grow in the cold|Crops keep growing outdoors when it is cold enough for snow.|Crescer ao frio|As plantações continuam a crescer ao ar livre quando está frio para nevar.
+crops.greenhouse|Greenhouses|Crops grow in the cold inside a greenhouse.|Estufas|As plantações crescem ao frio dentro de uma estufa.
+crops.greenhouse_glass|Greenhouses need glass|The block above the crops must be glass.|Estufas precisam de vidro|O bloco por cima das plantações tem de ser vidro.
+crops.greenhouse_heat|Greenhouses need heat|There must be a heat source in the room.|Estufas precisam de calor|Tem de haver uma fonte de calor na divisão.
+crops.greenhouse_growth|Greenhouse growth|How fast crops grow in a greenhouse, compared to vanilla.|Crescimento na estufa|A velocidade das plantações na estufa em relação ao jogo original.
+crops.early_harvest|Early harvest|Extra growth for all crops in Early Autumn.|Colheita antecipada|Crescimento extra de todas as plantações no início do outono.
+crops.pumpkin_bonus|Pumpkin season|Extra growth for pumpkins in autumn.|Época das abóboras|Crescimento extra das abóboras no outono.
+crops.melon_bonus|Melon season|Extra growth for melons in autumn.|Época das melancias|Crescimento extra das melancias no outono.
+crops.berry_bonus|Berry season|Extra growth for berry bushes in autumn.|Época das bagas|Crescimento extra das bagas no outono.
+crops.spring_planting|Planted in spring|Extra growth for crops that were planted in spring.|Plantado na primavera|Crescimento extra das plantações feitas na primavera.
+animals.enabled|Seasonal animals|Animals react to the seasons.|Animais sazonais|Os animais reagem às estações.
+S animals.breeding|Breeding|How soon animals can breed again, compared to vanilla. 0 stops breeding.|Reprodução|A rapidez com que os animais voltam a reproduzir-se. Com 0 não se reproduzem.
+S animals.spawns|Animal spawns|How often wild animals appear, compared to vanilla.|Animais selvagens|Com que frequência aparecem animais selvagens em relação ao jogo original.
+animals.spring_babies|Spring babies|Chance that a wild animal is born with young in spring.|Crias da primavera|Probabilidade de aparecerem crias na primavera.
+animals.white_coats|White winter coats|Rabbits and foxes turn white in winter.|Pelagem branca|Os coelhos e as raposas ficam brancos no inverno.
+animals.hibernation|Hibernation|Turtles and frogs sleep through the winter.|Hibernação|As tartarugas e as rãs dormem durante o inverno.
+animals.bees|Seasonal bees|Bees stay home in the cold and are busier in spring.|Abelhas sazonais|As abelhas ficam na colmeia ao frio e trabalham mais na primavera.
+animals.spring_honey|Spring honey|How much faster hives fill in spring.|Mel da primavera|Quanto mais depressa se enchem as colmeias na primavera.
+meltwater.enabled|Meltwater|Melting snow collects as water in hollows.|Água do degelo|A neve derretida junta-se como água nas covas.
+meltwater.layers_per_source|Layers per water block|How many melted layers make one water source.|Camadas por bloco de água|Quantas camadas derretidas fazem uma fonte de água.
+meltwater.search_distance|Drain distance|How far meltwater looks for a hollow. Without one it soaks into the ground.|Distância de escoamento|Até onde a água do degelo procura uma cova. Se não houver, infiltra-se no chão.
+rivers.rise|Rivers rise|Rivers rise by one block in spring, within their banks.|Os rios sobem|Os rios sobem um bloco na primavera, sem sair das margens.
+rivers.speed|River speed|How quickly rivers rise and fall.|Velocidade dos rios|A rapidez com que os rios sobem e descem.
+mud.enabled|Soggy ground|Rain and meltwater turn low ground soft.|Solo encharcado|A chuva e o degelo amolecem o chão em zonas baixas.
+mud.spread|Soaking speed|How quickly the ground gets soggy.|Velocidade a encharcar|A rapidez com que o chão fica encharcado.
+mud.drying|Drying speed|How quickly soggy ground dries.|Velocidade a secar|A rapidez com que o solo encharcado seca.
+mud.slowdown|Slowdown on soggy ground|How much slower you walk on it.|Lentidão no solo encharcado|Quanto mais devagar andas nele.
+life.regrowth|Gradual regrowth|Leaves come back bit by bit, from the valleys upwards. Off, they return all at once.|Rebentação gradual|As folhas voltam aos poucos, dos vales para cima. Desligado, voltam todas de uma vez.
+life.blossom|Blossom|Some trees flower in spring.|Floração|Algumas árvores florescem na primavera.
+life.blossom_chance|Blossoming trees|How many of the trees that can blossom do so.|Árvores em flor|Quantas das árvores que podem florir o fazem.
+life.flowers|Flowers spread|Wild flowers spread over grass in spring and wither after summer.|As flores espalham-se|As flores silvestres espalham-se na primavera e murcham depois do verão.
+life.flower_speed|Flower speed|How quickly flowers spread.|Velocidade das flores|A rapidez com que as flores se espalham.
+life.flower_density|Flower density|The most flowers in an area of 9 by 9 blocks.|Densidade de flores|O máximo de flores numa área de 9 por 9 blocos.
+life.mushrooms|Autumn mushrooms|Mushrooms come up under trees after rain in autumn.|Cogumelos de outono|No outono nascem cogumelos debaixo das árvores depois da chuva.
+life.mushroom_speed|Mushroom speed|How quickly mushrooms appear.|Velocidade dos cogumelos|A rapidez com que aparecem cogumelos.
+life.mushroom_density|Mushroom density|The most mushrooms in an area of 9 by 9 blocks.|Densidade de cogumelos|O máximo de cogumelos numa área de 9 por 9 blocos.
+fire.wildfires|Wildfires|Fire depends on the season and can race over dry grass. Off means vanilla fire. Also the game rule living_seasons:wildfires.|Incêndios florestais|O fogo depende da estação e pode correr pela erva seca. Desligado, o fogo é o do jogo original. É também a regra living_seasons:wildfires.
+S fire.spread|Fire spread|How fast fire spreads, compared to vanilla.|Propagação do fogo|A velocidade a que o fogo se espalha em relação ao jogo original.
+fire.dry_grass|Dry grass burns|Grass blocks catch fire while they are dry.|A erva seca arde|Os blocos de erva ardem quando estão secos.
+fire.max_active|Fires per area|The most fires that keep spreading in an area of 32 by 32 blocks.|Fogos por área|O máximo de fogos a espalhar-se numa área de 32 por 32 blocos.
+fire.scorched_grass|Scorched grass|Burned grass blocks turn into scorched grass and recover later.|Erva queimada|Os blocos de erva ardidos ficam queimados e recuperam mais tarde.
+fire.soil_bonus|Growth on burned ground|How much faster plants grow on ground that burned.|Crescimento em solo ardido|Quanto mais depressa crescem as plantas em solo ardido.
+fire.soil_days|Fertile for|How long burned ground stays fertile.|Fértil durante|Durante quanto tempo o solo ardido fica fértil.
+fire.recovery_days|Grass returns after|About how long scorched grass needs to turn green.|A erva volta após|Quanto tempo a erva queimada demora a ficar verde.
+drought.enabled|Drought|Long dry spells in warm weather dry out the land.|Seca|Longos períodos sem chuva com calor secam a terra.
+drought.days|Drought starts after|Days without rain until a drought begins.|A seca começa após|Dias sem chuva até começar a seca.
+drought.ponds|Ponds dry up|Water left by melted snow slowly disappears. Your own water never does.|Os charcos secam|A água deixada pela neve derretida desaparece aos poucos. A tua nunca desaparece.
+drought.farmland|Farmland dries out|Farmland needs water closer by during a drought.|A terra arada seca|A terra arada precisa de água mais perto durante a seca.
+drought.farmland_water|Water distance in a drought|How close water has to be to keep farmland moist in a drought. Usually it is 4.|Distância da água na seca|A que distância tem de estar a água para manter a terra húmida na seca. Normalmente é 4.
+items.cooler|Cooler|Coolers can be crafted and work.|Refrigerador|Os refrigeradores podem ser fabricados e funcionam.
+items.heater|Heater|Heaters can be crafted and work.|Aquecedor|Os aquecedores podem ser fabricados e funcionam.
+items.machine_redstone|Machines need redstone|Coolers and heaters run only with a constant signal. Off, they always run.|Máquinas precisam de redstone|Os refrigeradores e aquecedores só trabalham com sinal constante. Desligado, trabalham sempre.
+items.machine_delay|Start delay|How long a machine needs power before it starts. This is why buttons do not work.|Atraso no arranque|Quanto tempo a máquina precisa de energia até arrancar. É por isso que os botões não servem.
+items.machine_range|Cooler range|How far a cooler reaches inside its room.|Alcance do refrigerador|Até onde chega o refrigerador dentro da divisão.
+items.freezing_bag|Freezing Bag|The bag can be crafted and keeps you cool.|Bolsa de Gelo|A bolsa pode ser fabricada e mantém-te fresco.
+items.bag_days|Bag stays frozen|How long a bag works before it has to be frozen again.|A bolsa dura|Quanto tempo a bolsa funciona até ter de ser congelada de novo.
+items.bag_held|Bag must be held|The bag works only in your main hand or off hand. Off, it works anywhere in the inventory.|Bolsa na mão|A bolsa só funciona na mão principal ou secundária. Desligado, funciona em qualquer lugar do inventário.
+items.bag_refreeze|Freezing time|How long a cooler needs to freeze a bag.|Tempo de congelação|Quanto tempo o refrigerador demora a congelar uma bolsa.
+items.straw_hat|Straw Hat|The hat can be crafted and protects from the sun.|Chapéu de Palha|O chapéu pode ser fabricado e protege do sol.
+items.hat_heating|Heating with a hat|How fast you heat up in the sun with a straw hat on.|Aquecer com chapéu|A que velocidade aqueces ao sol com um chapéu de palha.
+items.water_flask|Water Flask|The flask can be crafted and cools you.|Cantil|O cantil pode ser fabricado e refresca-te.
+items.flask_sips|Sips per flask|How often you can drink before refilling.|Goles por cantil|Quantas vezes podes beber antes de encher.
+items.flask_cooling|Cooling per sip|How much one sip lowers your temperature.|Arrefecimento por gole|Quanto um gole baixa a tua temperatura.
+items.bottle_cooling|Cooling per water bottle|How much a plain water bottle lowers your temperature.|Arrefecimento por garrafa|Quanto uma garrafa de água simples baixa a tua temperatura.
+items.season_calendar|Season Calendar|The calendar can be crafted and opened.|Calendário das Estações|O calendário pode ser fabricado e aberto.
+client.thermometer|Thermometer|Shows your body temperature on the screen.|Termómetro|Mostra a tua temperatura corporal no ecrã.
+client.thermometer_anchor|Thermometer corner|The corner of the screen it sits in.|Canto do termómetro|O canto do ecrã onde aparece.
+client.thermometer_x|Distance from the side|Space between the thermometer and the side of the screen.|Distância à margem lateral|Espaço entre o termómetro e o lado do ecrã.
+client.thermometer_y|Distance from top or bottom|Space between the thermometer and the top or bottom of the screen.|Distância ao topo ou ao fundo|Espaço entre o termómetro e o topo ou o fundo do ecrã.
+client.thermometer_scale|Thermometer size|How large the thermometer is.|Tamanho do termómetro|O tamanho do termómetro.
+client.temperature_unit|Temperature unit|Used for the thermometer, the calendar and this screen.|Unidade de temperatura|Usada no termómetro, no calendário e neste ecrã.
+client.frost_overlay|Frost on the screen|How visible the frost at the edges is when you are cold.|Gelo no ecrã|Quanto se nota o gelo nas margens quando tens frio.
+client.heat_visuals|Heat effects on the screen|Tunnel vision, dizziness and grain when you are hot.|Efeitos de calor no ecrã|Visão em túnel, tonturas e grão quando tens calor.
+client.heat_visuals_strength|Strength of heat effects|How strong they are. The vanilla distortion setting also applies.|Força dos efeitos de calor|A força dos efeitos. A opção de distorção do jogo também conta.
+client.grass_tint|Grass colours|How much grass changes its colour with the seasons.|Cor da erva|Quanto a erva muda de cor com as estações.
+client.breath|Breath clouds|Your breath is visible in cold air.|Respiração visível|A tua respiração vê-se com o ar frio.
+client.heat_haze|Heat haze|The air shimmers over hot sand and stone.|Ar a tremeluzir|O ar tremeluz sobre a areia e a pedra quentes.
+client.fireflies|Fireflies|Fireflies glow near water on summer nights.|Pirilampos|Os pirilampos brilham perto da água nas noites de verão.
+client.petals|Petals|Blossom petals drift on the wind.|Pétalas|As pétalas das flores esvoaçam com o vento.
+client.blowing_snow|Blowing snow|Wind blows snow across the ground.|Neve ao vento|O vento levanta a neve do chão.
+client.particle_amount|Particle amount|How many particles the seasons create. The vanilla particle setting also applies.|Quantidade de partículas|Quantas partículas as estações criam. A opção de partículas do jogo também conta.
+client.sound_volume|Season volume|Volume of wind, blizzards and heartbeat.|Volume das estações|Volume do vento, das nevascas e do batimento cardíaco.
+client.fog|Season fog|How thick morning fog and blizzard fog are.|Nevoeiro das estações|A densidade do nevoeiro da manhã e das nevascas.
+performance.tick_budget|Time per tick|The most time the mod may use per server tick. Work that does not fit waits.|Tempo por tick|O máximo de tempo que o mod pode usar por tick do servidor. O resto espera.
+performance.queue_limit|Longest queue|The most waiting steps in one queue, such as sliding snow.|Fila máxima|O máximo de passos em espera numa fila, como a neve a deslizar.
+performance.column_samples|Surface updates|How often each spot in the world is checked. It does not change how fast things happen.|Atualizações da superfície|Com que frequência cada ponto do mundo é verificado. Não muda a velocidade dos acontecimentos.
+performance.catch_up|Catch up|Areas you left for a long time are brought up to date when you return.|Recuperar o atraso|As zonas de onde saíste há muito tempo são atualizadas quando voltas.
+performance.chunks_per_frame|Leaf updates per frame|How many chunk sections may be redrawn per frame when leaves change.|Atualizações de folhas por fotograma|Quantas secções podem ser redesenhadas por fotograma quando as folhas mudam.
+performance.particle_cap|Most particles|The most particles of this mod at the same time.|Máximo de partículas|O máximo de partículas deste mod ao mesmo tempo.

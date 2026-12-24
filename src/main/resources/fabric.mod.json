@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "living_seasons",
+	"version": "${version}",
+	"name": "Living Seasons",
+	"description": "Four seasons that change the whole Overworld: colour, weather, snow, ice, fire and body temperature. Every mechanic can be tuned or switched off.",
+	"authors": ["CHANGE_ME"],
+	"license": "MIT",
+	"icon": "assets/living_seasons/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.livingseasons.LivingSeasons"],
+		"client": ["dev.livingseasons.client.LivingSeasonsClient"]
+	},
+	"mixins": [
+		"living_seasons.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"sereneseasons": "*",
+		"seasons": "*"
+	}
+}

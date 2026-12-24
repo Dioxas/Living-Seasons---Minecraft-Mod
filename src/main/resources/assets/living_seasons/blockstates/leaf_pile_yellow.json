@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "living_seasons:block/leaf_pile_yellow"
+      },
+      {
+        "model": "living_seasons:block/leaf_pile_yellow_2"
+      }
+    ]
+  }
+}

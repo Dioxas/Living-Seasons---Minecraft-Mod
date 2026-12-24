@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "living_seasons:block/soggy_ground"
+      },
+      {
+        "model": "living_seasons:block/soggy_ground",
+        "y": 90
+      },
+      {
+        "model": "living_seasons:block/soggy_ground",
+        "y": 180
+      },
+      {
+        "model": "living_seasons:block/soggy_ground",
+        "y": 270
+      }
+    ]
+  }
+}

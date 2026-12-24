@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SDS",
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "D": "minecraft:red_dye",
+    "P": "minecraft:paper"
+  },
+  "category": "equipment",
+  "result": {
+    "id": "living_seasons:season_calendar"
+  }
+}

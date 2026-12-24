@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "living_seasons:block/roof_icicle_tip"
+    },
+    "part=1": {
+      "model": "living_seasons:block/roof_icicle_frustum"
+    },
+    "part=2": {
+      "model": "living_seasons:block/roof_icicle_base"
+    }
+  }
+}

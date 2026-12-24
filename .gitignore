@@ -1,0 +1,12 @@
+.tools/
+.gradle/
+build/
+run/
+out/
+bin/
+.idea/
+.vscode/
+*.iml
+__pycache__/
+logs/
+

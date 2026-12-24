@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#living_seasons:small_heat_sources",
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "#minecraft:campfires",
+    "minecraft:lava",
+    "minecraft:lava_cauldron",
+    "minecraft:magma_block",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "living_seasons:heater"
+  ]
+}

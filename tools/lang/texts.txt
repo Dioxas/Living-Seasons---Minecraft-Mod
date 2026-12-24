@@ -1,0 +1,247 @@
+# key | English | Portuguese.  "~" stands for "living_seasons."
+itemGroup.living_seasons|Living Seasons|Living Seasons
+block.~leaf_pile_orange|Orange Leaf Pile|Monte de Folhas Laranja
+block.~leaf_pile_red|Red Leaf Pile|Monte de Folhas Vermelhas
+block.~leaf_pile_yellow|Yellow Leaf Pile|Monte de Folhas Amarelas
+block.~leaf_pile_brown|Brown Leaf Pile|Monte de Folhas Castanhas
+block.~thin_ice|Thin Ice|Gelo Fino
+block.~lake_ice|Lake Ice|Gelo de Lago
+block.~roof_icicle|Roof Icicle|Pingente de Telhado
+block.~scorched_grass|Scorched Grass|Erva Queimada
+block.~soggy_ground|Soggy Ground|Solo Encharcado
+block.~river_swell|River Water|Água do Rio
+block.~cooler|Cooler|Refrigerador
+block.~heater|Heater|Aquecedor
+item.~straw_hat|Straw Hat|Chapéu de Palha
+item.~water_flask|Water Flask|Cantil
+item.~freezing_bag|Freezing Bag|Bolsa de Gelo
+item.~freezing_bag.frozen|Frozen, %s%% left|Congelada, restam %s%%
+item.~freezing_bag.thawed|Thawed. Put it into a running Cooler.|Descongelada. Coloca-a num Refrigerador ligado.
+item.~season_calendar|Season Calendar|Calendário das Estações
+~cooler.freezing|Still freezing: %s seconds left|Ainda a congelar: faltam %s segundos
+death.attack.~freezing|%1$s froze to death|%1$s morreu de frio
+death.attack.~freezing.player|%1$s froze to death while fighting %2$s|%1$s morreu de frio a lutar com %2$s
+death.attack.~heat_stroke|%1$s died of heat stroke|%1$s morreu de insolação
+death.attack.~heat_stroke.player|%1$s died of heat stroke while fighting %2$s|%1$s morreu de insolação a lutar com %2$s
+subtitles.~avalanche|Avalanche rumbles|Avalanche estrondeia
+subtitles.~roof_creak|Roof creaks|Telhado range
+subtitles.~roof_collapse|Roof collapses|Telhado desaba
+subtitles.~ice_crack|Ice cracks|Gelo estala
+subtitles.~ice_break|Ice breaks|Gelo parte-se
+subtitles.~blizzard|Blizzard howls|Nevasca uiva
+subtitles.~heartbeat|Heart pounds|Coração bate com força
+gamerule.~wildfires|Wildfires|Incêndios florestais
+gamerule.~wildfires.description|Fire depends on the season and burns dry grass. Off means vanilla fire.|O fogo depende da estação e queima a erva seca. Desligado, o fogo é o do jogo original.
+gamerule.~roof_collapse|Roofs collapse under snow|Telhados cedem com a neve
+gamerule.~roof_collapse.description|Wide roofs break under deep snow.|Os telhados largos partem-se com neve funda.
+gamerule.~body_temperature|Body temperature|Temperatura corporal
+gamerule.~body_temperature.description|Players can get too cold or too hot.|Os jogadores podem ficar com demasiado frio ou calor.
+gamerule.~avalanches|Avalanches|Avalanches
+gamerule.~avalanches.description|Steep snow slides down.|A neve em declives fortes desliza.
+~season.spring|Spring|Primavera
+~season.summer|Summer|Verão
+~season.autumn|Autumn|Outono
+~season.winter|Winter|Inverno
+~stage.early_spring|Early Spring|Início da Primavera
+~stage.mid_spring|Mid Spring|Meados da Primavera
+~stage.late_spring|Late Spring|Fim da Primavera
+~stage.early_summer|Early Summer|Início do Verão
+~stage.mid_summer|Mid Summer|Meados do Verão
+~stage.late_summer|Late Summer|Fim do Verão
+~stage.early_autumn|Early Autumn|Início do Outono
+~stage.mid_autumn|Mid Autumn|Meados do Outono
+~stage.late_autumn|Late Autumn|Fim do Outono
+~stage.early_winter|Early Winter|Início do Inverno
+~stage.mid_winter|Mid Winter|Meados do Inverno
+~stage.late_winter|Late Winter|Fim do Inverno
+~option.spring|Spring|Primavera
+~option.summer|Summer|Verão
+~option.autumn|Autumn|Outono
+~option.winter|Winter|Inverno
+~option.temperate|Temperate biomes|Biomas temperados
+~option.cold|Cold biomes|Biomas frios
+~option.hot|Hot biomes|Biomas quentes
+~option.tropical|Tropical biomes|Biomas tropicais
+~option.ocean|Oceans and beaches|Oceanos e praias
+~option.top_left|Top left|Em cima à esquerda
+~option.top_right|Top right|Em cima à direita
+~option.bottom_left|Bottom left|Em baixo à esquerda
+~option.bottom_right|Bottom right|Em baixo à direita
+~option.celsius|Celsius|Celsius
+~option.fahrenheit|Fahrenheit|Fahrenheit
+~category.calendar|Calendar|Calendário
+~category.climate|Climate|Clima
+~category.body|Body temperature|Temperatura corporal
+~category.effects|Effects of cold and heat|Efeitos do frio e do calor
+~category.heat_sources|Heat sources|Fontes de calor
+~category.rooms|Rooms|Divisões
+~category.wind|Wind|Vento
+~category.leaves|Leaves|Folhas
+~category.snow|Snow|Neve
+~category.avalanches|Avalanches|Avalanches
+~category.roofs|Roof collapse|Colapso de telhados
+~category.ice|Lake ice|Gelo nos lagos
+~category.blizzards|Blizzards and icicles|Nevascas e pingentes
+~category.crops|Crops|Plantações
+~category.animals|Animals|Animais
+~category.meltwater|Snowmelt and rivers|Degelo e rios
+~category.spring_life|Flowers and regrowth|Flores e rebentação
+~category.fire|Fire and drought|Fogo e seca
+~category.items|Items and machines|Itens e máquinas
+~category.client|Display and sound|Imagem e som
+~category.performance|Performance|Desempenho
+~preset.living_seasons|Living Seasons|Living Seasons
+~preset.living_seasons.desc|The default design|A experiência predefinida
+~preset.cozy|Cozy|Tranquilo
+~preset.cozy.desc|All the beauty, none of the danger|Toda a beleza, sem o perigo
+~preset.hardcore|Hardcore|Difícil
+~preset.hardcore.desc|Faster and harsher|Mais rápido e mais duro
+~preset.visual_only|Visual only|Só visual
+~preset.visual_only.desc|Seasons to look at, vanilla gameplay|Estações para ver, jogo original
+~unit.days|%s days|%s dias
+~unit.percent|%s%%|%s%%
+~unit.celsius|%s °C|%s °C
+~unit.fahrenheit|%s °F|%s °F
+~unit.celsius_per_100|%s °C per 100 blocks|%s °C por 100 blocos
+~unit.times|%s×|%s×
+~unit.exhaustion|%s exhaustion|%s de exaustão
+~unit.health|%s health|%s de vida
+~unit.seconds|%s seconds|%s segundos
+~unit.blocks|%s blocks|%s blocos
+~unit.sources|%s sources|%s fontes
+~unit.minutes|%s minutes|%s minutos
+~unit.stage|Stage %s|Fase %s
+~unit.layers|%s layers|%s camadas
+~unit.layers_unlimited|%s layers|%s camadas
+~unit.unlimited|No limit|Sem limite
+~unit.ticks|%s ticks|%s ticks
+~unit.steps|%s steps|%s passos
+~unit.per_tick|%s per tick|%s por tick
+~unit.entities|%s players or mobs|%s jogadores ou criaturas
+~unit.per_area|%s per area|%s por área
+~unit.sips|%s sips|%s goles
+~unit.pixels|%s pixels|%s píxeis
+~unit.milliseconds|%s ms|%s ms
+~unit.entries|%s steps|%s passos
+~unit.sections|%s sections|%s secções
+~unit.particles|%s particles|%s partículas
+~command.unknown_setting|There is no setting called %s|Não existe nenhuma definição chamada %s
+~command.bad_value|%s does not fit this setting|%s não serve para esta definição
+~command.unknown_stage|There is no season or stage called %s|Não existe nenhuma estação ou fase chamada %s
+~command.unknown_preset|There is no preset called %s|Não existe nenhum perfil chamado %s
+~command.now|%s, day %s of %s|%s, dia %s de %s
+~command.set|The date is now %s, day %s|A data é agora %s, dia %s
+~command.wind|The wind has changed|O vento mudou
+~command.blizzard|A blizzard begins|Começa uma nevasca
+~command.blizzard.end|The blizzard ends|A nevasca acaba
+~command.too_warm|It is too warm for a blizzard|Está quente demais para uma nevasca
+~command.temperature|Body temperature set to %s °C|Temperatura corporal definida para %s °C
+~command.debug.total|Server time used by Living Seasons: %s ms on average, %s ms at most|Tempo do servidor usado pelo Living Seasons: %s ms em média, %s ms no máximo
+~command.debug.queues|Waiting: %s snow slides, %s meltwater drops, %s chunks to catch up|Em espera: %s deslizamentos de neve, %s gotas de degelo, %s chunks por atualizar
+~command.config.get|%s is %s (default %s)|%s é %s (predefinição %s)
+~command.config.set|%s is now %s|%s é agora %s
+~command.config.reset|Back to default: %s|De volta à predefinição: %s
+~command.config.preset|Preset loaded: %s|Perfil carregado: %s
+~on|On|Ligado
+~off|Off|Desligado
+~settings.title|Living Seasons Settings|Definições do Living Seasons
+~settings.title.new_worlds|Defaults for New Worlds|Predefinições para Mundos Novos
+~settings.title.creating|Living Seasons in This World|Living Seasons Neste Mundo
+~settings.button|Living Seasons...|Living Seasons...
+~settings.search|Search settings|Procurar definições
+~settings.results|Search results|Resultados da procura
+~settings.none|No setting matches|Nenhuma definição corresponde
+~settings.none_changed|Everything here is at its default|Aqui está tudo na predefinição
+~settings.default|Default: %s|Predefinição: %s
+~settings.reset|Reset|Repor
+~settings.reset.tooltip|Reset to %s|Repor para %s
+~settings.reset.narration|Reset %s to its default|Repor a predefinição de %s
+~settings.reset_category|Reset Category|Repor Categoria
+~settings.reset_all|Reset All|Repor Tudo
+~settings.reset_all.title|Reset every setting?|Repor todas as definições?
+~settings.reset_all.message|Every setting goes back to its default, including your own display settings.|Todas as definições voltam à predefinição, incluindo as tuas definições de imagem.
+~settings.changed_only|Only Changed|Só Alteradas
+~settings.changed|Changed|Alterado
+~settings.heavy|This value can slow the game down.|Este valor pode tornar o jogo mais lento.
+~settings.next_world|Takes effect in new worlds only.|Só tem efeito em mundos novos.
+~settings.needs|Switched off by: %s|Desligado por: %s
+~settings.read_only|Only operators can change the settings of this server. Your display settings are yours.|Só os operadores podem mudar as definições deste servidor. As de imagem são tuas.
+~settings.range|From %s to %s|De %s a %s
+~settings.invalid|Not a number|Não é um número
+~presets.title|Presets|Perfis
+~presets.button|Presets...|Perfis...
+~presets.built_in|Included|Incluídos
+~presets.own|Your presets|Os teus perfis
+~presets.load|Load|Carregar
+~presets.save|Save Current|Guardar Atual
+~presets.rename|Rename|Mudar Nome
+~presets.delete|Delete|Apagar
+~presets.delete.title|Delete this preset?|Apagar este perfil?
+~presets.folder|Open Folder|Abrir Pasta
+~presets.export|Copy to Clipboard|Copiar para a Área de Transferência
+~presets.import|Paste from Clipboard|Colar da Área de Transferência
+~presets.exported|Copied. Paste it anywhere to share it.|Copiado. Cola onde quiseres para partilhar.
+~presets.import_failed|The clipboard does not contain a preset|A área de transferência não contém um perfil
+~presets.name|Preset name|Nome do perfil
+~presets.loaded|Loaded: %s|Carregado: %s
+~presets.saved|Saved: %s|Guardado: %s
+~presets.name_taken|There is already a preset with this name|Já existe um perfil com este nome
+~presets.failed|The file could not be written|Não foi possível escrever o ficheiro
+~presets.hint|Presets are files. Copy them from the folder to share them, or drop new ones in.|Os perfis são ficheiros. Copia-os da pasta para partilhar ou coloca lá novos.
+key.category.~main|Living Seasons|Living Seasons
+key.~settings|Open season settings|Abrir definições das estações
+key.~calendar|Open calendar|Abrir calendário
+~thermometer|Body temperature: %s|Temperatura corporal: %s
+~calendar.title|Season Calendar|Calendário das Estações
+~calendar.day|Day %s of %s, year %s|Dia %s de %s, ano %s
+~calendar.next_stage|%s in %s|%s em %s
+~calendar.paused|The calendar is stopped|O calendário está parado
+~calendar.time.days|%s d %s h|%s d %s h
+~calendar.time.hours|%s h %s min|%s h %s min
+~calendar.now|What is happening|O que se passa
+~calendar.good|Good for you|A teu favor
+~calendar.bad|Watch out|Atenção
+~calendar.nothing|Nothing special|Nada de especial
+~calendar.air|Plains: %s by day, %s at night|Planícies: %s de dia, %s de noite
+~calendar.daylight|%s%% of the day is light|%s%% do dia tem luz
+~calendar.rain|Rain %s%% of the time|Chuva %s%% do tempo
+~calendar.snow|Snow %s%% of the time|Neve %s%% do tempo
+~calendar.turning|Leaves are changing colour|As folhas estão a mudar de cor
+~calendar.falling|Leaves are falling|As folhas estão a cair
+~calendar.bare|The trees are bare|As árvores estão despidas
+~calendar.budding|New leaves are growing|Estão a crescer folhas novas
+~calendar.blossom|Some trees are in blossom|Algumas árvores estão em flor
+~calendar.flowers|Wild flowers are spreading|As flores silvestres espalham-se
+~calendar.mushrooms|Mushrooms come up after rain|Nascem cogumelos depois da chuva
+~calendar.snow_builds|Snow is getting deeper|A neve está a acumular
+~calendar.snow_melts|The snow is melting|A neve está a derreter
+~calendar.freezing|Lakes freeze from the shore|Os lagos gelam a partir da margem
+~calendar.thawing|Lake ice is thawing|O gelo dos lagos está a derreter
+~calendar.rivers|Rivers run high|Os rios vão cheios
+~calendar.mud|Low ground turns soggy in rain|As zonas baixas encharcam com a chuva
+~calendar.fog|Mornings are foggy|As manhãs têm nevoeiro
+~calendar.fireflies|Fireflies come out at night|Há pirilampos à noite
+~calendar.crops_fast|Crops grow %s× as fast|As plantações crescem %s× mais depressa
+~calendar.crops_slow|Crops grow only %s× as fast|As plantações crescem só a %s×
+~calendar.crops_stop|Crops do not grow outdoors|As plantações não crescem ao ar livre
+~calendar.greenhouse|Greenhouses keep crops growing|As estufas mantêm as plantações a crescer
+~calendar.planting|Crops planted now grow %s× as fast for good|O que plantares agora cresce %s× mais depressa para sempre
+~calendar.harvest|Pumpkins, melons and berries grow faster|Abóboras, melancias e bagas crescem mais depressa
+~calendar.breeding_fast|Animals can breed again %s× sooner|Os animais voltam a reproduzir-se %s× mais cedo
+~calendar.breeding_slow|Animals need longer to breed again|Os animais demoram mais a reproduzir-se
+~calendar.honey|Bees make honey faster|As abelhas fazem mel mais depressa
+~calendar.bees_home|Bees stay in their hives|As abelhas ficam nas colmeias
+~calendar.hibernation|Turtles and frogs are asleep|As tartarugas e as rãs estão a dormir
+~calendar.long_days|Long days, short nights|Dias longos, noites curtas
+~calendar.long_nights|Long nights, more monsters|Noites longas, mais monstros
+~calendar.fire_safe|Fire barely spreads|O fogo quase não se espalha
+~calendar.cold|It is cold: stay near a fire or carry a torch|Faz frio: fica perto do fogo ou leva uma tocha
+~calendar.cold_nights|Nights are cold|As noites são frias
+~calendar.heat|The sun is hot: look for shade and water|O sol é forte: procura sombra e água
+~calendar.heat_desert|Deserts are dangerously hot|Os desertos estão perigosamente quentes
+~calendar.wildfires|Fire spreads %s× as fast|O fogo espalha-se %s× mais depressa
+~calendar.drought|Droughts dry out farmland|As secas ressequem a terra arada
+~calendar.avalanches|Steep snow can slide|A neve em declives pode deslizar
+~calendar.roofs|Snow can break wide roofs|A neve pode partir telhados largos
+~calendar.thin_ice|Thin ice breaks under you|O gelo fino parte debaixo de ti
+~calendar.blizzards|Blizzards are possible|Pode haver nevascas

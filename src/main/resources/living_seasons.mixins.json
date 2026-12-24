@@ -1,0 +1,29 @@
+{
+	"required": true,
+	"package": "dev.livingseasons.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AgeableMobMixin",
+		"AnimalMixin",
+		"AttributeTrackSamplerMixin",
+		"BeeMixin",
+		"BeehiveBlockEntityMixin",
+		"ConsumableMixin",
+		"FarmlandBlockMixin",
+		"FireBlockMixin",
+		"LevelChunkMixin",
+		"LevelMixin",
+		"MobMixin",
+		"NaturalSpawnerMixin",
+		"RecipeManagerMixin",
+		"ServerLevelMixin",
+		"SpreadingSnowyBlockMixin",
+		"ThrowableBallProjectileMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

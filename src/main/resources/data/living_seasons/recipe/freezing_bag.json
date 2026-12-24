@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "LIL",
+    " L "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "I": "minecraft:ice"
+  },
+  "category": "equipment",
+  "result": {
+    "id": "living_seasons:freezing_bag"
+  }
+}

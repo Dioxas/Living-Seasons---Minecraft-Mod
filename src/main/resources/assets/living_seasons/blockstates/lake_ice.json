@@ -1,0 +1,33 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "living_seasons:block/lake_ice"
+      }
+    },
+    {
+      "when": {
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "living_seasons:block/ice_crack_1"
+      }
+    },
+    {
+      "when": {
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "living_seasons:block/ice_crack_2"
+      }
+    },
+    {
+      "when": {
+        "cracks": "3"
+      },
+      "apply": {
+        "model": "living_seasons:block/ice_crack_3"
+      }
+    }
+  ]
+}
