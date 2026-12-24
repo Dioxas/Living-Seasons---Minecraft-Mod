@@ -29,6 +29,14 @@ fabricApi {
 	}
 }
 
+// Performance on a dedicated server with real terrain. It accepts the EULA in its own run folder only.
+loom.runs.register('measure') {
+	server()
+	source sourceSets.gametest
+	runDir 'build/run/measure'
+	vmArg '-Dliving_seasons.measure=true'
+}
+
 repositories {
 	exclusiveContent {
 		forRepository {
@@ -49,6 +57,18 @@ dependencies {
 	// Only for its entry point; the mod runs without it.
 	clientCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 
+	// gradlew runClientGameTest -Pwith=sodium,iris checks the mod next to them. They are never part of the jar.
+	def others = providers.gradleProperty('with').getOrElse('')
+	if (others.contains('sodium')) {
+		clientRuntimeOnly "maven.modrinth:sodium:${project.sodium_version}"
+	}
+	if (others.contains('iris')) {
+		clientRuntimeOnly "maven.modrinth:iris:${project.iris_version}"
+	}
+	if (others.contains('modmenu')) {
+		clientRuntimeOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+	}
+
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }
 
@@ -64,6 +84,9 @@ processResources {
 test {
 	useJUnitPlatform()
 	maxHeapSize = '1g'
+	systemProperty 'living_seasons.project', projectDir.path
+	systemProperty 'living_seasons.updateDocs', providers.gradleProperty('updateDocs').isPresent()
+	inputs.files('SETTINGS.md')
 }
 
 tasks.withType(JavaCompile).configureEach {

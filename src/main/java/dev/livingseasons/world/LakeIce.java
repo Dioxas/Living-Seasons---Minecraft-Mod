@@ -13,8 +13,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 /** Freezes open water from the shore towards the centre and thaws it again, one stage at a time. */
 final class LakeIce {
 	/** Air temperature below which lakes freeze, and above which they thaw. */
-	private static final double FREEZE_BELOW = 0;
-	private static final double THAW_ABOVE = 2;
 	/** Chances per day of a 72-day year for one column. */
 	private static final double ADVANCE = 5;
 	private static final double THICKEN = 0.45;
@@ -61,7 +59,7 @@ final class LakeIce {
 
 	/** One visit to a column whose highest block is water or ice. */
 	static void visit(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState state, double air, boolean mayFreeze, double days, RandomSource random) {
-		boolean cold = air < FREEZE_BELOW && mayFreeze && Settings.ICE.on() && anyStage();
+		boolean cold = air < Settings.ICE_FREEZE_BELOW.get() && mayFreeze && Settings.ICE.on() && anyStage();
 		double speed = Settings.ICE_SPEED.get() * days;
 		if (isPlainWater(state)) {
 			if (cold && random.nextDouble() < ADVANCE * speed) {
@@ -85,7 +83,7 @@ final class LakeIce {
 			if (thicker != stage && random.nextDouble() < THICKEN * speed && isClosed(level, pos)) {
 				Edits.set(level, pos, state(thicker));
 			}
-		} else if ((air > THAW_ABOVE || !Settings.ICE.on() || !mayFreeze) && random.nextDouble() < THAW * (Settings.ICE.on() ? speed : Math.max(speed, days * 4))) {
+		} else if ((air > Math.max(Settings.ICE_THAW_ABOVE.get(), Settings.ICE_FREEZE_BELOW.get()) || !Settings.ICE.on() || !mayFreeze) && random.nextDouble() < THAW * (Settings.ICE.on() ? speed : Math.max(speed, days * 4))) {
 			thaw(level, tracked, pos, next(stage, -1));
 		}
 	}

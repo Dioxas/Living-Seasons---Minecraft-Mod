@@ -36,7 +36,7 @@ final class Rivers {
 		if (now == 0 && !state.isAir()) {
 			return;
 		}
-		int wanted = Settings.RIVERS.on() ? (int) Math.round(HIGHEST * Curves.window(SeasonView.SERVER.year, 0.3, 1.2, 2, 3.2)) : 0;
+		int wanted = Settings.RIVERS.on() ? (int) Math.round(Settings.RIVER_HEIGHT.get() * Curves.window(SeasonView.SERVER.year, 0.3, 1.2, 2, 3.2)) : 0;
 		if (now == 0 && wanted == 0) {
 			return;
 		}

@@ -11,12 +11,12 @@
 - [x] Drought, wildfires, scorched grass (server)
 - [x] Items, machines, recipes, tags, loot tables
 - [x] English and Portuguese texts
-- [ ] Leaf tint, bare trees, smooth piles, grass tint
-- [ ] Particles, fog, sounds, footprints, white coats
-- [ ] Thermometer and overlays
-- [ ] Calendar screen
-- [ ] Settings screen, presets, world creation
-- [ ] Textures, reviewed twice
-- [ ] Performance measured
-- [ ] Simulated year, dedicated server, client start
-- [ ] Publishing files, SETTINGS.md, release jar
+- [x] Leaf tint, bare trees, smooth piles, grass tint
+- [x] Particles, fog, sounds, footprints, white coats
+- [x] Thermometer and overlays
+- [x] Calendar screen
+- [x] Settings screen, presets, world creation
+- [x] Textures, reviewed twice
+- [x] Performance measured
+- [x] Simulated year, dedicated server, client start
+- [x] Publishing files, SETTINGS.md, release jar

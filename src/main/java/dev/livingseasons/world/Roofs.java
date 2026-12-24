@@ -30,9 +30,7 @@ public final class Roofs {
 	private static final int TICKS_PER_SECOND = 20;
 	private static final int CREAK_INTERVAL = 40;
 	private static final int DEEPEST_WALL = 64;
-	private static final int MAX_FALL_DAMAGE = 40;
 	private static final double ICICLES_PER_DAY = 0.5;
-	private static final double ICICLE_DROPS_PER_DAY = 0.25;
 	/** Roof block and the game time when it gives way. */
 	private static final Long2LongOpenHashMap WARNED = new Long2LongOpenHashMap();
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
@@ -182,7 +180,7 @@ public final class Roofs {
 		} else {
 			FallingBlockEntity block = FallingBlockEntity.fall(level, roof, state);
 			if (Settings.ROOF_DAMAGE.get() > 0) {
-				block.setHurtsEntities((float) Settings.ROOF_DAMAGE.get(), MAX_FALL_DAMAGE);
+				block.setHurtsEntities((float) Settings.ROOF_DAMAGE.get(), Settings.ROOF_MAX_DAMAGE.whole());
 			}
 		}
 		// The snow lands on the floor below.
@@ -198,7 +196,7 @@ public final class Roofs {
 		BlockState below = chunk.getBlockState(AT);
 		if (below.is(ModBlocks.ROOF_ICICLE)) {
 			boolean thaw = air > 1 || !Settings.ICICLES.on();
-			if (thaw && random.nextDouble() < 12 * days || !thaw && random.nextDouble() < ICICLE_DROPS_PER_DAY * days) {
+			if (thaw && random.nextDouble() < 12 * days || !thaw && random.nextDouble() < Settings.ICICLE_CHANCE.get() / 100 * days) {
 				drop(level, AT);
 			} else if (!thaw && random.nextDouble() < ICICLES_PER_DAY * Settings.ICICLE_SPEED.get() * days) {
 				grow(level, chunk, x, top - 1, z);

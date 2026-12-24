@@ -9,15 +9,13 @@ import dev.livingseasons.settings.Settings;
 public final class Foliage {
 	public enum Look { FULL, SPARSE, TWIGS, BUDS }
 
-	/** Altitude above sea level that counts as a mountaintop for trees. */
-	private static final double MOUNTAIN = 90;
 
 	private Foliage() {
 	}
 
 	/** 0 in the valleys, 1 on mountaintops. */
 	public static double altitude(int y, int seaLevel) {
-		return Math.clamp((y - seaLevel - 5) / MOUNTAIN, 0.0, 1.0);
+		return Math.clamp((y - seaLevel - 5) / Settings.LEAF_MOUNTAIN.get(), 0.0, 1.0);
 	}
 
 	/** The same number between 0 and 1 for the same block, every time and on every machine. */

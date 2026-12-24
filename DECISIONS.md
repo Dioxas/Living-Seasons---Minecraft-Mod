@@ -27,6 +27,7 @@ Everything the design left open, and every place where the mod differs from it. 
 ## Winter
 - Snow uses vanilla layers stacked on each other. Snowfall and settling are balanced to 8 to 12 layers on plains.
 - Grass and flowers under snow are remembered and come back.
+- Snow lands in the lowest place among its neighbours and leaves from the highest, but only on ground of the same height. Flat land looks smooth, while slopes, drifts and avalanches keep their shape. The setting "Even snow" switches it off.
 - No snow lies on lake ice, so the ice stays visible and its stages readable.
 - Paths are worn by players only. Animals would trample every pasture flat.
 - Snow switched off melts within a few days even in frost.
@@ -43,7 +44,7 @@ Everything the design left open, and every place where the mod differs from it. 
 - Wild flowers placed by the mod wither at the end of summer.
 
 ## Summer
-- Only water left by melted snow evaporates. Natural ponds stay, because the mod cannot tell them from water a player placed.
+- **Differs:** only water left by melted snow evaporates. Natural ponds stay, because the mod cannot tell them from water a player placed.
 - Fires are capped at 160 per 32 by 32 blocks. More fires keep burning but do not spread.
 - The soil bonus applies to every plant bone meal works on.
 
@@ -51,6 +52,23 @@ Everything the design left open, and every place where the mod differs from it. 
 - An item that is switched off cannot be crafted and does nothing, but stays in the world.
 - Sounds are built from vanilla sounds by reference. No audio files are shipped.
 
+## Look and sound
+- Leaves are drawn by a wrapper around the vanilla leaf models, so resource packs keep their textures. Colour changes in 32 steps.
+- Trees blossom in areas of 11 by 11 blocks, so a whole crown has one colour. White blossom has a texture of its own.
+- The worn Straw Hat is a 3D item model on the head. The game draws it there without extra code.
+- Footprints are flat particles that fade, not blocks. Snow layers cannot hold a print.
+- Heat haze is a particle effect. Breath and haze are the only textures with soft transparency besides ice and overlays.
+- Client pictures show snowfall instead of rain through a small hook, because the client asks for rain in its own method.
+
+## Performance
+- Snow slides move up to 160 layers per tick. With 96, slides on large mountains came minutes late.
+- A new world starts in Early Spring with the snow of the winter before it, which then melts.
+
 ## Settings
+- **Differs:** some numbers are still constants in the code. These are the basic rates at "speed 1" (snowfall, settling, melting, ice, leaves, mud, flowers, mushrooms, icicles, body temperature), which a speed setting multiplies, and the exact shape of some yearly curves, such as when flowers, mushrooms, mud and high rivers begin and end.
+- **Differs:** `/seasons config set` takes values without spaces, because all values are single words or numbers.
+- Your own display settings are saved per installation in `config/living_seasons-client.json`.
+- Presets hold world settings only, never display settings.
+- The world creation screen shows the wildfire switch and the settings button on the "More" tab.
 - Settings for "chunks per frame" and "most particles" belong to the player although they are listed under Performance.
 - Extreme values are allowed up to limits that were tested not to crash.

@@ -1,20 +1,30 @@
 package dev.livingseasons.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.livingseasons.client.screen.CalendarScreen;
 import dev.livingseasons.client.screen.ScreenHooks;
 import dev.livingseasons.client.screen.SettingsScreen;
 import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
+import dev.livingseasons.world.Tracked;
+import dev.livingseasons.world.Work;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /** Starts the real client, goes through a year and every screen, and takes a picture of each step. */
 public final class ClientTest implements FabricClientGameTest {
+	private static final Logger LOGGER = LoggerFactory.getLogger("living_seasons_measure");
 	private static final String[] TREES = {"oak", "birch", "cherry", "spruce", "dark_oak", "oak", "birch", "acacia"};
 
 	@Override
@@ -25,14 +35,28 @@ public final class ClientTest implements FabricClientGameTest {
 		context.setScreen(() -> ScreenHooks.settings(null));
 		context.waitTicks(5);
 		picture(context, "settings_new_worlds");
+		context.runOnClient(client -> CreateWorldScreen.openFresh(client, () -> client.gui.setScreen(new TitleScreen())));
+		context.waitForScreen(CreateWorldScreen.class);
+		context.runOnClient(client -> client.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_3, 0, InputConstants.MOD_CONTROL, false)));
+		context.waitTicks(5);
+		picture(context, "create_world");
 		context.setScreen(TitleScreen::new);
 		context.waitForScreen(TitleScreen.class);
+		if (wanted("play")) {
+			play(context);
+		}
+		TestWorldSave save;
+		int[] before = new int[4];
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			save = world.getWorldSave();
 			TestServerContext server = world.getServer();
 			build(server);
 			world.getConnection().waitForChunksRender();
 			if (wanted("seasons")) {
 				seasons(context, server);
+			}
+			if (wanted("piles")) {
+				piles(context, server);
 			}
 			if (wanted("body")) {
 				body(context, server);
@@ -40,7 +64,62 @@ public final class ClientTest implements FabricClientGameTest {
 			if (wanted("screens")) {
 				screens(context, server);
 			}
+			run(server, "seasons config set roofs.layers 33", "seasons set mid_winter 8");
+			context.waitTicks(5);
+			record(server, before);
 		}
+		int[] after = new int[4];
+		try (TestSingleplayerContext world = save.open()) {
+			record(world.getServer(), after);
+			run(world.getServer(), "seasons config reset all");
+		}
+		check(before[0] > 1000, "There was no snow to save");
+		check(Math.abs(before[0] - after[0]) < before[0] / 20, "Snow of the mod was forgotten: " + before[0] + " before, " + after[0] + " after");
+		check(before[1] == after[1] && after[1] == 33, "A setting was not saved");
+		check(before[2] == after[2] && before[3] == after[3], "The date was not saved");
+	}
+
+	/** The tick time with one player in an ordinary world, during the worst weather. */
+	private static void play(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> settings.setSeed("7")).create()) {
+			TestServerContext server = world.getServer();
+			run(server, "difficulty peaceful", "time set 5000", "seasons set mid_winter", "seasons blizzard", "spreadplayers 448 1440 0 8 false @a");
+			context.waitTicks(400);
+			server.runOnServer(s -> Work.resetStatistics());
+			double sum = 0;
+			double[] body = new double[1];
+			double[] now = new double[1];
+			for (int i = 0; i < 12; i++) {
+				context.waitTicks(50);
+				server.runOnServer(s -> {
+					now[0] = Work.averageMillis();
+					body[0] = Math.max(body[0], Work.averageMillis(Work.System.BODY));
+				});
+				// The first reading still climbs from zero.
+				sum += i == 0 ? 0 : now[0] / 11;
+			}
+			double average = sum;
+			server.runOnServer(s -> LOGGER.info("One player, blizzard: average {} ms, worst {} ms, body at most {} ms on average, {} chunks at view distance {}",
+					average, Work.worstMillis(), body[0], s.overworld().getChunkSource().getLoadedChunksCount(), s.getPlayerList().getViewDistance()));
+			world.getConnection().waitForChunksRender();
+			picture(context, "play_blizzard");
+			check(average < 2, "Average tick time with one player: " + average);
+		}
+	}
+
+	/** What has to survive saving and loading: snow the mod knows as its own, a setting and the date. */
+	private static void record(TestServerContext server, int[] into) {
+		server.runOnServer(s -> {
+			for (int x = -4; x <= 4; x++) {
+				for (int z = -4; z <= 4; z++) {
+					LevelChunk chunk = s.overworld().getChunk(x, z);
+					into[0] += Tracked.of(chunk).count(Tracked.SNOW);
+				}
+			}
+			into[1] = Settings.ROOF_LAYERS.whole();
+			into[2] = SeasonView.SERVER.stage;
+			into[3] = SeasonView.SERVER.day;
+		});
 	}
 
 	/** -Dliving_seasons.parts=body runs only that part. Without it everything runs. */
@@ -86,6 +165,29 @@ public final class ClientTest implements FabricClientGameTest {
 		context.waitTicks(ticks);
 		check(context.computeOnClient(client -> SeasonView.CLIENT.currentStage().key()).equals(stage), "The client shows the wrong stage");
 		picture(context, "season_" + stage);
+	}
+
+	/** A drift against a wall in all four colours, and every stage of the ice. */
+	private static void piles(ClientGameTestContext context, TestServerContext server) {
+		run(server, "seasons config set leaves.drift false", "seasons set mid_autumn", "fill -40 -60 -20 -20 -52 -4 minecraft:air", "fill -40 -61 -20 -20 -61 -4 minecraft:grass_block",
+				"fill -36 -60 -8 -24 -58 -8 minecraft:oak_planks");
+		String[] colours = {"orange", "red", "yellow", "brown"};
+		for (int x = 0; x < 12; x++) {
+			for (int z = 0; z < 6; z++) {
+				int layers = Math.clamp(15 - z * 3 + (x * 5 + z * 3) % 3 - Math.abs(x - 6) / 2, 1, 16);
+				run(server, "setblock " + (x - 36) + " -60 " + (-9 - z) + " living_seasons:leaf_pile_" + colours[x / 3] + "[layers=" + layers + "]");
+			}
+		}
+		run(server, "gamemode spectator @a", "tp @a -30 -57.5 -19 0 25");
+		context.waitTicks(30);
+		picture(context, "leaf_piles");
+		run(server, "seasons set mid_winter", "fill -40 -60 -20 -20 -57 -4 minecraft:air", "fill -36 -62 -16 -24 -61 -9 minecraft:water",
+				"fill -36 -61 -16 -33 -61 -9 minecraft:ice", "fill -32 -61 -16 -29 -61 -9 living_seasons:lake_ice", "fill -28 -61 -16 -25 -61 -9 living_seasons:thin_ice",
+				"setblock -27 -61 -15 living_seasons:thin_ice[cracks=1]", "setblock -27 -61 -13 living_seasons:thin_ice[cracks=2]",
+				"setblock -27 -61 -11 living_seasons:thin_ice[cracks=3]", "setblock -30 -61 -13 living_seasons:lake_ice[cracks=3]", "tp @a -30 -56.5 -19 0 40");
+		context.waitTicks(20);
+		picture(context, "ice");
+		run(server, "gamemode creative @a", "seasons config reset all");
 	}
 
 	private static void body(ClientGameTestContext context, TestServerContext server) {

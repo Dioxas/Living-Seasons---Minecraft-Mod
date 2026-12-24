@@ -45,7 +45,7 @@ public final class LeafState {
 		for (Season season : Season.ALL) {
 			h = h * 131 + step(GrassTint.amount(season, stages));
 		}
-		for (Setting setting : new Setting[] {Settings.LEAF_EVERGREEN, Settings.BLOSSOM_CHANCE, Settings.GRASS_TINT}) {
+		for (Setting setting : new Setting[] {Settings.LEAF_EVERGREEN, Settings.BLOSSOM_CHANCE, Settings.GRASS_TINT, Settings.LEAF_MOUNTAIN}) {
 			h = h * 131 + setting.whole();
 		}
 		return h;

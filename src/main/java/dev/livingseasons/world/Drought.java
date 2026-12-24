@@ -54,7 +54,7 @@ public final class Drought {
 		}
 		double air = Climate.airTemperature(SeasonView.SERVER.year, level.getBiome(pos), pos.getY(), level.getSeaLevel());
 		int reach = Settings.DROUGHT_FARM_WATER.whole();
-		if (air <= Plants.WARM || reach >= VANILLA_REACH) {
+		if (air <= Settings.DROUGHT_WARM.get() || reach >= VANILLA_REACH) {
 			return true;
 		}
 		for (BlockPos near : BlockPos.betweenClosed(pos.offset(-reach, 0, -reach), pos.offset(reach, 1, reach))) {

@@ -91,7 +91,7 @@ public final class Almanac {
 			now.add(new Line("snow_melts"));
 		}
 		if (Settings.ICE.on()) {
-			if (day < 0) {
+			if (day < Settings.ICE_FREEZE_BELOW.get()) {
 				now.add(new Line("freezing"));
 			} else if (afterWinter && Curves.wrap(year) * 12 < 1.5) {
 				now.add(new Line("thawing"));
@@ -175,7 +175,7 @@ public final class Almanac {
 				good.add(new Line("fire_safe"));
 			}
 		}
-		if (Settings.DROUGHT.on() && Settings.DROUGHT_FARMLAND.on() && Settings.at(Settings.AIR_TEMPERATURE, year) > 24) {
+		if (Settings.DROUGHT.on() && Settings.DROUGHT_FARMLAND.on() && Settings.at(Settings.AIR_TEMPERATURE, year) > Settings.DROUGHT_WARM.get() + 4) {
 			bad.add(new Line("drought"));
 		}
 		if (!snowing) {
@@ -187,7 +187,7 @@ public final class Almanac {
 		if (Settings.ROOFS.on() && Settings.SNOW.on()) {
 			bad.add(new Line("roofs"));
 		}
-		if (Settings.ICE.on() && Settings.ICE_BREAKING.on() && (Settings.ICE_THIN.on() || Settings.ICE_LAKE.on()) && day < 0) {
+		if (Settings.ICE.on() && Settings.ICE_BREAKING.on() && (Settings.ICE_THIN.on() || Settings.ICE_LAKE.on()) && day < Settings.ICE_FREEZE_BELOW.get()) {
 			bad.add(new Line("thin_ice"));
 		}
 		if (Settings.BLIZZARDS.on() && Settings.BLIZZARD_CHANCE.get() > 0) {

@@ -59,6 +59,10 @@ public final class Tracked {
 	public static final AttachmentType<Tracked> TYPE = AttachmentRegistry.<Tracked>builder().persistent(CODEC).initializer(Tracked::new)
 			.buildAndRegister(LivingSeasons.id("tracked"));
 
+	/** Makes the type known before the first chunk is read. Data of a type that is unknown then would be lost. */
+	public static void register() {
+	}
+
 	private final Int2IntOpenHashMap[] kinds = new Int2IntOpenHashMap[KINDS];
 	/** The block that stood where the mod put mud, scorched grass or snow over a plant. */
 	private final Int2ObjectOpenHashMap<BlockState> originals = new Int2ObjectOpenHashMap<>();

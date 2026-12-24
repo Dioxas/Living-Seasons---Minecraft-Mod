@@ -5,6 +5,9 @@
 	"name": "Living Seasons Tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"dev.livingseasons.world.Measure"
+		],
 		"fabric-gametest": [
 			"dev.livingseasons.world.WorldTests",
 			"dev.livingseasons.world.IceTests",

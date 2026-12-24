@@ -11,7 +11,9 @@ Java 25 is required. A copy may sit in `.tools/jdk` (not in git); set `JAVA_HOME
 | `./gradlew build` | Release jar in `build/libs`, unit tests and server game tests |
 | `./gradlew test` | Unit tests only |
 | `./gradlew runGameTest` | Game tests on a real server |
-| `./gradlew runClientGameTest` | Starts the client, opens a world and takes screenshots |
+| `./gradlew runClientGameTest` | Starts the client, opens a world and takes screenshots. `-Pparts=body` runs one part, `-Pwith=sodium,iris,modmenu` adds other mods |
+| `./gradlew runMeasure` | Times every system on a dedicated server (eula in `build/run/measure`) |
+| `./gradlew test -PupdateDocs` | Writes `SETTINGS.md` from the registry |
 | `./gradlew runClient` / `runServer` | Play |
 | `python tools/lang/generate_lang.py` | Language files from `tools/lang/*.txt` |
 | `python tools/data/generate_data.py` | Tags, recipes, loot, models, sounds |

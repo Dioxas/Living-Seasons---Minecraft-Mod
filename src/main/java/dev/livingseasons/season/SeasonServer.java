@@ -16,7 +16,6 @@ public final class SeasonServer {
 	private static final int SYNC_INTERVAL = 40;
 	private static final int WEATHER_INTERVAL = 20;
 	/** Average length of a vanilla rain shower in ticks. */
-	private static final int RAIN_LENGTH = 9000;
 	private static final int HOLD = 24000;
 
 	private static int counter;
@@ -136,9 +135,10 @@ public final class SeasonServer {
 		RandomSource random = level.getRandom();
 		double year = SeasonView.SERVER.year;
 		double share = Settings.at(Settings.RAIN, year) / 100.0;
-		double chance = share >= 1 ? 1 : share / (1 - share) * WEATHER_INTERVAL / RAIN_LENGTH;
+		int rainLength = (int) (Settings.RAIN_MINUTES.get() * 1200);
+		double chance = share >= 1 ? 1 : share / (1 - share) * WEATHER_INTERVAL / rainLength;
 		if (random.nextDouble() < chance) {
-			int length = RAIN_LENGTH / 2 + random.nextInt(RAIN_LENGTH);
+			int length = rainLength / 2 + random.nextInt(rainLength);
 			startRain(state, level, length, random.nextDouble() * 100 < Settings.at(Settings.THUNDER, year),
 					random.nextDouble() * 100 < Settings.BLIZZARD_CHANCE.get());
 		}

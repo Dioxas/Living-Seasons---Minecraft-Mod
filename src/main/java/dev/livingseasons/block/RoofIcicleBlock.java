@@ -1,6 +1,7 @@
 package dev.livingseasons.block;
 
 import dev.livingseasons.registry.ModBlocks;
+import dev.livingseasons.settings.Settings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,7 +27,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class RoofIcicleBlock extends Block implements Fallable {
 	public static final IntegerProperty PART = IntegerProperty.create("part", 0, 2);
 	private static final VoxelShape[] SHAPES = {Block.column(6, 5, 16), Block.column(8, 0, 16), Block.column(10, 0, 16)};
-	private static final int MAX_DAMAGE = 40;
 
 	public RoofIcicleBlock(BlockBehaviour.Properties properties) {
 		super(properties);
@@ -67,7 +67,7 @@ public class RoofIcicleBlock extends Block implements Fallable {
 			FallingBlockEntity falling = FallingBlockEntity.fall(level, pos, state);
 			falling.dropItem = false;
 			if (damagePerBlock > 0) {
-				falling.setHurtsEntities(damagePerBlock, MAX_DAMAGE);
+				falling.setHurtsEntities(damagePerBlock, Settings.ICICLE_MAX_DAMAGE.whole());
 			}
 			state = level.getBlockState(pos.move(Direction.DOWN));
 		}

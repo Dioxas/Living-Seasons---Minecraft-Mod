@@ -34,6 +34,8 @@ public final class CatchUp {
 	private static final double ICE_REACH = 4;
 	private static final double LAKE_AFTER = 2.5;
 	private static final double DEEP_AFTER = 5;
+	/** Blocks from one swell in the snow to the next. */
+	private static final int SWELL = 12;
 	private static final int UNREACHED = 1000;
 	private static final LongArrayFIFOQueue QUEUE = new LongArrayFIFOQueue();
 	private static final LongOpenHashSet WAITING = new LongOpenHashSet();
@@ -126,7 +128,7 @@ public final class CatchUp {
 			double offset = Climate.airTemperature(view.year, biome, top + 1, level.getSeaLevel()) - temperate;
 			Climate climate = Climate.behaviour(biome);
 			int wanted = climate.canSnow() && biome.value().hasPrecipitation()
-					? (int) Math.round(expectedSnow(offset) * (0.75 + 0.5 * Foliage.random(x >> 1, 0, z >> 1))) : 0;
+					? (int) Math.round(expectedSnow(offset) * unevenness(x, z)) : 0;
 			int now = SnowCover.loose(chunk, x, z, Integer.MAX_VALUE);
 			if (wanted > now) {
 				SnowCover.add(level, chunk, x, z, wanted - now, false);
@@ -158,6 +160,20 @@ public final class CatchUp {
 		AT.set(chunk.getPos().getBlockX(key & 15), Tracked.keyY(key), chunk.getPos().getBlockZ(key >> 4 & 15));
 	}
 
+	/** Factor for the depth of one column. Even snow only swells gently from one place to the next. */
+	private static double unevenness(int x, int z) {
+		if (!Settings.SNOW_EVEN.on()) {
+			return 0.75 + 0.5 * Foliage.random(x >> 1, 0, z >> 1);
+		}
+		int cellX = Math.floorDiv(x, SWELL);
+		int cellZ = Math.floorDiv(z, SWELL);
+		double inX = Curves.ramp(Math.floorMod(x, SWELL), 0, SWELL);
+		double inZ = Curves.ramp(Math.floorMod(z, SWELL), 0, SWELL);
+		double north = Curves.lerp(inX, Foliage.random(cellX, 0, cellZ), Foliage.random(cellX + 1, 0, cellZ));
+		double south = Curves.lerp(inX, Foliage.random(cellX, 0, cellZ + 1), Foliage.random(cellX + 1, 0, cellZ + 1));
+		return 0.85 + 0.3 * Curves.lerp(inZ, north, south);
+	}
+
 	private static double expectedSnow(double offset) {
 		int step = (int) Math.round(offset * 2);
 		if (!SNOW.containsKey(step)) {
@@ -173,7 +189,7 @@ public final class CatchUp {
 			double days = 0;
 			for (int i = STEPS - 1; i >= 0; i--) {
 				double air = Settings.at(Settings.AIR_TEMPERATURE, Curves.wrap(SeasonView.SERVER.year - i / (double) STEPS)) + step / 2.0;
-				days = air < 0 ? days + DAYS_PER_STEP : air > 2 ? Math.max(0, days - DAYS_PER_STEP * 3) : days;
+				days = air < Settings.ICE_FREEZE_BELOW.get() ? days + DAYS_PER_STEP : air > Math.max(Settings.ICE_THAW_ABOVE.get(), Settings.ICE_FREEZE_BELOW.get()) ? Math.max(0, days - DAYS_PER_STEP * 3) : days;
 			}
 			FROST.put(step, days);
 		}

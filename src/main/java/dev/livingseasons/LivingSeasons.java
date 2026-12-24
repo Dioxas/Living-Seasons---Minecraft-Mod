@@ -9,6 +9,7 @@ import dev.livingseasons.registry.ModParticles;
 import dev.livingseasons.registry.ModSounds;
 import dev.livingseasons.season.SeasonServer;
 import dev.livingseasons.settings.WorldSettings;
+import dev.livingseasons.world.Tracked;
 import dev.livingseasons.world.WorldSystems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -28,6 +29,7 @@ public final class LivingSeasons implements ModInitializer {
 		ModParticles.register();
 		ModBlocks.register();
 		ModItems.register();
+		Tracked.register();
 		Body.register();
 		WorldSettings.register();
 		Net.register();

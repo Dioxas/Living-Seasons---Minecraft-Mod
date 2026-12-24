@@ -29,6 +29,8 @@ public final class Columns {
 	private static final int SAVE_AFTER = 6000;
 	/** How far wind carries falling snow in a blizzard. */
 	private static final int DRIFT = 4;
+	/** Drifts of a blizzard may be this many layers higher than the snow beside them before they even out. */
+	private static final int DRIFT_STEP = 2;
 	private static final BlockPos.MutableBlockPos GROUND = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos ABOVE = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos CURSOR = new BlockPos.MutableBlockPos();
@@ -141,31 +143,37 @@ public final class Columns {
 			if (falling) {
 				int layers = roll(SnowModel.fall(SeasonView.SERVER.year, air) * days, random);
 				if (layers > 0) {
-					fall(level, chunk, x, z, layers);
+					fall(level, chunk, x, z, layers, random);
 				}
 			}
 			int depth = SnowCover.depth(chunk, x, z);
 			if (depth > 1) {
 				int settled = roll(SnowModel.settle(depth, air) * days, random);
-				if (settled > 0) {
-					SnowCover.remove(level, chunk, x, z, Math.min(settled, depth - 1));
+				for (int i = Math.min(settled, depth - 1); i > 0; i--) {
+					SnowCover.pick(level, chunk, x, z, true, 1, random);
+					SnowCover.remove(level, SnowCover.picked, SnowCover.pickedX, SnowCover.pickedZ, 1);
 				}
 			}
 			return;
 		}
 		int melted = roll(SnowModel.melt(air) * days, random);
-		if (melted > 0) {
-			int gone = SnowCover.remove(level, chunk, x, z, melted);
-			for (int i = 0; i < gone; i++) {
-				Meltwater.melted(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1, z);
+		for (int i = 0; i < melted; i++) {
+			SnowCover.pick(level, chunk, x, z, true, 1, random);
+			int fromX = SnowCover.pickedX;
+			int fromZ = SnowCover.pickedZ;
+			LevelChunk from = SnowCover.picked;
+			if (SnowCover.remove(level, from, fromX, fromZ, 1) == 0) {
+				break;
 			}
+			Meltwater.melted(fromX, from.getHeight(Heightmap.Types.MOTION_BLOCKING, fromX & 15, fromZ & 15) + 1, fromZ);
 		}
 	}
 
 	/** Drops snow on a column, or a little further downwind in a blizzard, where it gathers in front of obstacles. */
-	private static void fall(ServerLevel level, LevelChunk chunk, int x, int z, int layers) {
+	private static void fall(ServerLevel level, LevelChunk chunk, int x, int z, int layers, RandomSource random) {
 		SeasonView view = SeasonView.SERVER;
-		if (view.blizzard && Settings.BLIZZARD_DRIFTS.on()) {
+		boolean drifting = view.blizzard && Settings.BLIZZARD_DRIFTS.on();
+		if (drifting) {
 			double dx = view.windX();
 			double dz = view.windZ();
 			int height = SnowCover.surface(chunk, x, z, CURSOR);
@@ -186,8 +194,12 @@ public final class Columns {
 				height = there;
 			}
 		}
-		if (SnowCover.add(level, chunk, x, z, layers, false) > 0) {
-			Avalanches.check(x, z);
+		for (int i = 0; i < layers; i++) {
+			SnowCover.pick(level, chunk, x, z, false, drifting ? DRIFT_STEP : 1, random);
+			if (SnowCover.add(level, SnowCover.picked, SnowCover.pickedX, SnowCover.pickedZ, 1, false) == 0) {
+				break;
+			}
+			Avalanches.check(SnowCover.pickedX, SnowCover.pickedZ);
 		}
 	}
 
@@ -207,7 +219,7 @@ public final class Columns {
 		}
 		boolean mayFreeze = climate.canFreezeLakes() && !allYear;
 		LakeIce.visit(level, chunk, GROUND, ground, air, mayFreeze, days, random);
-		if (air > Plants.WARM && LakeIce.isPlainWater(ground)) {
+		if (air > Settings.DROUGHT_WARM.get() && LakeIce.isPlainWater(ground)) {
 			Drought.evaporate(level, chunk, GROUND, days, random);
 		}
 	}

@@ -4,6 +4,7 @@ import dev.livingseasons.registry.ModBlocks;
 import dev.livingseasons.settings.Settings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -16,6 +17,10 @@ public final class SnowCover {
 	private static final int FULL = 8;
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos BELOW = new BlockPos.MutableBlockPos();
+	private static final BlockPos.MutableBlockPos LOOK = new BlockPos.MutableBlockPos();
+	static LevelChunk picked;
+	static int pickedX;
+	static int pickedZ;
 
 	private SnowCover() {
 	}
@@ -61,6 +66,45 @@ public final class SnowCover {
 			layers = layers(chunk.getBlockState(AT.move(0, -1, 0)));
 		}
 		return loose;
+	}
+
+	/**
+	 * Looks at a column and the eight around it that stand on ground of the same height, and picks the one with the
+	 * least or the most snow. Snow that lands in the lowest place and leaves from the highest lies evenly on flat
+	 * ground. Slopes, steps and walls are never crossed. The result is in {@link #picked}, {@link #pickedX} and
+	 * {@link #pickedZ}.
+	 *
+	 * @param margin how many layers better than the column itself a neighbour has to be
+	 */
+	static void pick(ServerLevel level, LevelChunk chunk, int x, int z, boolean highest, int margin, RandomSource random) {
+		picked = chunk;
+		pickedX = x;
+		pickedZ = z;
+		if (!Settings.SNOW_EVEN.on()) {
+			return;
+		}
+		int ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
+		int best = surface(chunk, x, z, LOOK) + (highest ? margin - 1 : 1 - margin);
+		// A changing first neighbour keeps the snow from creeping in one direction.
+		int first = random.nextInt(8);
+		for (int i = 0; i < 8; i++) {
+			int cell = first + i & 7;
+			cell = cell < 4 ? cell : cell + 1;
+			int nextX = x + cell % 3 - 1;
+			int nextZ = z + cell / 3 - 1;
+			LevelChunk next = nextX >> 4 == chunk.getPos().x() && nextZ >> 4 == chunk.getPos().z() ? chunk
+					: level.getChunkSource().getChunkNow(nextX >> 4, nextZ >> 4);
+			if (next == null || next.getHeight(Heightmap.Types.MOTION_BLOCKING, nextX & 15, nextZ & 15) != ground) {
+				continue;
+			}
+			int there = surface(next, nextX, nextZ, LOOK);
+			if (highest ? there > best && loose(next, nextX, nextZ, 1) > 0 : there < best && canHold(level, next, LOOK)) {
+				best = there;
+				picked = next;
+				pickedX = nextX;
+				pickedZ = nextZ;
+			}
+		}
 	}
 
 	/** True if snow can lie at the cursor, which {@link #surface} has set. */

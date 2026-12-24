@@ -39,6 +39,7 @@ public final class Settings {
 	public static final Setting SNOW_BELOW = decimal("climate.snow_below", 3, -60, 60, "celsius");
 	public static final Setting WEATHER = toggle("climate.weather", true);
 	public static final Setting[] RAIN = seasonal("climate.rain", 32, 7, 42, 45, 0, 100, "percent", WEATHER);
+	public static final Setting RAIN_MINUTES = decimal("climate.rain_length", 7.5, 0.5, 120, "minutes").under(WEATHER);
 	public static final Setting[] THUNDER = seasonal("climate.thunder", 22, 30, 8, 1, 0, 100, "percent", WEATHER);
 	public static final Setting[] SNOWFALL = seasonal("climate.snowfall", 0.5, 0, 0.6, 1, 0, 10, "times", WEATHER);
 
@@ -124,6 +125,7 @@ public final class Settings {
 	public static final Setting LEAF_BARE = toggle("leaves.bare", true);
 	public static final Setting LEAF_FALLING = toggle("leaves.falling", true);
 	public static final Setting LEAF_EVERGREEN = toggle("leaves.evergreens", true);
+	public static final Setting LEAF_MOUNTAIN = whole("leaves.mountain_height", 90, 10, 300, "blocks");
 	public static final Setting LEAF_TURN_FROM = decimal("leaves.turn_from", 5, 0, 12, "stage").under(LEAF_COLOUR);
 	public static final Setting LEAF_TURN_UNTIL = decimal("leaves.turn_until", 7, 0, 12, "stage").under(LEAF_COLOUR);
 	public static final Setting LEAF_FALL_UNTIL = decimal("leaves.fall_until", 8.8, 0, 12, "stage").under(LEAF_BARE);
@@ -145,6 +147,7 @@ public final class Settings {
 	// ---- Snow ----
 	static { category = Category.SNOW; }
 	public static final Setting SNOW = toggle("snow.accumulation", true);
+	public static final Setting SNOW_EVEN = toggle("snow.even", true).under(SNOW);
 	public static final Setting SNOW_SPEED = decimal("snow.speed", 1, 0, 50, "times").under(SNOW).heavyAbove(10);
 	public static final Setting SNOW_MAX = whole("snow.max_layers", 0, 0, 2000, "layers_unlimited").under(SNOW);
 	public static final Setting SNOW_SETTLE = decimal("snow.settling", 1, 0, 20, "times").under(SNOW);
@@ -159,7 +162,7 @@ public final class Settings {
 	public static final Setting AVALANCHES = toggle("avalanches.enabled", true);
 	public static final Setting AVALANCHE_DIFFERENCE = whole("avalanches.difference", 13, 2, 256, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_LOOSE = whole("avalanches.min_loose", 4, 1, 256, "layers").under(AVALANCHES);
-	public static final Setting AVALANCHE_SPEED = whole("avalanches.speed", 96, 1, 2048, "per_tick").under(AVALANCHES).heavyAbove(512);
+	public static final Setting AVALANCHE_SPEED = whole("avalanches.speed", 160, 1, 2048, "per_tick").under(AVALANCHES).heavyAbove(512);
 	public static final Setting AVALANCHE_LARGE = whole("avalanches.large_from", 40, 1, 10000, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_PUSH = decimal("avalanches.push", 0.18, 0, 2, "times").under(AVALANCHES);
 	public static final Setting AVALANCHE_BURY = toggle("avalanches.burying", true).under(AVALANCHES);
@@ -177,6 +180,7 @@ public final class Settings {
 	public static final Setting ROOF_STONE = decimal("roofs.stone", 2, 0.1, 100, "times").under(ROOFS);
 	public static final Setting ROOF_OTHER = decimal("roofs.other", 1, 0.1, 100, "times").under(ROOFS);
 	public static final Setting ROOF_DAMAGE = decimal("roofs.falling_damage", 1, 0, 40, "health").under(ROOFS);
+	public static final Setting ROOF_MAX_DAMAGE = whole("roofs.max_damage", 40, 0, 200, "health").under(ROOFS);
 	public static final Setting ROOF_WARNING = whole("roofs.warning", 12, 0, 600, "seconds").under(ROOFS);
 
 	// ---- Lake ice ----
@@ -191,6 +195,8 @@ public final class Settings {
 	public static final Setting ICE_THIN_ENTITIES = whole("ice.thin_entities", 1, 1, 64, "entities").under(ICE_BREAKING);
 	public static final Setting ICE_LAKE_ENTITIES = whole("ice.lake_entities", 2, 1, 64, "entities").under(ICE_BREAKING);
 	public static final Setting ICE_RADIUS = decimal("ice.radius", 5, 1, 16, "blocks").under(ICE_BREAKING);
+	public static final Setting ICE_FREEZE_BELOW = decimal("ice.freeze_below", 0, -60, 60, "celsius").under(ICE);
+	public static final Setting ICE_THAW_ABOVE = decimal("ice.thaw_above", 2, -60, 60, "celsius").under(ICE);
 	public static final Setting ICE_SHORE = whole("ice.shore_distance", 32, 1, 64, "blocks").under(ICE).heavyAbove(40);
 
 	// ---- Blizzards and icicles ----
@@ -204,6 +210,8 @@ public final class Settings {
 	public static final Setting ICICLE_SPEED = decimal("icicles.speed", 1, 0, 50, "times").under(ICICLES);
 	public static final Setting ICICLE_LENGTH = whole("icicles.length", 3, 1, 3, "blocks").under(ICICLES);
 	public static final Setting ICICLE_FALLING = toggle("icicles.falling", true).under(ICICLES);
+	public static final Setting ICICLE_CHANCE = decimal("icicles.fall_chance", 25, 0, 100, "percent").under(ICICLE_FALLING);
+	public static final Setting ICICLE_MAX_DAMAGE = whole("icicles.max_damage", 40, 0, 200, "health").under(ICICLE_FALLING);
 	public static final Setting ICICLE_DAMAGE = decimal("icicles.damage", 3, 0, 40, "health").under(ICICLE_FALLING);
 
 	// ---- Crops ----
@@ -238,6 +246,7 @@ public final class Settings {
 	public static final Setting MELT_LAYERS = whole("meltwater.layers_per_source", 8, 1, 1000, "layers").under(MELTWATER);
 	public static final Setting MELT_SEARCH = whole("meltwater.search_distance", 16, 1, 32, "blocks").under(MELTWATER).heavyAbove(20);
 	public static final Setting RIVERS = toggle("rivers.rise", true);
+	public static final Setting RIVER_HEIGHT = whole("rivers.height", 7, 1, 7, "layers").under(RIVERS);
 	public static final Setting RIVER_SPEED = decimal("rivers.speed", 1, 0.05, 20, "times").under(RIVERS);
 	public static final Setting MUD = toggle("mud.enabled", true);
 	public static final Setting MUD_SPREAD = decimal("mud.spread", 1, 0, 20, "times").under(MUD);
@@ -261,12 +270,17 @@ public final class Settings {
 	public static final Setting WILDFIRES = toggle("fire.wildfires", true);
 	public static final Setting[] FIRE_SPREAD = seasonal("fire.spread", 1, 4, 0.4, 0.1, 0, 20, "times", WILDFIRES);
 	public static final Setting DRY_GRASS = toggle("fire.dry_grass", true).under(WILDFIRES);
+	public static final Setting DRY_FROM = decimal("fire.dry_from", 1.5, 0, 20, "times").under(DRY_GRASS);
+	public static final Setting DRY_FULL = decimal("fire.dry_full", 4, 0, 20, "times").under(DRY_GRASS);
+	public static final Setting GRASS_FIRE_CHANCE = decimal("fire.grass_chance", 45, 0, 100, "percent").under(DRY_GRASS);
+	public static final Setting SCORCH_CHANCE = decimal("fire.scorch_chance", 60, 0, 100, "percent").under(DRY_GRASS);
 	public static final Setting FIRE_CAP = whole("fire.max_active", 160, 1, 4096, "per_area").under(WILDFIRES).heavyAbove(600);
 	public static final Setting SCORCHED = toggle("fire.scorched_grass", true).under(WILDFIRES);
 	public static final Setting SOIL_BONUS = decimal("fire.soil_bonus", 1.5, 1, 20, "times").under(SCORCHED);
 	public static final Setting SOIL_DAYS = decimal("fire.soil_days", 18, 0.1, 360, "days").under(SCORCHED);
 	public static final Setting SCORCH_RECOVERY = decimal("fire.recovery_days", 9, 0.1, 360, "days").under(SCORCHED);
 	public static final Setting DROUGHT = toggle("drought.enabled", true);
+	public static final Setting DROUGHT_WARM = decimal("drought.warm_from", 20, -60, 60, "celsius").under(DROUGHT);
 	public static final Setting DROUGHT_DAYS = decimal("drought.days", 3, 0.1, 100, "days").under(DROUGHT);
 	public static final Setting DROUGHT_PONDS = toggle("drought.ponds", true).under(DROUGHT);
 	public static final Setting DROUGHT_FARMLAND = toggle("drought.farmland", true).under(DROUGHT);

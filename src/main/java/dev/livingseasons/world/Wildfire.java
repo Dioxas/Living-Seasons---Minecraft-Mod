@@ -23,12 +23,6 @@ public final class Wildfire {
 	private static final int WINDOW = 40;
 	private static final int AREA_BITS = 5;
 	private static final int TRIES = 3;
-	/** Chance per try to set the next grass block alight at the driest time of the year. */
-	private static final double GRASS_CHANCE = 0.45;
-	private static final double SCORCH_CHANCE = 0.6;
-	/** Fire spread at which grass starts to burn and at which it is completely dry. */
-	private static final double DRY_FROM = 1.5;
-	private static final double DRY_FULL = 4;
 	private static Long2IntOpenHashMap now = new Long2IntOpenHashMap();
 	private static Long2IntOpenHashMap before = new Long2IntOpenHashMap();
 	private static long window;
@@ -69,7 +63,7 @@ public final class Wildfire {
 		if (!Settings.DRY_GRASS.on() || level.isRainingAt(pos)) {
 			return 0;
 		}
-		double dry = (Settings.at(Settings.FIRE_SPREAD, SeasonView.SERVER.year) - DRY_FROM) / (DRY_FULL - DRY_FROM);
+		double dry = (Settings.at(Settings.FIRE_SPREAD, SeasonView.SERVER.year) - Settings.DRY_FROM.get()) / Math.max(0.1, Settings.DRY_FULL.get() - Settings.DRY_FROM.get());
 		return Climate.behaviour(level.getBiome(pos)) == Climate.TROPICAL ? dry * 0.3 : Math.clamp(dry, 0.0, 1.5);
 	}
 
@@ -91,11 +85,11 @@ public final class Wildfire {
 		double dry = dryness(level, pos);
 		if (dry > 0) {
 			BELOW.set(pos.getX(), pos.getY() - 1, pos.getZ());
-			if (level.getBlockState(BELOW).is(Blocks.GRASS_BLOCK) && random.nextDouble() < SCORCH_CHANCE) {
+			if (level.getBlockState(BELOW).is(Blocks.GRASS_BLOCK) && random.nextDouble() * 100 < Settings.SCORCH_CHANCE.get()) {
 				scorch(level, BELOW);
 			}
 			for (int i = 0; i < TRIES && !isFull(pos); i++) {
-				if (random.nextDouble() < GRASS_CHANCE * dry) {
+				if (random.nextDouble() * 100 < Settings.GRASS_FIRE_CHANCE.get() * dry) {
 					spreadToGrass(level, pos, random);
 				}
 			}

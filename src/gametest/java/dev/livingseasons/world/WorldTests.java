@@ -35,6 +35,94 @@ public class WorldTests {
 		test.succeed();
 	}
 
+	/** Lets it snow on a walled floor from -3 to 10 and returns the depth of every column. */
+	private static int[][] snowfall(GameTestHelper test, int rounds) {
+		Scene.fill(test, -4, 1, -4, 11, 1, 11, Blocks.STONE);
+		Scene.fill(test, -4, 2, -4, 11, 6, -4, Blocks.STONE);
+		Scene.fill(test, -4, 2, 11, 11, 6, 11, Blocks.STONE);
+		Scene.fill(test, -4, 2, -4, -4, 6, 11, Blocks.STONE);
+		Scene.fill(test, 11, 2, -4, 11, 6, 11, Blocks.STONE);
+		Scene.fill(test, -3, 2, -3, 10, 6, 10, Blocks.AIR);
+		ServerLevel level = test.getLevel();
+		for (int i = 0; i < rounds * 196; i++) {
+			BlockPos at = test.absolutePos(new BlockPos(level.getRandom().nextInt(14) - 3, 0, level.getRandom().nextInt(14) - 3));
+			Columns.visit(level, Scene.chunk(test, at), at.getX(), at.getZ(), level.getRandom(), 0.085);
+		}
+		int[][] depth = new int[14][14];
+		for (int x = 0; x < 14; x++) {
+			for (int z = 0; z < 14; z++) {
+				depth[x][z] = Scene.snow(test, x - 3, z - 3);
+			}
+		}
+		return depth;
+	}
+
+	private static int largestStep(int[][] depth) {
+		int step = 0;
+		for (int x = 1; x < 14; x++) {
+			for (int z = 1; z < 14; z++) {
+				step = Math.max(step, Math.max(Math.abs(depth[x][z] - depth[x - 1][z]), Math.abs(depth[x][z] - depth[x][z - 1])));
+			}
+		}
+		return step;
+	}
+
+	private static int total(int[][] depth) {
+		int total = 0;
+		for (int[] row : depth) {
+			for (int layers : row) {
+				total += layers;
+			}
+		}
+		return total;
+	}
+
+	@GameTest(skyAccess = true, padding = 14)
+	public void snowLiesEvenlyOnFlatGround(GameTestHelper test) {
+		for (int run = 0; run < 5; run++) Scene.at(test, Scene.MID_WINTER, true, () -> {
+			int[][] even = snowfall(test, 30);
+			test.assertTrue(total(even) > 196 * 4, "it must have snowed");
+			test.assertTrue(largestStep(even) <= 2, "largest step on flat ground: " + largestStep(even));
+			Scene.set(Settings.SNOW_EVEN, 0);
+			int[][] rough = snowfall(test, 30);
+			test.assertTrue(largestStep(rough) > largestStep(even), "the switch must make a difference");
+			double ratio = total(even) / (double) total(rough);
+			test.assertTrue(ratio > 0.8 && ratio < 1.25, "even snow must be as deep on average, ratio " + ratio);
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 14)
+	public void blizzardsStillBuildDrifts(GameTestHelper test) {
+		double angle = SeasonView.SERVER.windAngle;
+		for (int run = 0; run < 5; run++) Scene.at(test, Scene.MID_WINTER, true, () -> {
+			SeasonView.SERVER.blizzard = true;
+			SeasonView.SERVER.windAngle = Math.PI / 2;
+			SeasonView.SERVER.windSpeed = 1;
+			int[][] depth = snowfall(test, 15);
+			boolean east = SeasonView.SERVER.windX() > 0;
+			int wall = 0;
+			int open = 0;
+			for (int z = 2; z < 12; z++) {
+				wall += depth[east ? 13 : 0][z];
+				open += depth[east ? 3 : 10][z];
+			}
+			test.assertTrue(wall > open * 1.3, "snow at the wall " + wall + ", in the open " + open);
+			test.assertTrue(largestStep(depth) < 8, "a drift must not be a wall: " + largestStep(depth));
+		});
+		SeasonView.SERVER.windAngle = angle;
+		test.succeed();
+	}
+
+	@GameTest
+	public void onlySpruceAndMangroveStayGreen(GameTestHelper test) {
+		test.assertTrue(Piles.colourOf(Blocks.SPRUCE_LEAVES.defaultBlockState()) == null, "spruce");
+		test.assertTrue(Piles.colourOf(Blocks.MANGROVE_LEAVES.defaultBlockState()) == null, "mangrove");
+		test.assertTrue(Piles.colourOf(Blocks.JUNGLE_LEAVES.defaultBlockState()) != null, "jungle");
+		test.assertTrue(Piles.colourOf(Blocks.OAK_LEAVES.defaultBlockState()) != null, "oak");
+		test.succeed();
+	}
+
 	@GameTest(skyAccess = true, padding = 14)
 	public void largePileSettles(GameTestHelper test) {
 		Scene.at(test, Scene.MID_WINTER, false, () -> {

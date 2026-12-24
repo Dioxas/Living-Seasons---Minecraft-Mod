@@ -21,8 +21,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 /** Wild flowers and mushrooms, and how fast crops grow. */
 public final class Plants {
-	/** Air temperature that counts as summer weather. */
-	static final double WARM = 20;
 	private static final double FLOWERS_PER_DAY = 0.03;
 	private static final double WITHER_PER_DAY = 0.5;
 	private static final double MUSHROOMS_PER_DAY = 0.06;
