@@ -150,7 +150,7 @@ public final class Columns {
 			if (depth > 1) {
 				int settled = roll(SnowModel.settle(depth, air) * days, random);
 				for (int i = Math.min(settled, depth - 1); i > 0; i--) {
-					SnowCover.pick(level, chunk, x, z, true, 1, random);
+					SnowCover.pick(level, chunk, x, z, true, 1, settled, random);
 					SnowCover.remove(level, SnowCover.picked, SnowCover.pickedX, SnowCover.pickedZ, 1);
 				}
 			}
@@ -158,7 +158,7 @@ public final class Columns {
 		}
 		int melted = roll(SnowModel.melt(air) * days, random);
 		for (int i = 0; i < melted; i++) {
-			SnowCover.pick(level, chunk, x, z, true, 1, random);
+			SnowCover.pick(level, chunk, x, z, true, 1, melted, random);
 			int fromX = SnowCover.pickedX;
 			int fromZ = SnowCover.pickedZ;
 			LevelChunk from = SnowCover.picked;
@@ -195,7 +195,7 @@ public final class Columns {
 			}
 		}
 		for (int i = 0; i < layers; i++) {
-			SnowCover.pick(level, chunk, x, z, false, drifting ? DRIFT_STEP : 1, random);
+			SnowCover.pick(level, chunk, x, z, false, drifting ? DRIFT_STEP : 1, layers, random);
 			if (SnowCover.add(level, SnowCover.picked, SnowCover.pickedX, SnowCover.pickedZ, 1, false) == 0) {
 				break;
 			}

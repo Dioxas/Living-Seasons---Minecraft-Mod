@@ -84,6 +84,15 @@ public final class Measure implements ModInitializer {
 		for (Work.System system : Work.System.values()) {
 			perSystem[system.ordinal()] += Work.worstMillis(system);
 		}
+		if (times[tick] > 6) {
+			StringBuilder slow = new StringBuilder();
+			for (Work.System system : Work.System.values()) {
+				if (Work.worstMillis(system) > 0.2) {
+					slow.append(String.format(Locale.ROOT, " %s %.2f", system.name().toLowerCase(Locale.ROOT), Work.worstMillis(system)));
+				}
+			}
+			LOGGER.info("SLOW tick {} of {}:{}", tick, PHASES[phase].name, slow);
+		}
 		Work.resetStatistics();
 		if (++tick == times.length) {
 			report(server);

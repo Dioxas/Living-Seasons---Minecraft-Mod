@@ -35,18 +35,28 @@ public class WorldTests {
 		test.succeed();
 	}
 
-	/** Lets it snow on a walled floor from -3 to 10 and returns the depth of every column. */
-	private static int[][] snowfall(GameTestHelper test, int rounds) {
+	private static void walledFloor(GameTestHelper test) {
 		Scene.fill(test, -4, 1, -4, 11, 1, 11, Blocks.STONE);
 		Scene.fill(test, -4, 2, -4, 11, 6, -4, Blocks.STONE);
 		Scene.fill(test, -4, 2, 11, 11, 6, 11, Blocks.STONE);
 		Scene.fill(test, -4, 2, -4, -4, 6, 11, Blocks.STONE);
 		Scene.fill(test, 11, 2, -4, 11, 6, 11, Blocks.STONE);
 		Scene.fill(test, -3, 2, -3, 10, 6, 10, Blocks.AIR);
+	}
+
+	/** Lets it snow on a walled floor from -3 to 10 and returns the depth of every column. */
+	private static int[][] snowfall(GameTestHelper test, int rounds, double days) {
+		return snowfall(test, rounds, days, true);
+	}
+
+	private static int[][] snowfall(GameTestHelper test, int rounds, double days, boolean build) {
+		if (build) {
+			walledFloor(test);
+		}
 		ServerLevel level = test.getLevel();
 		for (int i = 0; i < rounds * 196; i++) {
 			BlockPos at = test.absolutePos(new BlockPos(level.getRandom().nextInt(14) - 3, 0, level.getRandom().nextInt(14) - 3));
-			Columns.visit(level, Scene.chunk(test, at), at.getX(), at.getZ(), level.getRandom(), 0.085);
+			Columns.visit(level, Scene.chunk(test, at), at.getX(), at.getZ(), level.getRandom(), days);
 		}
 		int[][] depth = new int[14][14];
 		for (int x = 0; x < 14; x++) {
@@ -80,14 +90,31 @@ public class WorldTests {
 	@GameTest(skyAccess = true, padding = 14)
 	public void snowLiesEvenlyOnFlatGround(GameTestHelper test) {
 		for (int run = 0; run < 5; run++) Scene.at(test, Scene.MID_WINTER, true, () -> {
-			int[][] even = snowfall(test, 30);
+			int[][] even = snowfall(test, 30, 0.085);
 			test.assertTrue(total(even) > 196 * 4, "it must have snowed");
 			test.assertTrue(largestStep(even) <= 2, "largest step on flat ground: " + largestStep(even));
 			Scene.set(Settings.SNOW_EVEN, 0);
-			int[][] rough = snowfall(test, 30);
+			int[][] rough = snowfall(test, 30, 0.085);
 			test.assertTrue(largestStep(rough) > largestStep(even), "the switch must make a difference");
 			double ratio = total(even) / (double) total(rough);
 			test.assertTrue(ratio > 0.8 && ratio < 1.25, "even snow must be as deep on average, ratio " + ratio);
+		});
+		test.succeed();
+	}
+
+	/** A busy server visits few columns, and each visit then brings a lot of snow at once. */
+	@GameTest(skyAccess = true, padding = 14)
+	public void snowOfFewHeavyVisitsSpreadsOut(GameTestHelper test) {
+		for (int run = 0; run < 5; run++) Scene.at(test, Scene.MID_WINTER, true, () -> {
+			Scene.set(Settings.SNOW_SETTLE, 0);
+			int[][] depth = snowfall(test, 0, 0);
+			BlockPos middle = test.absolutePos(new BlockPos(4, 0, 4));
+			for (int i = 0; i < 4; i++) {
+				Columns.visit(test.getLevel(), Scene.chunk(test, middle), middle.getX(), middle.getZ(), test.getLevel().getRandom(), 15);
+			}
+			depth = snowfall(test, 0, 0, false);
+			test.assertTrue(total(depth) > 196, "it must have snowed");
+			test.assertTrue(largestStep(depth) <= 2, "largest step: " + largestStep(depth));
 		});
 		test.succeed();
 	}
@@ -99,7 +126,7 @@ public class WorldTests {
 			SeasonView.SERVER.blizzard = true;
 			SeasonView.SERVER.windAngle = Math.PI / 2;
 			SeasonView.SERVER.windSpeed = 1;
-			int[][] depth = snowfall(test, 15);
+			int[][] depth = snowfall(test, 15, 0.085);
 			boolean east = SeasonView.SERVER.windX() > 0;
 			int wall = 0;
 			int open = 0;

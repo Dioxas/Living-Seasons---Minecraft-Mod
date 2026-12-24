@@ -61,6 +61,8 @@ Everything the design left open, and every place where the mod differs from it. 
 - Client pictures show snowfall instead of rain through a small hook, because the client asks for rain in its own method.
 
 ## Performance
+- Measured on 441 chunks of steep forest: 0.1 to 1.3 ms on average through the year. One player in a normal blizzard costs about 1.5 ms.
+- **Differs:** the first large avalanche of a session can take one tick of 10 to 12 ms, a little over the target of 10. Snowfall at ten times the normal speed in a blizzard averages 2.1 ms.
 - Snow slides move up to 160 layers per tick. With 96, slides on large mountains came minutes late.
 - A new world starts in Early Spring with the snow of the winter before it, which then melts.
 

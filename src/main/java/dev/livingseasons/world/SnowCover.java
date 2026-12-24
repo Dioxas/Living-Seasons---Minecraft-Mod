@@ -15,6 +15,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /** Stacks vanilla snow layers into columns of any height and takes away only the layers the mod added. */
 public final class SnowCover {
 	private static final int FULL = 8;
+	/** How many blocks snow of one heavy visit may travel to find a lower place. */
+	private static final int SPREAD = 12;
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos BELOW = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos LOOK = new BlockPos.MutableBlockPos();
@@ -75,13 +77,23 @@ public final class SnowCover {
 	 * {@link #pickedZ}.
 	 *
 	 * @param margin how many layers better than the column itself a neighbour has to be
+	 * @param amount how many layers move in this visit. More than one would pile up around the column, so the search
+	 *            then goes on from neighbour to neighbour.
 	 */
-	static void pick(ServerLevel level, LevelChunk chunk, int x, int z, boolean highest, int margin, RandomSource random) {
+	static void pick(ServerLevel level, LevelChunk chunk, int x, int z, boolean highest, int margin, int amount, RandomSource random) {
+		int steps = Math.clamp(amount, 1, SPREAD);
+		boolean moved = pickBeside(level, chunk, x, z, highest, margin, random);
+		while (moved && --steps > 0) {
+			moved = pickBeside(level, picked, pickedX, pickedZ, highest, margin, random);
+		}
+	}
+
+	private static boolean pickBeside(ServerLevel level, LevelChunk chunk, int x, int z, boolean highest, int margin, RandomSource random) {
 		picked = chunk;
 		pickedX = x;
 		pickedZ = z;
 		if (!Settings.SNOW_EVEN.on()) {
-			return;
+			return false;
 		}
 		int ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
 		int best = surface(chunk, x, z, LOOK) + (highest ? margin - 1 : 1 - margin);
@@ -105,6 +117,7 @@ public final class SnowCover {
 				pickedZ = nextZ;
 			}
 		}
+		return pickedX != x || pickedZ != z;
 	}
 
 	/** True if snow can lie at the cursor, which {@link #surface} has set. */
