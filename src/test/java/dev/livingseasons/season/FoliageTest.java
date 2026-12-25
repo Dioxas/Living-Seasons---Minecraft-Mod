@@ -1,6 +1,7 @@
 package dev.livingseasons.season;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -27,9 +28,28 @@ class FoliageTest {
 	void everyLeafIsFullInSummerAndBareInWinter() {
 		for (double random = 0; random < 1; random += 0.05) {
 			for (double altitude = 0; altitude <= 1; altitude += 0.25) {
-				assertEquals(Foliage.Look.FULL, Foliage.look(4.5, altitude, random));
-				assertEquals(Foliage.Look.TWIGS, Foliage.look(10.5, altitude, random));
+				assertFalse(Foliage.isBare(4.5, altitude, random));
+				assertTrue(Foliage.isBare(10.5, altitude, random));
+				assertTrue(Foliage.isBare(0.1, altitude, random));
 			}
+		}
+	}
+
+	@Test
+	void leavesAlreadyFallAtTheStartOfMidAutumn() {
+		assertTrue(Foliage.fallen(7, 0) > 0.05);
+	}
+
+	@Test
+	void patchesCoverTheWantedShare() {
+		for (double share : new double[] {0.2, 0.5, 0.7}) {
+			int inside = 0;
+			for (int x = 0; x < 400; x++) {
+				for (int z = 0; z < 400; z++) {
+					inside += Foliage.patches(x, z, 10, 77) < share ? 1 : 0;
+				}
+			}
+			assertEquals(share, inside / 160000.0, 0.08);
 		}
 	}
 

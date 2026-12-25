@@ -19,6 +19,7 @@ import dev.livingseasons.settings.WorldSettings;
 import dev.livingseasons.world.Avalanches;
 import dev.livingseasons.world.CatchUp;
 import dev.livingseasons.world.Meltwater;
+import dev.livingseasons.world.Turns;
 import dev.livingseasons.world.Work;
 import java.util.Arrays;
 import java.util.List;
@@ -129,7 +130,7 @@ public final class SeasonsCommand {
 		state.calendar.set(stage.season(), stage.part() * daysPerStage + dayInStage,
 				Math.floorMod(server.overworld().getOverworldClockTime(), (long) Calendar.TICKS_PER_DAY));
 		state.setDirty();
-		SeasonServer.requestSync();
+		SeasonServer.dateChanged();
 		context.getSource().sendSuccess(() -> Component.translatable("living_seasons.command.set", stageName(stage), dayInStage), true);
 		return stage.ordinal() + 1;
 	}
@@ -167,7 +168,7 @@ public final class SeasonsCommand {
 			context.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "  %-12s %s ms, max %s ms", system.name().toLowerCase(Locale.ROOT),
 					millis(Work.averageMillis(system)), millis(Work.worstMillis(system)))), false);
 		}
-		context.getSource().sendSuccess(() -> Component.translatable("living_seasons.command.debug.queues", Avalanches.waiting(), Meltwater.waiting(), CatchUp.waiting()), false);
+		context.getSource().sendSuccess(() -> Component.translatable("living_seasons.command.debug.queues", Avalanches.waiting(), Meltwater.waiting(), CatchUp.waiting() + Turns.waiting()), false);
 		return 1;
 	}
 

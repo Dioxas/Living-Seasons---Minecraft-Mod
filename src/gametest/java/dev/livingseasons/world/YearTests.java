@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 
 /** Runs the surface of a small landscape through whole years inside one tick. */
@@ -25,11 +26,23 @@ public class YearTests {
 		Scene.fill(test, 5, 3, 5, 8, 5, 8, Blocks.OAK_PLANKS);
 		test.setBlock(6, 3, 2, Blocks.OAK_LOG);
 		test.setBlock(6, 4, 2, Blocks.OAK_LOG);
-		Scene.fill(test, 5, 5, 1, 7, 6, 3, Blocks.OAK_LEAVES);
+		for (BlockPos leaf : BlockPos.betweenClosed(5, 5, 1, 7, 6, 3)) {
+			test.setBlock(leaf.immutable(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 4));
+		}
 		test.setBlock(new BlockPos(0, 3, 6), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 3));
 		test.setBlock(1, 2, 7, Blocks.ICE);
 		test.setBlock(3, 2, 7, Blocks.WATER);
 		test.setBlock(0, 3, 4, Blocks.SNOW_BLOCK);
+	}
+
+	private static java.util.Set<net.minecraft.world.level.chunk.LevelChunk> chunks(GameTestHelper test) {
+		var chunks = new java.util.LinkedHashSet<net.minecraft.world.level.chunk.LevelChunk>();
+		for (int x : new int[] {FROM, TO}) {
+			for (int z : new int[] {FROM, TO}) {
+				chunks.add(Scene.chunk(test, test.absolutePos(new BlockPos(x, 0, z))));
+			}
+		}
+		return chunks;
 	}
 
 	private static void year(GameTestHelper test, double from, double to, double daysPerRound) {
@@ -50,10 +63,14 @@ public class YearTests {
 			Avalanches.tick(level);
 			Roofs.tick(level);
 			Meltwater.tick(level);
-			BlockPos middle = test.absolutePos(new BlockPos(4, 0, 4));
-			for (int i = 0; i < 40; i++) {
-				var chunk = Scene.chunk(test, middle);
-				Piles.tick(level, chunk, Tracked.of(chunk), random);
+			long ticks = (long) (daysPerRound * 24000);
+			for (var chunk : chunks(test)) {
+				Tracked tracked = Tracked.of(chunk);
+				while (!Canopy.pass(level, chunk, tracked, 100, false)) {
+					// Goes on until the trees are up to date.
+				}
+				Piles.tick(level, chunk, tracked, random, ticks);
+				Mud.tick(level, chunk, tracked, ticks);
 			}
 		}
 	}
@@ -69,16 +86,11 @@ public class YearTests {
 			}
 			test.assertTrue(snow > 12 * 5, "deep snow in Mid Winter, found " + snow / 12.0 + " layers on average");
 			year(test, 10.6, 16.5, 0.25);
-			// Leaves rot in real ticks, not per visit.
-			for (int x : new int[] {FROM, 4, TO}) {
-				for (int z : new int[] {FROM, 4, TO}) {
-					var chunk = Scene.chunk(test, test.absolutePos(new BlockPos(x, 0, z)));
-					for (int i = 0; i < 60000; i++) {
-						Piles.tick(test.getLevel(), chunk, Tracked.of(chunk), test.getLevel().getRandom());
-					}
-				}
-			}
+			year(test, 16.4, 16.5, 0.05);
 		});
+		test.assertValueEqual(Scene.count(test, FROM, TO, 3, 12, Blocks.OAK_LEAVES), 18, "leaves back on the tree");
+		test.assertValueEqual(Scene.count(test, FROM, TO, 3, 12, ModBlocks.PUDDLE), 0, "puddles left in summer");
+		test.assertValueEqual(Scene.count(test, FROM, TO, 2, 2, Blocks.MUD), 0, "mud left in summer");
 		test.assertBlockProperty(new BlockPos(0, 3, 6), SnowLayerBlock.LAYERS, 3);
 		test.assertBlockPresent(Blocks.ICE, 1, 2, 7);
 		test.assertBlockPresent(Blocks.WATER, 3, 2, 7);

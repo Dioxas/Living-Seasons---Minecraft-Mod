@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
  */
 public final class LeafState {
 	/** One full change of colour happens in this many visible steps. */
-	private static final int STEPS = 32;
+	private static final int STEPS = 16;
 	private static final double[] ALTITUDES = {0, 0.33, 0.66, 1};
 
 	/** Position in the year in stages, 0 to 12. */
@@ -37,8 +37,6 @@ public final class LeafState {
 		long h = 17;
 		for (double altitude : ALTITUDES) {
 			h = h * 131 + step(Foliage.colour(stages, altitude));
-			h = h * 131 + (Settings.LEAF_BARE.on() ? step(Foliage.fallen(stages, altitude)) : 0);
-			h = h * 131 + (Settings.LEAF_BARE.on() ? step(Foliage.regrown(stages, altitude)) : 0);
 			h = h * 131 + step(Foliage.blossom(stages, altitude));
 			h = h * 131 + step(Foliage.youth(stages, altitude));
 		}

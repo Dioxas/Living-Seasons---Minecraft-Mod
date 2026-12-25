@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.livingseasons.settings.Settings;
+import dev.livingseasons.world.DryGrass;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
 
 /**
  * What the calendar says about today. Every line is worked out from the settings in force, so it never describes
@@ -16,31 +19,64 @@ public final class Almanac {
 
 	/** A growth or breeding speed this close to 1 is not worth a line. */
 	private static final double NOTICEABLE = 0.1;
+	private static final double MID_WINTER = 10.5 / 12;
 
 	public final List<Line> now = new ArrayList<>();
 	public final List<Line> good = new ArrayList<>();
 	public final List<Line> bad = new ArrayList<>();
-	/** Air temperature in the plains, by day and by night. */
+	/** What each season does in this place, for good. */
+	public final boolean[] works = new boolean[4];
+	/** Key of the sentence that sums up the climate here. */
+	public final String climate;
+	/** Air temperature on the ground here, by day and by night. */
 	public final double day;
 	public final double night;
 
-	public Almanac(double year, double daylight) {
+	/** The parts of the climate that never change during the year. */
+	private final boolean snowyAllYear;
+	private final boolean rains;
+	private final boolean snows;
+	private final boolean freezes;
+	private final boolean green;
+	private final Climate kind;
+
+	public Almanac(double year, double daylight, Holder<Biome> biome, int y, int seaLevel) {
 		double stages = Curves.wrap(year) * 12;
-		day = Settings.at(Settings.AIR_TEMPERATURE, year) + Settings.CLIMATE_OFFSET[0].get();
+		kind = Climate.behaviour(biome);
+		snowyAllYear = Climate.isSnowyAllYear(biome);
+		rains = biome.value().hasPrecipitation();
+		snows = snowyAllYear || kind.canSnow() && coldest(biome, y, seaLevel) < Settings.SNOW_BELOW.get();
+		freezes = kind.canFreezeLakes() && !snowyAllYear && coldest(biome, y, seaLevel) < Settings.ICE_FREEZE_BELOW.get();
+		// Dry, hot places have no trees that shed and no meadows that flower.
+		green = kind != Climate.HOT || rains;
+		works[0] = green && !snowyAllYear;
+		works[1] = true;
+		works[2] = green;
+		works[3] = snows;
+		climate = snowyAllYear ? "climate.snowy" : kind == Climate.HOT ? green ? "climate.hot" : "climate.desert" : kind == Climate.TROPICAL ? "climate.tropical"
+				: !snows ? "climate.mild" : kind == Climate.COLD ? "climate.cold" : kind == Climate.OCEAN ? "climate.ocean" : "climate.temperate";
+		day = Climate.airTemperature(year, biome, y, seaLevel);
 		night = day - Settings.NIGHT_DROP.get();
-		boolean snowing = day < Settings.SNOW_BELOW.get();
+		boolean snowing = snowyAllYear || snows && day < Settings.SNOW_BELOW.get();
 		sky(year, daylight, snowing);
-		trees(stages);
+		if (green) {
+			trees(stages);
+		}
 		snowAndWater(year, snowing);
 		farming(year);
 		animals(year);
 		danger(year, daylight, snowing);
 	}
 
+	/** Air temperature here in the middle of winter. */
+	private static double coldest(Holder<Biome> biome, int y, int seaLevel) {
+		return Climate.airTemperature(MID_WINTER, biome, y, seaLevel);
+	}
+
 	private void sky(double year, double daylight, boolean snowing) {
 		if (Settings.WEATHER.on()) {
-			now.add(new Line(snowing ? "snow" : "rain", Math.round(Settings.at(Settings.RAIN, year))));
-			if (Curves.window(year, 5.8, 6.8, 9, 10) > 0.3) {
+			now.add(rains ? new Line(snowing ? "snow" : "rain", Math.round(Settings.at(Settings.RAIN, year))) : new Line("dry"));
+			if (rains && Curves.window(year, 5.8, 6.8, 9, 10) > 0.3) {
 				now.add(new Line("fog"));
 			}
 		}
@@ -83,14 +119,14 @@ public final class Almanac {
 	}
 
 	private void snowAndWater(double year, boolean snowing) {
-		if (snowing && Settings.SNOW.on() && Settings.at(Settings.SNOWFALL, year) > 0) {
+		if (snowing && rains && kind.canSnow() && Settings.SNOW.on() && Settings.at(Settings.SNOWFALL, year) > 0) {
 			now.add(new Line("snow_builds"));
 		}
-		boolean afterWinter = Curves.window(year, 11, 11.5, 2, 2.5) > 0.5;
+		boolean afterWinter = snows && Curves.window(year, 11, 11.5, 2, 2.5) > 0.5;
 		if (!snowing && afterWinter && Settings.SNOW_MELTING.on()) {
 			now.add(new Line("snow_melts"));
 		}
-		if (Settings.ICE.on()) {
+		if (Settings.ICE.on() && freezes) {
 			if (day < Settings.ICE_FREEZE_BELOW.get()) {
 				now.add(new Line("freezing"));
 			} else if (afterWinter && Curves.wrap(year) * 12 < 1.5) {
@@ -100,8 +136,11 @@ public final class Almanac {
 		if (Settings.RIVERS.on() && Curves.window(year, 0.3, 1.2, 2, 3.2) > 0.5) {
 			now.add(new Line("rivers"));
 		}
-		if (Settings.MUD.on() && Curves.window(year, -0.5, 0.5, 2.5, 3.3) > 0.5) {
+		if (Settings.MUD.on() && rains && Curves.window(year, -0.5, 0.5, 2.5, 3.3) > 0.5) {
 			now.add(new Line("mud"));
+		}
+		if (DryGrass.share(year, kind) > 0.05) {
+			now.add(new Line("dry_grass"));
 		}
 	}
 
@@ -110,8 +149,7 @@ public final class Almanac {
 			return;
 		}
 		double growth = Settings.at(Settings.CROP_GROWTH, year);
-		boolean winter = Curves.wrap(year) >= 0.75;
-		if (winter && !Settings.CROPS_WINTER.on() || growth <= 0) {
+		if (day < Settings.SNOW_BELOW.get() && !Settings.CROPS_WINTER.on() || growth <= 0) {
 			bad.add(new Line("crops_stop"));
 			if (Settings.GREENHOUSE.on() && Settings.GREENHOUSE_GROWTH.get() > 0) {
 				good.add(new Line("greenhouse"));
@@ -162,8 +200,6 @@ public final class Almanac {
 			if (Settings.BODY_HEAT.on()) {
 				if (day > Settings.BODY_COMFORT_HIGH.get()) {
 					bad.add(new Line("heat"));
-				} else if (Settings.at(Settings.AIR_TEMPERATURE, year) + Settings.CLIMATE_OFFSET[2].get() > Settings.BODY_COMFORT_HIGH.get()) {
-					bad.add(new Line("heat_desert"));
 				}
 			}
 		}
@@ -175,10 +211,10 @@ public final class Almanac {
 				good.add(new Line("fire_safe"));
 			}
 		}
-		if (Settings.DROUGHT.on() && Settings.DROUGHT_FARMLAND.on() && Settings.at(Settings.AIR_TEMPERATURE, year) > Settings.DROUGHT_WARM.get() + 4) {
+		if (Settings.DROUGHT.on() && Settings.DROUGHT_FARMLAND.on() && day > Settings.DROUGHT_WARM.get() + 4) {
 			bad.add(new Line("drought"));
 		}
-		if (!snowing) {
+		if (!snowing || !kind.canSnow() || !rains) {
 			return;
 		}
 		if (Settings.AVALANCHES.on() && Settings.SNOW.on()) {
@@ -187,7 +223,7 @@ public final class Almanac {
 		if (Settings.ROOFS.on() && Settings.SNOW.on()) {
 			bad.add(new Line("roofs"));
 		}
-		if (Settings.ICE.on() && Settings.ICE_BREAKING.on() && (Settings.ICE_THIN.on() || Settings.ICE_LAKE.on()) && day < Settings.ICE_FREEZE_BELOW.get()) {
+		if (freezes && Settings.ICE.on() && Settings.ICE_BREAKING.on() && (Settings.ICE_THIN.on() || Settings.ICE_LAKE.on()) && day < Settings.ICE_FREEZE_BELOW.get()) {
 			bad.add(new Line("thin_ice"));
 		}
 		if (Settings.BLIZZARDS.on() && Settings.BLIZZARD_CHANCE.get() > 0) {

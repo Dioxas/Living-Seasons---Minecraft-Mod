@@ -1,6 +1,6 @@
 # Living Seasons
 
-**Play how you want.** Living Seasons brings four seasons to the Overworld, and every part of it is yours to change. There are 330 settings on a clear in-game screen: snow, avalanches, body temperature, wildfires, leaf piles, all of it. Make a value gentler or harsher, switch a mechanic off, and put everything back to default with one click. Changes work at once, in the world you are playing.
+**Play how you want.** Living Seasons brings four seasons to the Overworld, and every part of it is yours to change. There are 338 settings on a clear in-game screen: snow, avalanches, body temperature, wildfires, leaf piles, all of it. Make a value gentler or harsher, switch a mechanic off, and put everything back to default with one click. Changes work at once, in the world you are playing.
 
 *[Screenshot: settings screen]*
 
@@ -19,15 +19,15 @@ You can save your own presets and share them as files.
 
 A season lasts 18 days and has an early, a middle and a late stage, so nothing changes from one moment to the next. A full year takes 24 hours of play. Days are long in summer and short in winter.
 
-**Spring.** Snow melts layer by layer and the water collects in hollows. Rivers rise, low ground turns to mud. Buds open in the valleys first, some trees blossom, flowers spread. Crops grow faster and animals have more young.
+**Spring.** Snow melts layer by layer and leaves puddles and mud behind. Rivers rise. Leaves grow back in the valleys first, some trees blossom, flowers spread. Crops grow faster and animals have more young.
 
-**Summer.** Long days, little rain, yellow grass. The sun makes you hot, ponds left by the thaw dry up, and one spark can become a wildfire. Burned grass recovers, and plants grow faster on it.
+**Summer.** Long days and little rain. Patches of dry grass spread, ponds left by the thaw dry up, the sun makes you hot, and one spark in dry grass can become a wildfire. Burned grass recovers, and plants grow faster on it.
 
-**Autumn.** Trees turn, starting on the mountaintops. Then the leaves fall and gather in piles that drift with the wind and give way when you walk through them. Fog, mushrooms, and a last big harvest.
+**Autumn.** Trees turn, starting on the mountaintops. Then the leaves fall, block by block, and gather in piles that drift with the wind and give way when you walk through them. Fog, mushrooms, and a last big harvest.
 
 **Winter.** Snow has no height limit. Steep slopes slide, flat roofs far from a wall can give in, lakes freeze from the shore. Thin ice breaks under you. Blizzards take your sight and your warmth. Crops need a greenhouse with a glass roof and a heat source.
 
-Deserts, jungles, oceans, taigas and mountains each have their own version of the year.
+Deserts, jungles, oceans, taigas and mountains each have their own version of the year. The calendar tells you which seasons matter where you stand. The calendar tells you which seasons matter where you stand.
 
 ## Your temperature
 
@@ -62,11 +62,11 @@ Open them from the pause menu, with the O key, from the title screen, while crea
 
 **Can I add it to a world I already play?** Yes. Snow, ice and water that you placed yourself are never touched.
 
-**Can I remove it again?** The world still loads. Blocks from the mod disappear, so remove it in summer, when there is little of it around.
+**Can I remove it again?** The world still loads. Blocks from the mod disappear and trees that are bare stay bare, so remove it in early summer, when the leaves are back and little else is around.
 
 **Does my server need it?** Yes, and so does every player.
 
-**Does it slow the game down?** Work is spread out and has a time limit per tick. You can lower the limit in the settings.
+**Does it slow the game down?** Work is spread out, with a time limit per tick and a limit on how many chunks change per second. Both can be lowered in the settings.
 
 **Does it work with Sodium and Iris?** Yes. It was tested with both, without a shader pack.
 

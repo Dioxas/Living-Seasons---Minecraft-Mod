@@ -19,12 +19,24 @@ Everything the design left open, and every place where the mod differs from it. 
 - "Held torch" means torches only, not lanterns.
 
 ## Autumn
+- **Differs, asked for by the author after play-testing:** leaves fall as whole blocks and the same blocks grow back in spring. The design wanted see-through leaf blocks that stay. The mod remembers every fallen block in its chunk.
+- Leaves only grow back where the trunk still stands and the place is free. Leaves placed by players fall and return too, without needing a trunk; "Placed leaves fall too" switches that off.
+- One block of leaves makes two layers of a pile. Trees now start to shed at the end of Early Autumn and are bare by the middle of Late Autumn. In winter only part of the leaves is still on the ground.
+- Vines and pale hanging moss that held on to fallen leaves come down and return with them.
+- A walk pushes three layers at a time, mostly to the sides, until one is left on the path.
+- **Differs, asked for by the author after play-testing:** leaves fall as whole blocks and the same blocks grow back in spring. The design wanted see-through leaf blocks that stay. The mod remembers every fallen block in its chunk.
+- Leaves only grow back where the trunk still stands and the place is free. Leaves placed by players fall and return too, without needing a trunk; "Placed leaves fall too" switches that off.
+- One block of leaves makes two layers of a pile. Trees now start to shed at the end of Early Autumn and are bare by the middle of Late Autumn. In winter only part of the leaves is still on the ground.
+- Vines and pale hanging moss that held on to fallen leaves come down and return with them.
+- A walk pushes three layers at a time, mostly to the sides, until one is left on the path.
 - Dark oak makes brown piles, cherry and red poplar red ones, birch, jungle and yellow poplar yellow ones, all others orange.
 - Piles placed by a player do not drift or rot, but walking still pushes them.
 - Leaves under snow come back in spring, one layer lower, and rot then. If a plant grew under the pile, the plant comes back instead.
-- Mushrooms grow while it rains and for one day after.
+- Mushrooms grow while it rains and for one day after, but not on logs, where they would take the place of returning leaves.
 
 ## Winter
+- Lakes freeze several times faster than at first, about ten blocks from the shore per day of frost.
+- Lakes freeze several times faster than at first, about ten blocks from the shore per day of frost.
 - Snow uses vanilla layers stacked on each other. Snowfall and settling are balanced to 8 to 12 layers on plains.
 - Grass and flowers under snow are remembered and come back.
 - Snow lands in the lowest place among its neighbours and leaves from the highest, but only on ground of the same height. Flat land looks smooth, while slopes, drifts and avalanches keep their shape. The setting "Even snow" switches it off.
@@ -38,15 +50,24 @@ Everything the design left open, and every place where the mod differs from it. 
 - Sugar cane, cocoa and berry bushes are seasonal too.
 
 ## Spring
-- Meltwater collects only in hollows that hold it. Otherwise it soaks away.
+- Meltwater collects in hollows. On level ground it leaves shallow puddles with a rim of mud. Where a puddle forms is fixed for each place. Puddles are a thin block of the mod, not water, so they never flow.
+- **Differs, asked for by the author:** mud is the vanilla mud block, not a block of the mod. The mod remembers what it was, so only its own mud dries. Soggy Ground in worlds from before becomes mud.
 - Rivers rise with a separate thin water layer block, which makes the rise fully reversible.
 - Oak, birch, cherry and azalea can blossom.
 - Wild flowers placed by the mod wither at the end of summer.
 
 ## Summer
+- **Differs, asked for by the author:** dry grass is a block. It starts in patches in Late Spring and spreads until the end of summer, when up to 70 % of open grass is dry. Rain and autumn turn it green again. Only dry grass burns; green grass never does.
+- **Differs, asked for by the author:** dry grass is a block. It starts in patches in Late Spring and spreads until the end of summer, when up to 70 % of open grass is dry. Rain and autumn turn it green again. Only dry grass burns; green grass never does.
 - **Differs:** only water left by melted snow evaporates. Natural ponds stay, because the mod cannot tell them from water a player placed.
 - Fires are capped at 160 per 32 by 32 blocks. More fires keep burning but do not spread.
 - The soil bonus applies to every plant bone meal works on.
+
+## Calendar screen
+- It names the biome, sums up its climate, and crosses out the seasons that do nothing there. A season counts if it changes the land for good: deserts only have summer, jungles have no winter.
+
+## Calendar screen
+- It names the biome, sums up its climate, and crosses out the seasons that do nothing there. A season counts if it changes the land for good: deserts only have summer, jungles have no winter.
 
 ## Items
 - An item that is switched off cannot be crafted and does nothing, but stays in the world.
@@ -61,8 +82,12 @@ Everything the design left open, and every place where the mod differs from it. 
 - Client pictures show snowfall instead of rain through a small hook, because the client asks for rain in its own method.
 
 ## Performance
-- Measured on 441 chunks of steep forest: 0.1 to 1.3 ms on average through the year. One player in a normal blizzard costs about 1.5 ms.
-- **Differs:** the first large avalanche of a session can take one tick of 10 to 12 ms, a little over the target of 10. Snowfall at ten times the normal speed in a blizzard averages 2.1 ms.
+- Measured on 441 chunks of steep forest with the limit per second lifted and ten times the usual turns: 0.2 to 0.7 ms per tick on average from late spring to late autumn, 1.4 to 2.7 ms in winter and thaw, when much of it is snow sliding down the slopes. One player on a snowy mountain in a blizzard costs about 1.8 ms, of which the chunks themselves are 0.1 ms.
+- What made the game stutter was not the server but the client, which redraws every chunk section that changes. So each chunk now changes in one go, nearest chunks most often, and at most 30 chunks change per real second at any tick rate. At tick rate 10,000 in snowfall the worst frame went from 116 ms to between 19 and 50 ms over several runs, and frames over 50 ms from 18 to none (`gradlew runFrames`, render distance 16).
+- A chunk visited less often gets everything it missed at once, so nothing happens more slowly because of this.
+- After the date is changed by command, chunks follow at the same rate, nearest first. The whole view takes up to a minute.
+- A chunk's turn and a change of date stop when their time is up and go on in the next tick.
+- **Differs:** a few single ticks take 10 to 25 ms, over the target of 10, mostly while a world loads or right after a date is set. Snowfall at ten times the normal speed in a blizzard averages 5.4 ms.
 - Snow slides move up to 160 layers per tick. With 96, slides on large mountains came minutes late.
 - A new world starts in Early Spring with the snow of the winter before it, which then melts.
 

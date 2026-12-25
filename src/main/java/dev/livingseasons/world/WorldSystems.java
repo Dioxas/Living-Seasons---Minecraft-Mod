@@ -25,12 +25,13 @@ public final class WorldSystems {
 	}
 
 	public static void register() {
-		ServerTickEvents.START_SERVER_TICK.register(server -> {
-			Work.beginTick();
-			Columns.beginTick();
-		});
+		ServerTickEvents.START_SERVER_TICK.register(server -> Work.beginTick());
 		ServerTickEvents.END_SERVER_TICK.register(WorldSystems::tick);
-		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> CatchUp.loaded(level, chunk));
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+			CatchUp.loaded(level, chunk);
+			Turns.loaded(level, chunk);
+		});
+		ServerChunkEvents.CHUNK_UNLOAD.register(Turns::unloaded);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
 		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
 			if (!client) {
@@ -49,6 +50,7 @@ public final class WorldSystems {
 		Wildfire.clear();
 		WindField.clear();
 		CatchUp.clear();
+		Turns.clear();
 		STEPS.clear();
 		LAST_COLUMN.clear();
 		Work.resetStatistics();
@@ -68,6 +70,7 @@ public final class WorldSystems {
 		Roofs.tick(level);
 		Meltwater.tick(level);
 		CatchUp.tick(level);
+		Turns.tick(level);
 		Rooms.tick(level.getGameTime());
 		for (ServerPlayer player : level.players()) {
 			trail(level, player);

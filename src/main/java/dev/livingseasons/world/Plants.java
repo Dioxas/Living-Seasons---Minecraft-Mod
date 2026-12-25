@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -100,7 +101,8 @@ public final class Plants {
 			}
 		}
 		Block mushroom = random.nextInt(3) == 0 ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM;
-		if (mushroom.defaultBlockState().canSurvive(level, AT)) {
+		// On a bare trunk they would take the place of the leaves.
+		if (mushroom.defaultBlockState().canSurvive(level, AT) && !level.getBlockState(NEAR.setWithOffset(AT, Direction.DOWN)).is(BlockTags.LOGS)) {
 			Edits.set(level, AT, mushroom.defaultBlockState());
 		}
 	}

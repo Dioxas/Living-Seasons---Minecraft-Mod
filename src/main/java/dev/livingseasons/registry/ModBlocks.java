@@ -2,12 +2,13 @@ package dev.livingseasons.registry;
 
 import dev.livingseasons.LivingSeasons;
 import dev.livingseasons.block.CrackingLakeIceBlock;
+import dev.livingseasons.block.DryGrassBlock;
 import dev.livingseasons.block.MachineBlock;
 import dev.livingseasons.block.MachineBlockEntity;
+import dev.livingseasons.block.PuddleBlock;
 import dev.livingseasons.block.RiverSwellBlock;
 import dev.livingseasons.block.RoofIcicleBlock;
 import dev.livingseasons.block.ScorchedGrassBlock;
-import dev.livingseasons.block.SoggyGroundBlock;
 import dev.livingseasons.world.LeafPileBlock;
 import java.util.List;
 import java.util.function.Function;
@@ -38,8 +39,11 @@ public final class ModBlocks {
 	public static final Block LAKE_ICE = register("lake_ice", p -> new CrackingLakeIceBlock(false, p), ice().strength(0.4F));
 	public static final Block SCORCHED_GRASS = register("scorched_grass", ScorchedGrassBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(BlockSoundSets.GRAVEL).randomTicks());
-	public static final Block SOGGY_GROUND = register("soggy_ground", SoggyGroundBlock::new,
-			BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.5F).sound(BlockSoundSets.MUD).randomTicks());
+	public static final Block DRY_GRASS = register("dry_grass", DryGrassBlock::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(BlockSoundSets.GRASS));
+	public static final Block PUDDLE = register("puddle", PuddleBlock::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollision().noOcclusion().instabreak().noLootTable()
+					.pushReaction(PushReaction.POPPED));
 	public static final Block RIVER_SWELL = register("river_swell", RiverSwellBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollision().strength(100).noLootTable()
 					.pushReaction(PushReaction.POPPED));
@@ -85,6 +89,8 @@ public final class ModBlocks {
 
 	/** Leaves in a pile catch fire as easily as those on a tree and burn faster. */
 	public static void register() {
+		// Up to 1.0 the mod had its own mud. Worlds that still hold it get the real thing.
+		BuiltInRegistries.BLOCK.addAlias(LivingSeasons.id("soggy_ground"), BuiltInRegistries.BLOCK.getKey(Blocks.MUD));
 		PILES.forEach(pile -> FlammableBlockRegistry.getDefaultInstance().add(pile, 60, 100));
 	}
 }

@@ -37,6 +37,14 @@ loom.runs.register('measure') {
 	vmArg '-Dliving_seasons.measure=true'
 }
 
+// Frame times of the real client while the season races ahead.
+loom.runs.register('frames') {
+	client()
+	source sourceSets.gametest
+	runDir 'build/run/frames'
+	vmArg '-Dliving_seasons.frames=true'
+}
+
 repositories {
 	exclusiveContent {
 		forRepository {

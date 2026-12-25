@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -41,7 +42,12 @@ public final class Tracked {
 	public static final int BURIED_PILE = 7;
 	/** Flowers that spread in spring and wither at the end of summer. */
 	public static final int FLOWER = 8;
-	private static final int KINDS = 9;
+	/** Shallow puddles of meltwater. */
+	public static final int PUDDLE = 9;
+	private static final int KINDS = 10;
+	private static final int KEY_BITS = 20;
+	private static final int KEY_MASK = (1 << KEY_BITS) - 1;
+	private static final int MOST_STATES = 1 << 32 - KEY_BITS - 1;
 	public static final int NOTHING = Integer.MIN_VALUE;
 
 	private record Original(int key, BlockState state) {
@@ -53,7 +59,11 @@ public final class Tracked {
 	public static final Codec<Tracked> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.optionalFieldOf("seen", -1L).forGetter(t -> t.seen),
 			Codec.INT_STREAM.listOf().fieldOf("kinds").forGetter(Tracked::packKinds),
-			Original.CODEC.listOf().optionalFieldOf("originals", List.of()).forGetter(Tracked::packOriginals)
+			Original.CODEC.listOf().optionalFieldOf("originals", List.of()).forGetter(Tracked::packOriginals),
+			Codec.INT_STREAM.optionalFieldOf("bare").forGetter(t -> t.bare.isEmpty() ? Optional.empty() : Optional.of(IntStream.of(t.bare.toIntArray()))),
+			BlockState.CODEC.listOf().optionalFieldOf("bare_states", List.of()).forGetter(t -> List.copyOf(t.bareStates)),
+			Codec.INT.optionalFieldOf("canopy", NOTHING).forGetter(t -> t.canopy),
+			Codec.BOOL.optionalFieldOf("jumped", false).forGetter(t -> t.jumped)
 	).apply(i, Tracked::new));
 
 	public static final AttachmentType<Tracked> TYPE = AttachmentRegistry.<Tracked>builder().persistent(CODEC).initializer(Tracked::new)
@@ -70,6 +80,15 @@ public final class Tracked {
 	private final IntArrayList pileList = new IntArrayList();
 	/** Calendar total when this chunk was last simulated, or -1 for never. */
 	public long seen = -1;
+	/** Calendar total when the chunk was last marked for saving. */
+	long saved = -1;
+	/** The date was changed by hand since this chunk was last simulated. */
+	boolean jumped;
+	/** What the season wanted from the trees when they were last looked at. */
+	int canopy = NOTHING;
+	/** Leaves that fell and will grow back: the place in the low bits, the number of the block state above. */
+	final IntArrayList bare = new IntArrayList();
+	final List<BlockState> bareStates = new ArrayList<>();
 
 	public Tracked() {
 		for (int i = 0; i < KINDS; i++) {
@@ -77,9 +96,15 @@ public final class Tracked {
 		}
 	}
 
-	private Tracked(long seen, List<IntStream> packed, List<Original> originals) {
+	private Tracked(long seen, List<IntStream> packed, List<Original> originals, Optional<IntStream> bare, List<BlockState> bareStates, int canopy,
+			boolean jumped) {
 		this();
 		this.seen = seen;
+		this.saved = seen;
+		this.canopy = canopy;
+		this.jumped = jumped;
+		this.bareStates.addAll(bareStates);
+		bare.ifPresent(stream -> stream.filter(packedLeaf -> packedLeaf >>> KEY_BITS < bareStates.size()).forEach(this.bare::add));
 		for (int kind = 0; kind < Math.min(KINDS, packed.size()); kind++) {
 			int[] data = packed.get(kind).toArray();
 			for (int i = 0; i + 1 < data.length; i += 2) {
@@ -181,6 +206,32 @@ public final class Tracked {
 
 	public Int2ObjectOpenHashMap<BlockState> originals() {
 		return originals;
+	}
+
+	/** Remembers a leaf that fell. False if this chunk holds too many different ones. */
+	boolean addBare(BlockPos pos, BlockState state) {
+		int number = bareStates.indexOf(state);
+		if (number < 0) {
+			if (bareStates.size() >= MOST_STATES) {
+				return false;
+			}
+			number = bareStates.size();
+			bareStates.add(state);
+		}
+		bare.add(number << KEY_BITS | key(pos));
+		return true;
+	}
+
+	static int bareKey(int packed) {
+		return packed & KEY_MASK;
+	}
+
+	BlockState bareState(int packed) {
+		return bareStates.get(packed >>> KEY_BITS);
+	}
+
+	public int bareLeaves() {
+		return bare.size();
 	}
 
 	public int count(int kind) {

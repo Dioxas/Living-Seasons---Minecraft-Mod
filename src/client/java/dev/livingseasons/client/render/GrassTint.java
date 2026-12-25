@@ -13,11 +13,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 
-/** Grass turns fresh in spring, yellow in summer, olive in autumn and dull in winter. */
+/** Grass turns fresh in spring, a little paler in summer, olive in autumn and dull in winter. */
 public final class GrassTint {
-	private static final int[] COLOURS = {0x74CB45, 0xCDB455, 0xA08A48, 0x93926E};
+	private static final int[] COLOURS = {0x74CB45, 0xB4BC50, 0xA08A48, 0x93926E};
 	/** How far grass moves towards the colour of the season at its strongest. */
-	private static final double[] REACH = {0.35, 0.65, 0.6, 0.55};
+	private static final double[] REACH = {0.35, 0.25, 0.6, 0.55};
 	private static final Map<Climate, Float> DRYNESS = Map.of(Climate.TEMPERATE, 0.9F, Climate.COLD, 0.5F, Climate.HOT, 1F,
 			Climate.TROPICAL, 0.25F, Climate.OCEAN, 0.6F);
 	/** How strongly each biome follows the seasons. Replaced as a whole, because mesh threads read it. */

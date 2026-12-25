@@ -20,6 +20,12 @@ public final class SnowCover {
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos BELOW = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos LOOK = new BlockPos.MutableBlockPos();
+	/** Surface heights measured since {@link #startTurn}. Columns this far apart share an entry, so it also says whose it is. */
+	private static final int AREA = 64;
+	private static final int[] KNOWN = new int[AREA * AREA];
+	private static final int[] KNOWN_IN = new int[AREA * AREA];
+	private static final long[] KNOWN_OF = new long[AREA * AREA];
+	private static int turn = 1;
 	static LevelChunk picked;
 	static int pickedX;
 	static int pickedZ;
@@ -39,6 +45,27 @@ public final class SnowCover {
 			layers = layers(chunk.getBlockState(cursor.set(x, ++y, z)));
 		}
 		return y * FULL + layers;
+	}
+
+	/** Forgets all heights. Until the next call only the mod itself changes blocks, and {@link #changed} notices that. */
+	static void startTurn() {
+		turn++;
+	}
+
+	static void changed(BlockPos pos) {
+		KNOWN_IN[(pos.getZ() & AREA - 1) * AREA + (pos.getX() & AREA - 1)] = 0;
+	}
+
+	/** Like {@link #surface}, but only measures a column again after it changed. */
+	static int knownSurface(LevelChunk chunk, int x, int z) {
+		int at = (z & AREA - 1) * AREA + (x & AREA - 1);
+		long column = (long) x << 32 | z & 0xFFFFFFFFL;
+		if (KNOWN_IN[at] != turn || KNOWN_OF[at] != column) {
+			KNOWN[at] = surface(chunk, x, z, LOOK);
+			KNOWN_IN[at] = turn;
+			KNOWN_OF[at] = column;
+		}
+		return KNOWN[at];
 	}
 
 	/** All snow layers on top of a column, no matter who put them there. */
@@ -96,7 +123,7 @@ public final class SnowCover {
 			return false;
 		}
 		int ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
-		int best = surface(chunk, x, z, LOOK) + (highest ? margin - 1 : 1 - margin);
+		int best = knownSurface(chunk, x, z) + (highest ? margin - 1 : 1 - margin);
 		// A changing first neighbour keeps the snow from creeping in one direction.
 		int first = random.nextInt(8);
 		for (int i = 0; i < 8; i++) {
@@ -109,8 +136,8 @@ public final class SnowCover {
 			if (next == null || next.getHeight(Heightmap.Types.MOTION_BLOCKING, nextX & 15, nextZ & 15) != ground) {
 				continue;
 			}
-			int there = surface(next, nextX, nextZ, LOOK);
-			if (highest ? there > best && loose(next, nextX, nextZ, 1) > 0 : there < best && canHold(level, next, LOOK)) {
+			int there = knownSurface(next, nextX, nextZ);
+			if (highest ? there > best && loose(next, nextX, nextZ, 1) > 0 : there < best && holdsMore(level, next, nextX, nextZ)) {
 				best = there;
 				picked = next;
 				pickedX = nextX;
@@ -118,6 +145,14 @@ public final class SnowCover {
 			}
 		}
 		return pickedX != x || pickedZ != z;
+	}
+
+	static boolean holdsMore(ServerLevel level, LevelChunk chunk, int x, int z) {
+		int surface = knownSurface(chunk, x, z);
+		if (Math.floorMod(surface, FULL) != 0) {
+			return true;
+		}
+		return canHold(level, chunk, LOOK.set(x, Math.floorDiv(surface, FULL), z));
 	}
 
 	/** True if snow can lie at the cursor, which {@link #surface} has set. */
@@ -223,6 +258,42 @@ public final class SnowCover {
 				uncover(level, tracked);
 			}
 			removed += step;
+		}
+		if (removed > 0) {
+			chunk.markUnsaved();
+		}
+		return removed;
+	}
+
+	/**
+	 * Takes our layers off the ground below a tree that has its leaves back, where {@link #remove} only sees the leaves.
+	 *
+	 * @param y the first block above the ground
+	 */
+	static int removeBelow(ServerLevel level, LevelChunk chunk, int x, int y, int z, int amount) {
+		Tracked tracked = chunk.getAttached(Tracked.TYPE);
+		if (tracked == null || tracked.count(Tracked.SNOW) == 0) {
+			return 0;
+		}
+		AT.set(x, y, z);
+		while (layers(chunk.getBlockState(AT)) > 0) {
+			AT.move(0, 1, 0);
+		}
+		int removed = 0;
+		while (removed < amount) {
+			int layers = layers(chunk.getBlockState(AT.move(0, -1, 0)));
+			int ours = Math.min(layers, tracked.get(Tracked.SNOW, AT));
+			int step = Math.min(amount - removed, ours);
+			if (step <= 0) {
+				break;
+			}
+			tracked.put(Tracked.SNOW, AT, ours - step);
+			removed += step;
+			if (step < layers) {
+				Edits.set(level, AT, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers - step));
+				break;
+			}
+			uncover(level, tracked);
 		}
 		if (removed > 0) {
 			chunk.markUnsaved();

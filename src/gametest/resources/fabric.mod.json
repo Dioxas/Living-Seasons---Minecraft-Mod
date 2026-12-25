@@ -8,6 +8,9 @@
 		"main": [
 			"dev.livingseasons.world.Measure"
 		],
+		"client": [
+			"dev.livingseasons.client.MeasureFrames"
+		],
 		"fabric-gametest": [
 			"dev.livingseasons.world.WorldTests",
 			"dev.livingseasons.world.IceTests",

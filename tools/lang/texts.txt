@@ -8,7 +8,8 @@ block.~thin_ice|Thin Ice|Gelo Fino
 block.~lake_ice|Lake Ice|Gelo de Lago
 block.~roof_icicle|Roof Icicle|Pingente de Telhado
 block.~scorched_grass|Scorched Grass|Erva Queimada
-block.~soggy_ground|Soggy Ground|Solo Encharcado
+block.~dry_grass|Dry Grass|Erva Seca
+block.~puddle|Puddle|Poça
 block.~river_swell|River Water|Água do Rio
 block.~cooler|Cooler|Refrigerador
 block.~heater|Heater|Aquecedor
@@ -123,6 +124,7 @@ gamerule.~avalanches.description|Steep snow slides down.|A neve em declives fort
 ~unit.pixels|%s pixels|%s píxeis
 ~unit.milliseconds|%s ms|%s ms
 ~unit.entries|%s steps|%s passos
+~unit.chunks|%s chunks|%s chunks
 ~unit.sections|%s sections|%s secções
 ~unit.particles|%s particles|%s partículas
 ~command.unknown_setting|There is no setting called %s|Não existe nenhuma definição chamada %s
@@ -202,7 +204,21 @@ key.~calendar|Open calendar|Abrir calendário
 ~calendar.good|Good for you|A teu favor
 ~calendar.bad|Watch out|Atenção
 ~calendar.nothing|Nothing special|Nada de especial
-~calendar.air|Plains: %s by day, %s at night|Planícies: %s de dia, %s de noite
+~calendar.here|You are in: %s|Estás em: %s
+~calendar.no_seasons|There are no seasons here.|Aqui não há estações.
+~calendar.seasons_here|Seasons here:|Estações aqui:
+~calendar.no_effect|%s has no effect here|%s não tem efeito aqui
+~calendar.climate.temperate|Temperate climate: all four seasons change the land.|Clima temperado: as quatro estações mudam a paisagem.
+~calendar.climate.cold|Cold climate: long, snowy winters and cool summers.|Clima frio: invernos longos com neve e verões frescos.
+~calendar.climate.ocean|Coastal climate: mild seasons, and the sea never freezes.|Clima costeiro: estações suaves, e o mar nunca gela.
+~calendar.climate.tropical|Tropical climate: humid all year. It never snows and water never freezes.|Clima tropical: húmido todo o ano. Nunca neva e a água nunca gela.
+~calendar.climate.hot|Hot climate: warmer than elsewhere all year. It never snows and water never freezes.|Clima quente: mais quente do que o resto todo o ano. Nunca neva e a água nunca gela.
+~calendar.climate.desert|Desert climate: dry all year. No rain, no snow, no ice. Only the temperature changes.|Clima desértico: seco todo o ano. Sem chuva, neve ou gelo. Só a temperatura muda.
+~calendar.climate.mild|Mild climate: too warm for snow, even in winter.|Clima ameno: quente demais para nevar, mesmo no inverno.
+~calendar.climate.snowy|Snowy all year: snow and ice never leave this place.|Neve todo o ano: a neve e o gelo nunca saem daqui.
+~calendar.air|Air here: %s by day, %s at night|Ar aqui: %s de dia, %s de noite
+~calendar.dry|It never rains here|Aqui nunca chove
+~calendar.dry_grass|Grass is drying out and can burn|A erva está a secar e pode arder
 ~calendar.daylight|%s%% of the day is light|%s%% do dia tem luz
 ~calendar.rain|Rain %s%% of the time|Chuva %s%% do tempo
 ~calendar.snow|Snow %s%% of the time|Neve %s%% do tempo
@@ -218,7 +234,7 @@ key.~calendar|Open calendar|Abrir calendário
 ~calendar.freezing|Lakes freeze from the shore|Os lagos gelam a partir da margem
 ~calendar.thawing|Lake ice is thawing|O gelo dos lagos está a derreter
 ~calendar.rivers|Rivers run high|Os rios vão cheios
-~calendar.mud|Low ground turns soggy in rain|As zonas baixas encharcam com a chuva
+~calendar.mud|Low ground turns to mud in rain|As zonas baixas ficam em lama com a chuva
 ~calendar.fog|Mornings are foggy|As manhãs têm nevoeiro
 ~calendar.fireflies|Fireflies come out at night|Há pirilampos à noite
 ~calendar.crops_fast|Crops grow %s× as fast|As plantações crescem %s× mais depressa
@@ -238,7 +254,6 @@ key.~calendar|Open calendar|Abrir calendário
 ~calendar.cold|It is cold: stay near a fire or carry a torch|Faz frio: fica perto do fogo ou leva uma tocha
 ~calendar.cold_nights|Nights are cold|As noites são frias
 ~calendar.heat|The sun is hot: look for shade and water|O sol é forte: procura sombra e água
-~calendar.heat_desert|Deserts are dangerously hot|Os desertos estão perigosamente quentes
 ~calendar.wildfires|Fire spreads %s× as fast|O fogo espalha-se %s× mais depressa
 ~calendar.drought|Droughts dry out farmland|As secas ressequem a terra arada
 ~calendar.avalanches|Steep snow can slide|A neve em declives pode deslizar

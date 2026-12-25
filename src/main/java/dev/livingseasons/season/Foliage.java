@@ -7,8 +7,8 @@ import dev.livingseasons.settings.Settings;
  * shared by the server (leaf piles) and the client (what a tree looks like). Dates are stages, 0 to 12.
  */
 public final class Foliage {
-	public enum Look { FULL, SPARSE, TWIGS, BUDS }
-
+	/** Leaves in the valleys start to fall this part of the time later than on mountaintops. */
+	private static final double VALLEY_DELAY = 0.1;
 
 	private Foliage() {
 	}
@@ -47,8 +47,8 @@ public final class Foliage {
 			return 0;
 		}
 		double span = Math.max(0.01, Settings.LEAF_FALL_UNTIL.get() - from);
-		double start = from + span * 0.3 * (1 - altitude);
-		return Math.clamp((stages - start) / (span * 0.7), 0.0, 1.0);
+		double start = from + span * VALLEY_DELAY * (1 - altitude);
+		return Math.clamp((stages - start) / (span * (1 - VALLEY_DELAY)), 0.0, 1.0);
 	}
 
 	/** 0 while bare, 1 with full leaves again. Valleys grow first and mountaintops last. */
@@ -62,25 +62,28 @@ public final class Foliage {
 		return Math.clamp((stages - start) / (span * 0.6), 0.0, 1.0);
 	}
 
-	public static Look look(double stages, double altitude, double random) {
+	/** True if this block of leaves has fallen, or has not grown back yet. */
+	public static boolean isBare(double stages, double altitude, double random) {
 		if (!Settings.LEAF_BARE.on()) {
-			return Look.FULL;
+			return false;
 		}
-		if (stages >= Settings.LEAF_TURN_FROM.get()) {
-			double gone = fallen(stages, altitude);
-			if (gone >= 0.25 + random * 0.75) {
-				return Look.TWIGS;
-			}
-			return gone > random * 0.6 ? Look.SPARSE : Look.FULL;
-		}
-		double grown = regrown(stages, altitude);
-		if (grown >= 0.6 + random * 0.4) {
-			return Look.FULL;
-		}
-		if (grown >= 0.35 + random * 0.3) {
-			return Look.SPARSE;
-		}
-		return grown > random * 0.3 ? Look.BUDS : Look.TWIGS;
+		return stages >= Settings.LEAF_TURN_FROM.get() ? fallen(stages, altitude) > random : regrown(stages, altitude) <= random;
+	}
+
+	/** A smooth pattern of patches about this many blocks wide. All values from 0 to 1 are about equally common. */
+	public static double patches(int x, int z, int size, int seed) {
+		double value = 0.75 * swell(x, z, size, seed) + 0.25 * swell(x, z, Math.max(2, size / 3), seed + 1);
+		return Curves.ramp(value, 0.12, 0.88);
+	}
+
+	private static double swell(int x, int z, int size, int seed) {
+		int cellX = Math.floorDiv(x, size);
+		int cellZ = Math.floorDiv(z, size);
+		double inX = Curves.ramp(Math.floorMod(x, size), 0, size);
+		double inZ = Curves.ramp(Math.floorMod(z, size), 0, size);
+		double north = Curves.lerp(inX, random(cellX, seed, cellZ), random(cellX + 1, seed, cellZ));
+		double south = Curves.lerp(inX, random(cellX, seed, cellZ + 1), random(cellX + 1, seed, cellZ + 1));
+		return Curves.lerp(inZ, north, south);
 	}
 
 	/** 0 to 1: how many of the blossoming trees' leaves are in flower. */

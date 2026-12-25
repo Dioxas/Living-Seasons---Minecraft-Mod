@@ -24,7 +24,9 @@ public final class Measure implements ModInitializer {
 	}
 
 	private static final Phase[] PHASES = {
-		new Phase("load", 600),
+		// Ticks race here, so the limit per real second would hide most of the work. Nobody is near, so every chunk would
+		// wait 4,000 ticks for its turn; ten times as many turns bring them into each phase.
+		new Phase("load", 600, "seasons config reset all", "seasons config set performance.chunks_per_second 1000", "seasons config set performance.column_samples 10"),
 		new Phase("early_spring", 900, "seasons set early_spring", "weather rain"),
 		new Phase("mid_spring", 900, "seasons set mid_spring", "weather clear"),
 		new Phase("late_spring", 900, "seasons set late_spring", "weather rain"),
@@ -46,6 +48,7 @@ public final class Measure implements ModInitializer {
 	private int middleX;
 	private int middleZ;
 	private int phase = -1;
+	private boolean ready;
 	private int tick;
 	private double[] times = new double[0];
 	private double[] perSystem;
@@ -71,12 +74,17 @@ public final class Measure implements ModInitializer {
 			int z = middleZ * 16;
 			run(server, String.format(Locale.ROOT, "forceload add %d %d %d %d", x - RADIUS * 16, z - RADIUS * 16, x + RADIUS * 16, z));
 			run(server, String.format(Locale.ROOT, "forceload add %d %d %d %d", x - RADIUS * 16, z + 16, x + RADIUS * 16, z + RADIUS * 16));
-			next(server);
+			ready = true;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(this::tick);
 	}
 
 	private void tick(MinecraftServer server) {
+		if (phase < 0 && ready) {
+			// Not while the server starts: the mod loads its settings then and would undo the first commands.
+			next(server);
+			return;
+		}
 		if (phase < 0 || phase >= PHASES.length) {
 			return;
 		}
@@ -84,7 +92,7 @@ public final class Measure implements ModInitializer {
 		for (Work.System system : Work.System.values()) {
 			perSystem[system.ordinal()] += Work.worstMillis(system);
 		}
-		if (times[tick] > 6) {
+		if (times[tick] > 8) {
 			StringBuilder slow = new StringBuilder();
 			for (Work.System system : Work.System.values()) {
 				if (Work.worstMillis(system) > 0.2) {

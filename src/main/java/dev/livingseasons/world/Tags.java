@@ -31,6 +31,8 @@ public final class Tags {
 	public static final TagKey<Block> GETS_MUDDY = block("gets_muddy");
 	public static final TagKey<Block> SPREADING_FLOWERS = block("spreading_flowers");
 	public static final TagKey<Block> KEEPS_DRY = block("keeps_dry");
+	public static final TagKey<Block> HOLDS_PUDDLES = block("holds_puddles");
+	public static final TagKey<Block> FALLS_WITH_LEAVES = block("falls_with_leaves");
 	public static final TagKey<EntityType<?>> HIBERNATES = TagKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("hibernates"));
 
 	private Tags() {

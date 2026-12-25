@@ -25,6 +25,7 @@ public final class Edits {
 	public static boolean set(ServerLevel level, BlockPos pos, BlockState state) {
 		boolean before = own;
 		own = true;
+		SnowCover.changed(pos);
 		try {
 			return level.setBlock(pos, state, QUIET);
 		} finally {
@@ -75,6 +76,7 @@ public final class Edits {
 		tracked.put(Tracked.ICE, pos, 0);
 		tracked.put(Tracked.WATER, pos, 0);
 		tracked.put(Tracked.DRAIN, pos, 0);
+		tracked.put(Tracked.PUDDLE, pos, 0);
 		if (from.is(Tags.SEASONAL_CROPS)) {
 			tracked.put(Tracked.SPRING_CROP, pos, 0);
 		}

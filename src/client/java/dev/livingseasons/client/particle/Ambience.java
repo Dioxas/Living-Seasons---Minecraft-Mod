@@ -68,14 +68,13 @@ public final class Ambience {
 		SeasonParticle.forgetAll();
 	}
 
-	/** True if this block of leaves is bare or already dropping coloured leaves. */
+	/** True if this block of leaves is dropping coloured leaves of ours. */
 	public static boolean replacesVanillaLeaves(BlockState state, BlockPos pos) {
 		if (!LeafState.active || LeafModel.isEvergreen(state)) {
 			return false;
 		}
 		double altitude = Foliage.altitude(pos.getY(), LeafState.seaLevel);
-		Foliage.Look look = Foliage.look(LeafState.stages, altitude, Foliage.random(pos.getX(), pos.getY(), pos.getZ()));
-		return look == Foliage.Look.TWIGS || look == Foliage.Look.BUDS || Foliage.fallen(LeafState.stages, altitude) > 0;
+		return Foliage.fallen(LeafState.stages, altitude) > 0;
 	}
 
 	public static void tick(Minecraft client, ClientLevel level) {

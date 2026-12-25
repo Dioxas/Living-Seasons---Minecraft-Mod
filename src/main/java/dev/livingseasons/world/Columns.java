@@ -10,7 +10,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,36 +18,24 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 
 /**
- * Visits random columns of ticking chunks, like vanilla's random ticks but only at the surface. Every slow change on
- * the surface happens during such a visit, with a chance that follows from how often a column is visited.
+ * Visits every column of a chunk during its turn. Every slow change on the surface happens in such a visit, with a
+ * chance that follows from the time since the last one.
  */
 public final class Columns {
-	/** Each column gets a visit about this often, in ticks. */
-	private static final double CYCLE = 2048;
 	private static final int COLUMNS = 256;
-	private static final int SAVE_AFTER = 6000;
+	/** Long absences are played in several rounds, so that snow, ice and patches can spread from their neighbours. One round is enough for the longest wait in {@link Turns}. */
+	private static final double DAYS_PER_ROUND = 0.17;
+	private static final int MOST_ROUNDS = 4;
+	/** Any odd number walks through all 256 columns; this one jumps far enough to look random. */
+	private static final int STRIDE = 167;
 	/** How far wind carries falling snow in a blizzard. */
 	private static final int DRIFT = 4;
 	/** Drifts of a blizzard may be this many layers higher than the snow beside them before they even out. */
 	private static final int DRIFT_STEP = 2;
 	private static final BlockPos.MutableBlockPos GROUND = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos ABOVE = new BlockPos.MutableBlockPos();
-	private static final BlockPos.MutableBlockPos CURSOR = new BlockPos.MutableBlockPos();
-	/** Falls below 1 when there is more work than time, so that every chunk still gets its share. */
-	private static double load = 1;
-	private static boolean ranOut;
 
 	private Columns() {
-	}
-
-	static void beginTick() {
-		load = ranOut ? Math.max(0.02, load * 0.9) : Math.min(1, load + 0.01);
-		ranOut = false;
-	}
-
-	/** Days of a 72-day year that one visit stands for. */
-	static double daysPerVisit() {
-		return CYCLE / (Calendar.TICKS_PER_DAY * Settings.COLUMN_SAMPLES.get() * load) * SnowModel.yearScale();
 	}
 
 	/** A block changed at the surface: snow around it may start to slide. */
@@ -56,43 +43,54 @@ public final class Columns {
 		Avalanches.checkAround(pos.getX(), pos.getZ());
 	}
 
-	/** Runs once per ticking chunk and tick, next to vanilla's own random ticks. */
-	public static void tick(ServerLevel level, LevelChunk chunk) {
-		if (level.dimension() != Level.OVERWORLD) {
-			return;
+	/**
+	 * Everything that happened on the surface of a chunk within the given number of ticks. It can stop when the time is
+	 * up and go on in the next tick.
+	 */
+	static final class Turn {
+		private double days;
+		private int offset;
+		private int visits;
+		private int done;
+
+		void start(ServerLevel level, long ticks) {
+			double all = ticks / (double) Calendar.TICKS_PER_DAY * SnowModel.yearScale();
+			int rounds = Math.clamp((int) Math.ceil(all / DAYS_PER_ROUND), 1, MOST_ROUNDS);
+			days = all / rounds;
+			visits = rounds * COLUMNS;
+			done = 0;
 		}
-		if (!Work.columnsHaveTime()) {
-			ranOut = true;
-			return;
-		}
-		long start = System.nanoTime();
-		RandomSource random = level.getRandom();
-		double expected = COLUMNS / CYCLE * Settings.COLUMN_SAMPLES.get() * load;
-		int visits = (int) expected + (random.nextDouble() < expected - (int) expected ? 1 : 0);
-		for (int i = 0; i < visits; i++) {
-			int at = random.nextInt(COLUMNS);
-			visit(level, chunk, chunk.getPos().getBlockX(at & 15), chunk.getPos().getBlockZ(at >> 4), random, daysPerVisit());
-		}
-		Tracked tracked = chunk.getAttached(Tracked.TYPE);
-		if (tracked != null) {
-			Piles.tick(level, chunk, tracked, random);
-			long total = SeasonView.SERVER.total;
-			if (tracked.seen >= 0 && total - tracked.seen > SAVE_AFTER) {
-				chunk.markUnsaved();
+
+		/** Returns true once every column had all its visits. */
+		boolean go(ServerLevel level, LevelChunk chunk, long deadline) {
+			SnowCover.startTurn();
+			RandomSource random = level.getRandom();
+			while (done < visits) {
+				if (done % COLUMNS == 0) {
+					offset = random.nextInt(COLUMNS);
+				}
+				int at = done++ * STRIDE + offset & COLUMNS - 1;
+				column(level, chunk, chunk.getPos().getBlockX(at & 15), chunk.getPos().getBlockZ(at >> 4), random, days);
+				if (System.nanoTime() - deadline >= 0) {
+					return done == visits;
+				}
 			}
-			if (tracked.seen >= 0 && !CatchUp.isWaiting(chunk)) {
-				tracked.seen = total;
-			}
+			return true;
 		}
-		Work.book(Work.System.COLUMNS, start);
 	}
 
 	static Holder<Biome> biome(LevelChunk chunk, int x, int y, int z) {
 		return chunk.getBiome(x, y, z);
 	}
 
-	/** Everything that can happen to one column. */
+	/** A single visit outside of a turn. */
 	public static void visit(ServerLevel level, LevelChunk chunk, int x, int z, RandomSource random, double days) {
+		SnowCover.startTurn();
+		column(level, chunk, x, z, random, days);
+	}
+
+	/** Everything that can happen to one column. */
+	private static void column(ServerLevel level, LevelChunk chunk, int x, int z, RandomSource random, double days) {
 		int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
 		if (top < level.getMinY()) {
 			return;
@@ -108,6 +106,10 @@ public final class Columns {
 		boolean raining = level.isRaining();
 		boolean allYear = Climate.isSnowyAllYear(biome);
 
+		if (above.is(ModBlocks.PUDDLE)) {
+			Puddles.visit(level, chunk, ABOVE, air, raining, days, random);
+			above = chunk.getBlockState(ABOVE);
+		}
 		if (climate.canSnow() || allYear || SnowCover.layers(above) > 0) {
 			snow(level, chunk, x, z, air, raining && climate.canSnow() && biome.value().hasPrecipitation(), days, random);
 		}
@@ -118,8 +120,11 @@ public final class Columns {
 			return;
 		}
 		if (ground.getBlock() instanceof LeavesBlock) {
-			Piles.fall(level, chunk, ground, x, top, z, days, random);
+			if (!Settings.LEAF_BARE.on()) {
+				Piles.fall(level, chunk, ground, x, top, z, days, random);
+			}
 			Plants.underTree(level, chunk, x, top, z, days, random);
+			beneath(level, chunk, x, z, climate, air, allYear, raining, days, random);
 			return;
 		}
 		if (Roofs.isRoof(ground)) {
@@ -134,6 +139,31 @@ public final class Columns {
 				Mud.rain(level, chunk, GROUND, ground, days, random);
 			}
 			Plants.flowers(level, chunk, ABOVE, ground, above, air, days, random);
+			DryGrass.visit(level, chunk, GROUND, ground, climate, raining && level.isRainingAt(ABOVE), days, random);
+		}
+	}
+
+	/** What winter left on the ground below a tree goes away there too, although the leaves are back. Nothing new comes. */
+	private static void beneath(ServerLevel level, LevelChunk chunk, int x, int z, Climate climate, double air, boolean allYear, boolean raining,
+			double days, RandomSource random) {
+		int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
+		BlockState ground = chunk.getBlockState(GROUND.set(x, y, z));
+		BlockState above = chunk.getBlockState(ABOVE.set(x, y + 1, z));
+		if (above.is(ModBlocks.PUDDLE)) {
+			Puddles.visit(level, chunk, ABOVE, air, raining, days, random);
+		} else if (SnowCover.layers(above) > 0) {
+			if (air >= Settings.SNOW_BELOW.get() || !Settings.SNOW.on()) {
+				SnowCover.removeBelow(level, chunk, x, y + 1, z, roll(SnowModel.melt(air) * days, random));
+			}
+		} else if (above.is(Tags.SPREADING_FLOWERS)) {
+			Plants.flowers(level, chunk, ABOVE, ground, above, air, days, random);
+		}
+		if (LakeIce.stage(ground) > 0) {
+			LakeIce.visit(level, chunk, GROUND, ground, air, climate.canFreezeLakes() && !allYear, days, random);
+		} else if (ground.is(ModBlocks.RIVER_SWELL)) {
+			Rivers.visit(level, chunk, GROUND, ground, days, random);
+		} else if (ground.is(ModBlocks.DRY_GRASS)) {
+			DryGrass.visit(level, chunk, GROUND, ground, climate, raining, days, random);
 		}
 	}
 
@@ -166,6 +196,9 @@ public final class Columns {
 				break;
 			}
 			Meltwater.melted(fromX, from.getHeight(Heightmap.Types.MOTION_BLOCKING, fromX & 15, fromZ & 15) + 1, fromZ);
+			if (SnowCover.depth(from, fromX, fromZ) == 0) {
+				Puddles.melted(level, from, fromX, fromZ);
+			}
 		}
 	}
 
@@ -176,7 +209,7 @@ public final class Columns {
 		if (drifting) {
 			double dx = view.windX();
 			double dz = view.windZ();
-			int height = SnowCover.surface(chunk, x, z, CURSOR);
+			int height = SnowCover.knownSurface(chunk, x, z);
 			for (int step = 1; step <= DRIFT; step++) {
 				int nextX = (int) Math.round(x + dx * step);
 				int nextZ = (int) Math.round(z + dz * step);
@@ -184,8 +217,8 @@ public final class Columns {
 				if (next == null) {
 					break;
 				}
-				int there = SnowCover.surface(next, nextX, nextZ, CURSOR);
-				if (there >= height + 8 || !SnowCover.canHold(level, next, CURSOR)) {
+				int there = SnowCover.knownSurface(next, nextX, nextZ);
+				if (there >= height + 8 || !SnowCover.holdsMore(level, next, nextX, nextZ)) {
 					break;
 				}
 				chunk = next;

@@ -36,8 +36,7 @@ public final class Avalanches {
 			if (!load(x, z)) {
 				return Slides.UNKNOWN;
 			}
-			int height = SnowCover.surface(chunk, x, z, CURSOR);
-			return SnowCover.canHold(level, chunk, CURSOR) ? height : Slides.UNKNOWN;
+			return SnowCover.holdsMore(level, chunk, x, z) ? SnowCover.knownSurface(chunk, x, z) : Slides.UNKNOWN;
 		}
 
 		@Override
@@ -104,6 +103,7 @@ public final class Avalanches {
 		}
 		level = world;
 		chunk = null;
+		SnowCover.startTurn();
 		int left = Settings.AVALANCHE_SPEED.whole();
 		int difference = Settings.AVALANCHE_DIFFERENCE.whole();
 		int minLoose = Settings.AVALANCHE_LOOSE.whole();

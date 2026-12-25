@@ -6,7 +6,9 @@ import dev.livingseasons.client.screen.ScreenHooks;
 import dev.livingseasons.client.screen.SettingsScreen;
 import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
+import dev.livingseasons.world.CatchUp;
 import dev.livingseasons.world.Tracked;
+import dev.livingseasons.world.Turns;
 import dev.livingseasons.world.Work;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,8 +66,8 @@ public final class ClientTest implements FabricClientGameTest {
 			if (wanted("screens")) {
 				screens(context, server);
 			}
-			run(server, "seasons config set roofs.layers 33", "seasons set mid_winter 8");
-			context.waitTicks(5);
+			run(server, "seasons config set roofs.layers 33", "seasons set mid_winter 6");
+			settle(context, server);
 			record(server, before);
 		}
 		int[] after = new int[4];
@@ -83,8 +85,11 @@ public final class ClientTest implements FabricClientGameTest {
 	private static void play(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> settings.setSeed("7")).create()) {
 			TestServerContext server = world.getServer();
-			run(server, "difficulty peaceful", "time set 5000", "seasons set mid_winter", "seasons blizzard", "spreadplayers 448 1440 0 8 false @a");
-			context.waitTicks(400);
+			run(server, "difficulty peaceful", "time set 5000", "seasons set mid_winter", "seasons blizzard", "spreadplayers 448 1440 0 8 false @a",
+					"seasons config set performance.chunks_per_second 1000");
+			context.waitTicks(200);
+			settle(context, server);
+			run(server, "seasons config reset performance.chunks_per_second");
 			server.runOnServer(s -> Work.resetStatistics());
 			double sum = 0;
 			double[] body = new double[1];
@@ -101,6 +106,11 @@ public final class ClientTest implements FabricClientGameTest {
 			double average = sum;
 			server.runOnServer(s -> LOGGER.info("One player, blizzard: average {} ms, worst {} ms, body at most {} ms on average, {} chunks at view distance {}",
 					average, Work.worstMillis(), body[0], s.overworld().getChunkSource().getLoadedChunksCount(), s.getPlayerList().getViewDistance()));
+			server.runOnServer(s -> {
+				for (Work.System system : Work.System.values()) {
+					LOGGER.info("  {}: average {} ms, worst {} ms", system, Work.averageMillis(system), Work.worstMillis(system));
+				}
+			});
 			world.getConnection().waitForChunksRender();
 			picture(context, "play_blizzard");
 			check(average < 2, "Average tick time with one player: " + average);
@@ -139,13 +149,12 @@ public final class ClientTest implements FabricClientGameTest {
 				"fill -30 -60 -2 -24 -60 2 minecraft:short_grass", "fill 12 -60 -6 17 -57 -1 minecraft:oak_planks hollow", "fill 11 -56 -7 18 -56 0 minecraft:oak_slab",
 				"setblock 14 -59 -6 minecraft:glass", "setblock -12 -60 -6 living_seasons:heater[facing=north]",
 				"setblock -13 -60 -6 living_seasons:cooler[facing=north]", "setblock -12 -61 -6 minecraft:redstone_block",
-				"setblock -15 -60 -6 living_seasons:scorched_grass", "setblock -16 -60 -6 living_seasons:soggy_ground",
+				"setblock -15 -60 -6 living_seasons:scorched_grass", "setblock -16 -60 -6 living_seasons:dry_grass",
 				"setblock -17 -60 -6 living_seasons:leaf_pile_orange[layers=8]", "setblock -18 -60 -6 living_seasons:leaf_pile_red[layers=4]");
 	}
 
 	private static void seasons(ClientGameTestContext context, TestServerContext server) {
-		run(server, "seasons config set snow.speed 50", "seasons config set snow.melt_speed 50", "seasons config set ice.speed 50", "seasons config set leaves.pile_rate 20",
-				"seasons config set performance.column_samples 10");
+		run(server, "seasons config set performance.chunks_per_second 1000", "gamemode spectator @a", "tp @a 0 -53 -18 0 20");
 		for (String stage : new String[] {"mid_spring", "mid_summer", "early_autumn", "mid_autumn", "late_autumn"}) {
 			show(context, server, stage, 70);
 		}
@@ -157,11 +166,25 @@ public final class ClientTest implements FabricClientGameTest {
 		run(server, "weather clear");
 		context.waitTicks(60);
 		picture(context, "season_winter_clear");
-		show(context, server, "early_spring", 100);
+		run(server, "seasons set early_spring 5");
+		settle(context, server);
+		picture(context, "season_thaw");
+		run(server, "gamemode creative @a");
+	}
+
+	/** Waits until every loaded chunk shows the current date. */
+	private static void settle(ClientGameTestContext context, TestServerContext server) {
+		context.waitTicks(5);
+		for (int i = 0; i < 400 && server.computeOnServer(s -> Turns.waiting() + CatchUp.waiting()) > 0; i++) {
+			context.waitTicks(5);
+		}
+		check(server.computeOnServer(s -> Turns.waiting() + CatchUp.waiting()) == 0, "Some chunks never reached the new date");
+		context.waitTicks(40);
 	}
 
 	private static void show(ClientGameTestContext context, TestServerContext server, String stage, int ticks) {
 		run(server, "seasons set " + stage);
+		settle(context, server);
 		context.waitTicks(ticks);
 		check(context.computeOnClient(client -> SeasonView.CLIENT.currentStage().key()).equals(stage), "The client shows the wrong stage");
 		picture(context, "season_" + stage);
@@ -239,6 +262,14 @@ public final class ClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(3);
 		picture(context, "calendar_scale_2");
+		for (String biome : new String[] {"desert", "jungle", "snowy_plains"}) {
+			context.setScreen(() -> null);
+			run(server, "execute as @a at @a run fillbiome ~-8 -64 ~-8 ~8 -40 ~8 minecraft:" + biome);
+			context.waitTicks(10);
+			context.setScreen(CalendarScreen::new);
+			context.waitTicks(3);
+			picture(context, "calendar_" + biome);
+		}
 		context.setScreen(() -> null);
 
 		// A value changed on the screen reaches the server.

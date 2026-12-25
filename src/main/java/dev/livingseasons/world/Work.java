@@ -13,8 +13,8 @@ public final class Work {
 
 	private static final int COUNT = System.values().length;
 	private static final double SMOOTHING = 0.02;
-	/** Column sampling may use this part of the budget, so queues always get a turn. */
-	private static final double COLUMN_SHARE = 0.6;
+	/** Nanoseconds a system gets even if the others used up the budget, so nothing ever stands still. */
+	private static final long LEAST = 500_000;
 
 	private static long spent;
 	private static long budget;
@@ -52,13 +52,14 @@ public final class Work {
 		return now;
 	}
 
-	static boolean columnsHaveTime() {
-		return spent < budget * COLUMN_SHARE;
-	}
-
 	/** True while a queue that started at the given moment may take another step. */
 	static boolean hasTime(long start) {
 		return spent + (java.lang.System.nanoTime() - start) < budget;
+	}
+
+	/** When work that started at the given moment has to stop: at the end of the budget times the factor, but never at once. */
+	static long deadline(long start, double factor) {
+		return start + Math.max(LEAST, (long) (budget * factor) - spent);
 	}
 
 	public static void resetStatistics() {

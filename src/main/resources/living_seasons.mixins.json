@@ -11,6 +11,7 @@
 		"ConsumableMixin",
 		"FarmlandBlockMixin",
 		"FireBlockMixin",
+		"LeavesBlockMixin",
 		"LevelChunkMixin",
 		"LevelMixin",
 		"MobMixin",

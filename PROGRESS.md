@@ -20,3 +20,5 @@
 - [x] Performance measured
 - [x] Simulated year, dedicated server, client start
 - [x] Publishing files, SETTINGS.md, release jar
+- [x] First play-test: falling leaf blocks, puddles, vanilla mud, dry grass, faster ice, calendar by biome, no stutter at high tick rates
+- [x] First play-test: falling leaf blocks, puddles, vanilla mud, dry grass, faster ice, calendar by biome, no stutter at high tick rates

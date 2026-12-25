@@ -58,7 +58,7 @@ public final class Wildfire {
 		return Math.max(now.get(area), before.get(area)) >= Settings.FIRE_CAP.whole();
 	}
 
-	/** 0 while grass is green, 1 when it burns like paper. */
+	/** How easily dry grass burns today: 0 not at all, 1 like paper. Green grass never burns. */
 	static double dryness(ServerLevel level, BlockPos pos) {
 		if (!Settings.DRY_GRASS.on() || level.isRainingAt(pos)) {
 			return 0;
@@ -85,7 +85,7 @@ public final class Wildfire {
 		double dry = dryness(level, pos);
 		if (dry > 0) {
 			BELOW.set(pos.getX(), pos.getY() - 1, pos.getZ());
-			if (level.getBlockState(BELOW).is(Blocks.GRASS_BLOCK) && random.nextDouble() * 100 < Settings.SCORCH_CHANCE.get()) {
+			if (level.getBlockState(BELOW).is(ModBlocks.DRY_GRASS) && random.nextDouble() * 100 < Settings.SCORCH_CHANCE.get()) {
 				scorch(level, BELOW);
 			}
 			for (int i = 0; i < TRIES && !isFull(pos); i++) {
@@ -114,7 +114,7 @@ public final class Wildfire {
 				continue;
 			}
 			BELOW.set(AT.getX(), AT.getY() - 1, AT.getZ());
-			if (level.getBlockState(BELOW).is(Blocks.GRASS_BLOCK) && !level.isRainingAt(AT)) {
+			if (level.getBlockState(BELOW).is(ModBlocks.DRY_GRASS) && !level.isRainingAt(AT)) {
 				level.setBlockAndUpdate(AT, BaseFireBlock.getState(level, AT));
 				return;
 			}

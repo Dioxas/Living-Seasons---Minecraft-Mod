@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -260,7 +261,7 @@ public class WorldTests {
 			Work.beginTick();
 			for (BlockPos corner : new BlockPos[] {new BlockPos(0, 2, 0), new BlockPos(7, 2, 0), new BlockPos(0, 2, 7), new BlockPos(7, 2, 7)}) {
 				LevelChunk other = Scene.chunk(test, test.absolutePos(corner));
-				Piles.tick(test.getLevel(), other, Tracked.of(other), test.getLevel().getRandom());
+				Piles.tick(test.getLevel(), other, Tracked.of(other), test.getLevel().getRandom(), 1);
 				if (other == chunk) {
 					break;
 				}
@@ -328,6 +329,7 @@ public class WorldTests {
 	@GameTest(skyAccess = true, padding = 2)
 	public void wildfiresOffIsVanillaFire(GameTestHelper test) {
 		Scene.at(test, Scene.MID_SUMMER, false, () -> {
+			Wildfire.clear();
 			Scene.floor(test, 0, 7, 1, Blocks.GRASS_BLOCK);
 			BlockPos fire = test.absolutePos(new BlockPos(4, 2, 4));
 			test.assertTrue(Math.abs(Wildfire.spread(test.getLevel(), fire) - 4) < 0.01, "summer fire spreads four times as fast");
@@ -345,7 +347,8 @@ public class WorldTests {
 	@GameTest(skyAccess = true, padding = 2)
 	public void dryGrassBurnsAndScorches(GameTestHelper test) {
 		Scene.at(test, Scene.MID_SUMMER, false, () -> {
-			Scene.floor(test, 0, 7, 1, Blocks.GRASS_BLOCK);
+			Wildfire.clear();
+			Scene.floor(test, 0, 7, 1, ModBlocks.DRY_GRASS);
 			BlockPos fire = test.absolutePos(new BlockPos(4, 2, 4));
 			for (int i = 0; i < 30; i++) {
 				Wildfire.burn(test.getLevel(), fire, test.getLevel().getRandom());
@@ -363,6 +366,7 @@ public class WorldTests {
 	@GameTest(skyAccess = true, padding = 2)
 	public void fireBarelySpreadsInWinter(GameTestHelper test) {
 		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			Wildfire.clear();
 			Scene.floor(test, 0, 7, 1, Blocks.GRASS_BLOCK);
 			BlockPos fire = test.absolutePos(new BlockPos(4, 2, 4));
 			test.assertTrue(Math.abs(Wildfire.spread(test.getLevel(), fire) - 0.1) < 0.01, "winter spread");
@@ -383,6 +387,278 @@ public class WorldTests {
 			test.assertBlockPresent(Blocks.SNOW, 4, 2, 4);
 			SnowCover.remove(test.getLevel(), Scene.chunk(test, at), at.getX(), at.getZ(), 100);
 			test.assertBlockProperty(new BlockPos(4, 2, 4), LeafPileBlock.LAYERS, 5);
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 2)
+	public void greenGrassNeverBurns(GameTestHelper test) {
+		Scene.at(test, Scene.MID_SUMMER, false, () -> {
+			Wildfire.clear();
+			Scene.floor(test, 0, 7, 1, Blocks.GRASS_BLOCK);
+			for (int i = 0; i < 200; i++) {
+				Wildfire.burn(test.getLevel(), test.absolutePos(new BlockPos(4, 2, 4)), test.getLevel().getRandom());
+			}
+			test.assertValueEqual(Scene.count(test, 0, 7, 1, 1, Blocks.GRASS_BLOCK), 64, "grass blocks");
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 2, Blocks.FIRE), 0, "fires");
+		});
+		test.succeed();
+	}
+
+	private static void visitFloor(GameTestHelper test, int rounds, double days) {
+		ServerLevel level = test.getLevel();
+		for (int round = 0; round < rounds; round++) {
+			for (int x = 0; x <= 7; x++) {
+				for (int z = 0; z <= 7; z++) {
+					BlockPos at = test.absolutePos(new BlockPos(x, 0, z));
+					Columns.visit(level, Scene.chunk(test, at), at.getX(), at.getZ(), level.getRandom(), days);
+				}
+			}
+		}
+	}
+
+	@GameTest(skyAccess = true, padding = 2)
+	public void grassDriesInSummerAndTurnsGreenInRain(GameTestHelper test) {
+		Scene.at(test, 5.5, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.GRASS_BLOCK);
+			Scene.set(Settings.DRY_SHARE, 100);
+			visitFloor(test, 40, 0.1);
+			int dry = Scene.count(test, 0, 7, 1, 1, ModBlocks.DRY_GRASS);
+			test.assertTrue(dry > 40, "dry blocks at the end of summer: " + dry);
+			test.assertValueEqual(dry + Scene.count(test, 0, 7, 1, 1, Blocks.GRASS_BLOCK), 64, "blocks of grass");
+		});
+		Scene.at(test, 8, false, () -> {
+			visitFloor(test, 60, 0.1);
+			test.assertValueEqual(Scene.count(test, 0, 7, 1, 1, Blocks.GRASS_BLOCK), 64, "green blocks in autumn");
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
+	public void meltingSnowLeavesPuddlesThatDry(GameTestHelper test) {
+		thaw(test, 100, 1, ModBlocks.PUDDLE, 2);
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
+	public void meltingSnowLeavesMudThatDries(GameTestHelper test) {
+		thaw(test, 0, 10, Blocks.MUD, 1);
+	}
+
+	/** Where puddles and mud form depends on the place, so the settings here put them everywhere. */
+	private static void thaw(GameTestHelper test, double puddleShare, double mudSpread, net.minecraft.world.level.block.Block wanted, int y) {
+		Scene.at(test, 1.4, false, () -> {
+			Scene.fill(test, -1, 1, -1, 8, 1, 8, Blocks.GRASS_BLOCK);
+			Scene.set(Settings.PUDDLE_SHARE, puddleShare);
+			Scene.set(Settings.MUD_SPREAD, mudSpread);
+			for (int x = 0; x <= 7; x++) {
+				for (int z = 0; z <= 7; z++) {
+					Scene.addSnow(test, x, z, 3);
+				}
+			}
+			int most = 0;
+			for (int i = 0; i < 200; i++) {
+				visitFloor(test, 1, 0.05);
+				most = Math.max(most, Scene.count(test, 0, 7, y, y, wanted));
+			}
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 2, Blocks.SNOW), 0, "snow left");
+			test.assertTrue(most > 12, "at most " + most + " at once");
+			visitFloor(test, 200, 0.1);
+			for (int x : new int[] {0, 7}) {
+				for (int z : new int[] {0, 7}) {
+					LevelChunk chunk = Scene.chunk(test, test.absolutePos(new BlockPos(x, 0, z)));
+					Mud.dry(test.getLevel(), chunk, Tracked.of(chunk), 1);
+				}
+			}
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 2, ModBlocks.PUDDLE), 0, "puddles after three weeks");
+			test.assertValueEqual(Scene.count(test, 0, 7, 1, 1, Blocks.GRASS_BLOCK), 64, "grass blocks again");
+		});
+		test.succeed();
+	}
+
+	private static void trees(GameTestHelper test, boolean jumped) {
+		for (int x : new int[] {0, 7}) {
+			for (int z : new int[] {0, 7}) {
+				LevelChunk chunk = Scene.chunk(test, test.absolutePos(new BlockPos(x, 0, z)));
+				while (!Canopy.pass(test.getLevel(), chunk, Tracked.of(chunk), 50, jumped)) {
+					// Goes on until the trees are up to date.
+				}
+			}
+		}
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
+	public void leavesFallAsBlocksAndGrowBack(GameTestHelper test) {
+		BlockState oak = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 3);
+		Scene.at(test, 7.6, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.STONE);
+			Scene.fill(test, 4, 2, 4, 4, 5, 4, Blocks.OAK_LOG);
+			for (BlockPos pos : BlockPos.betweenClosed(3, 5, 3, 5, 6, 5)) {
+				if (!test.getBlockState(pos).is(Blocks.OAK_LOG)) {
+					test.setBlock(pos.immutable(), oak);
+				}
+			}
+			test.setBlock(new BlockPos(1, 5, 1), Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+			test.setBlock(new BlockPos(1, 5, 6), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+			trees(test, false);
+			int left = Scene.count(test, 0, 7, 2, 7, Blocks.OAK_LEAVES);
+			test.assertTrue(left > 0 && left < 17, "in Mid Autumn part of the leaves is gone, left " + left);
+		});
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			trees(test, false);
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 7, Blocks.OAK_LEAVES), 0, "leaves in winter");
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 7, Blocks.BIRCH_LEAVES), 0, "placed leaves in winter");
+			test.assertBlockPresent(Blocks.SPRUCE_LEAVES, 1, 5, 6);
+			test.assertTrue(pileLayers(test) > 6, "layers on the ground: " + pileLayers(test));
+			// Whatever is built where a leaf was stays.
+			test.setBlock(5, 6, 5, Blocks.GLASS);
+		});
+		Scene.at(test, 3.5, false, () -> {
+			trees(test, false);
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 7, Blocks.OAK_LEAVES), 16, "leaves in summer");
+			test.assertTrue(test.getBlockState(new BlockPos(3, 5, 3)).equals(oak), "exactly the same state");
+			test.assertBlockPresent(Blocks.BIRCH_LEAVES, 1, 5, 1);
+			test.assertBlockPresent(Blocks.GLASS, 5, 6, 5);
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
+	public void felledTreesDoNotGrowBack(GameTestHelper test) {
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.STONE);
+			Scene.fill(test, 4, 2, 4, 4, 5, 4, Blocks.OAK_LOG);
+			test.setBlock(new BlockPos(4, 6, 4), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
+			trees(test, false);
+			Scene.fill(test, 4, 2, 4, 4, 5, 4, Blocks.AIR);
+		});
+		Scene.at(test, 3.5, false, () -> {
+			trees(test, true);
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 7, Blocks.OAK_LEAVES), 0, "leaves without a trunk");
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 2)
+	public void walkingLeavesAClearTrail(GameTestHelper test) {
+		Scene.at(test, Scene.MID_AUTUMN, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.STONE);
+			BlockState pile = ModBlocks.LEAF_PILE_ORANGE.defaultBlockState().setValue(LeafPileBlock.LAYERS, 6);
+			for (int x = 0; x <= 7; x++) {
+				for (int z = 0; z <= 7; z++) {
+					test.setBlock(new BlockPos(x, 2, z), pile);
+				}
+			}
+			var pig = test.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, 1.5F, 2, 4.5F);
+			pig.setDeltaMovement(0.2, 0, 0);
+			for (int x = 1; x <= 5; x++) {
+				BlockPos at = test.absolutePos(new BlockPos(x, 2, 4));
+				for (int step = 0; step < 4; step++) {
+					Piles.clear();
+					Piles.walked(test.getLevel(), at, test.getLevel().getBlockState(at), pig);
+				}
+				int left = test.getBlockState(new BlockPos(x, 2, 4)).getValue(LeafPileBlock.LAYERS);
+				test.assertTrue(left <= 3, "layers left on the path: " + left);
+			}
+			test.assertValueEqual(pileLayers(test), 64 * 6, "layers in total");
+		});
+		test.killAllEntities();
+		test.succeed();
+	}
+
+	private static dev.livingseasons.season.Almanac almanac(GameTestHelper test, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome, double stages) {
+		var holder = test.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(biome);
+		return new dev.livingseasons.season.Almanac(stages / 12, 0.5, holder, 64, 63);
+	}
+
+	@GameTest
+	public void theCalendarKnowsWhichSeasonsABiomeHas(GameTestHelper test) {
+		var biomes = java.util.Map.of(
+				net.minecraft.world.level.biome.Biomes.PLAINS, "climate.temperate true true true true",
+				net.minecraft.world.level.biome.Biomes.BIRCH_FOREST, "climate.temperate true true true true",
+				net.minecraft.world.level.biome.Biomes.DESERT, "climate.desert false true false false",
+				net.minecraft.world.level.biome.Biomes.JUNGLE, "climate.tropical true true true false");
+		Scene.at(test, Scene.MID_WINTER, false, () -> biomes.forEach((biome, expected) -> {
+			var almanac = almanac(test, biome, Scene.MID_WINTER);
+			String found = almanac.climate + " " + almanac.works[0] + " " + almanac.works[1] + " " + almanac.works[2] + " " + almanac.works[3];
+			test.assertTrue(found.equals(expected), biome.identifier() + ": " + found);
+			if (!almanac.works[3]) {
+				test.assertTrue(almanac.now.stream().noneMatch(line -> line.key().equals("snow_builds") || line.key().equals("snow")), "snow in " + biome.identifier());
+			}
+		}));
+		test.succeed();
+	}
+
+	@GameTest
+	public void soggyGroundOfOldWorldsBecomesMud(GameTestHelper test) {
+		var id = dev.livingseasons.LivingSeasons.id("soggy_ground");
+		test.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id) == Blocks.MUD, "soggy ground is mud now");
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
+	public void nothingOfWinterStaysUnderLeaves(GameTestHelper test) {
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.GRASS_BLOCK);
+			for (int x = 0; x <= 7; x++) {
+				for (int z = 0; z <= 7; z++) {
+					Scene.addSnow(test, x, z, 11);
+				}
+			}
+		});
+		Scene.at(test, 2.5, false, () -> {
+			for (BlockPos pos : BlockPos.betweenClosed(0, 6, 0, 7, 6, 7)) {
+				test.setBlock(pos.immutable(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+			}
+			visitFloor(test, 40, 0.2);
+			test.assertValueEqual(Scene.count(test, 0, 7, 2, 4, Blocks.SNOW), 0, "snow under the leaves");
+			test.assertBlockProperty(new BlockPos(3, 1, 3), net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY, false);
+		});
+		test.succeed();
+	}
+
+	/** Even when the calendar races, only so many chunks change per real second. */
+	@GameTest(skyAccess = true)
+	public void changedChunksPerSecondAreLimited(GameTestHelper test) {
+		Scene.at(test, 4, false, () -> {
+			Scene.set(Settings.CHUNKS_PER_SECOND, Settings.CHUNKS_PER_SECOND.min);
+			long total = dev.livingseasons.season.SeasonView.SERVER.total;
+			try {
+				Turns.tick(test.getLevel());
+				int before = Turns.done;
+				long start = System.nanoTime();
+				int ticks = 0;
+				while (System.nanoTime() - start < 200_000_000L) {
+					dev.livingseasons.season.SeasonView.SERVER.total += 500;
+					Work.beginTick();
+					Turns.tick(test.getLevel());
+					ticks++;
+				}
+				int turns = Turns.done - before;
+				double most = Settings.CHUNKS_PER_SECOND.min * (System.nanoTime() - start) / 1e9 + Math.max(1, Settings.CHUNKS_PER_SECOND.min / 5) + 1;
+				test.assertTrue(ticks > 100 && turns <= most, turns + " chunks in " + ticks + " ticks, allowed " + most);
+			} finally {
+				dev.livingseasons.season.SeasonView.SERVER.total = total;
+			}
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
+	public void leavesWaitForLateSnow(GameTestHelper test) {
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.STONE);
+			Scene.fill(test, 4, 2, 4, 4, 5, 4, Blocks.OAK_LOG);
+			test.setBlock(new BlockPos(4, 6, 4), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
+			trees(test, false);
+			Scene.addSnow(test, 4, 4, 5);
+			test.assertBlockPresent(Blocks.SNOW, 4, 6, 4);
+		});
+		Scene.at(test, 3.5, false, () -> {
+			trees(test, false);
+			test.assertBlockPresent(Blocks.SNOW, 4, 6, 4);
+			visitFloor(test, 40, 0.2);
+			trees(test, false);
+			test.assertBlockPresent(Blocks.OAK_LEAVES, 4, 6, 4);
 		});
 		test.succeed();
 	}

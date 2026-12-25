@@ -2,6 +2,7 @@ package dev.livingseasons.season;
 
 import dev.livingseasons.net.SeasonPayload;
 import dev.livingseasons.settings.Settings;
+import dev.livingseasons.world.Turns;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
@@ -19,7 +20,11 @@ public final class SeasonServer {
 	private static final int HOLD = 24000;
 
 	private static int counter;
+	/** Shortest real time between two regular updates, for servers that run faster than 20 ticks per second. */
+	private static final long SYNC_NANOS = 250_000_000;
 	private static boolean syncNow;
+	private static boolean dateChanged;
+	private static long lastSync;
 
 	private SeasonServer() {
 	}
@@ -31,6 +36,12 @@ public final class SeasonServer {
 	}
 
 	public static void requestSync() {
+		syncNow = true;
+	}
+
+	/** The date was set by hand, so the world has to jump to it as well. */
+	public static void dateChanged() {
+		dateChanged = true;
 		syncNow = true;
 	}
 
@@ -64,8 +75,14 @@ public final class SeasonServer {
 		state.dryTicks = overworld.isRaining() ? 0 : state.dryTicks + elapsed;
 		state.setDirty();
 		publish(state, overworld.getGameTime());
-		if (++counter % SYNC_INTERVAL == 0 || syncNow) {
+		if (dateChanged || elapsed > Calendar.TICKS_PER_DAY) {
+			dateChanged = false;
+			Turns.dateChanged();
+		}
+		long time = System.nanoTime();
+		if (++counter % SYNC_INTERVAL == 0 && time - lastSync > SYNC_NANOS || syncNow) {
 			syncNow = false;
+			lastSync = time;
 			SeasonPayload payload = SeasonPayload.of(SeasonView.SERVER);
 			for (var player : PlayerLookup.all(server)) {
 				ServerPlayNetworking.send(player, payload);

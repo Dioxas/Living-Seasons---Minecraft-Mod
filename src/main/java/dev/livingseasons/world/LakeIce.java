@@ -12,11 +12,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 /** Freezes open water from the shore towards the centre and thaws it again, one stage at a time. */
 final class LakeIce {
-	/** Air temperature below which lakes freeze, and above which they thaw. */
 	/** Chances per day of a 72-day year for one column. */
-	private static final double ADVANCE = 5;
-	private static final double THICKEN = 0.45;
-	private static final double THAW = 1.6;
+	private static final double ADVANCE = 12;
+	private static final double THICKEN = 1.2;
+	private static final double THAW = 3;
 	private static final BlockPos.MutableBlockPos SIDE = new BlockPos.MutableBlockPos();
 
 	private LakeIce() {

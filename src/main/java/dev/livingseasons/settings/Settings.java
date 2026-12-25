@@ -123,12 +123,13 @@ public final class Settings {
 	static { category = Category.LEAVES; }
 	public static final Setting LEAF_COLOUR = toggle("leaves.colour", true);
 	public static final Setting LEAF_BARE = toggle("leaves.bare", true);
+	public static final Setting LEAF_PLACED = toggle("leaves.placed_fall", true).under(LEAF_BARE);
 	public static final Setting LEAF_FALLING = toggle("leaves.falling", true);
 	public static final Setting LEAF_EVERGREEN = toggle("leaves.evergreens", true);
 	public static final Setting LEAF_MOUNTAIN = whole("leaves.mountain_height", 90, 10, 300, "blocks");
 	public static final Setting LEAF_TURN_FROM = decimal("leaves.turn_from", 5, 0, 12, "stage").under(LEAF_COLOUR);
-	public static final Setting LEAF_TURN_UNTIL = decimal("leaves.turn_until", 7, 0, 12, "stage").under(LEAF_COLOUR);
-	public static final Setting LEAF_FALL_UNTIL = decimal("leaves.fall_until", 8.8, 0, 12, "stage").under(LEAF_BARE);
+	public static final Setting LEAF_TURN_UNTIL = decimal("leaves.turn_until", 6.5, 0, 12, "stage").under(LEAF_COLOUR);
+	public static final Setting LEAF_FALL_UNTIL = decimal("leaves.fall_until", 8.5, 0, 12, "stage").under(LEAF_BARE);
 	public static final Setting LEAF_REGROW_FROM = decimal("leaves.regrow_from", 0.3, 0, 12, "stage").under(LEAF_BARE);
 	public static final Setting LEAF_REGROW_UNTIL = decimal("leaves.regrow_until", 2.4, 0, 12, "stage").under(LEAF_BARE);
 	public static final Setting PILES = toggle("leaves.piles", true);
@@ -138,7 +139,8 @@ public final class Settings {
 	public static final Setting PILE_DRIFT_SPEED = decimal("leaves.drift_speed", 1, 0, 20, "times").under(PILE_DRIFT).heavyAbove(8);
 	public static final Setting PILE_RAIN_STOPS = toggle("leaves.rain_stops_drift", true).under(PILE_DRIFT);
 	public static final Setting PILE_TRAIL = toggle("leaves.trail", true).under(PILES);
-	public static final Setting PILE_TRAIL_INTERVAL = whole("leaves.trail_interval", 10, 1, 200, "ticks").under(PILE_TRAIL);
+	public static final Setting PILE_TRAIL_INTERVAL = whole("leaves.trail_interval", 2, 1, 200, "ticks").under(PILE_TRAIL);
+	public static final Setting PILE_TRAIL_LAYERS = whole("leaves.trail_layers", 3, 1, 16, "layers").under(PILE_TRAIL);
 	public static final Setting PILE_SINK = toggle("leaves.sinking", true).under(PILES);
 	public static final Setting PILE_SLOWDOWN = decimal("leaves.slowdown", 25, 0, 90, "percent").under(PILES);
 	public static final Setting PILE_SNOW = toggle("leaves.snow_buries", true).under(PILES);
@@ -245,13 +247,15 @@ public final class Settings {
 	public static final Setting MELTWATER = toggle("meltwater.enabled", true);
 	public static final Setting MELT_LAYERS = whole("meltwater.layers_per_source", 8, 1, 1000, "layers").under(MELTWATER);
 	public static final Setting MELT_SEARCH = whole("meltwater.search_distance", 16, 1, 32, "blocks").under(MELTWATER).heavyAbove(20);
+	public static final Setting PUDDLES = toggle("meltwater.puddles", true).under(MELTWATER);
+	public static final Setting PUDDLE_SHARE = decimal("meltwater.puddle_share", 22, 0, 100, "percent").under(PUDDLES);
+	public static final Setting PUDDLE_DRYING = decimal("meltwater.puddle_drying", 1, 0.05, 20, "times").under(PUDDLES);
 	public static final Setting RIVERS = toggle("rivers.rise", true);
 	public static final Setting RIVER_HEIGHT = whole("rivers.height", 7, 1, 7, "layers").under(RIVERS);
 	public static final Setting RIVER_SPEED = decimal("rivers.speed", 1, 0.05, 20, "times").under(RIVERS);
 	public static final Setting MUD = toggle("mud.enabled", true);
 	public static final Setting MUD_SPREAD = decimal("mud.spread", 1, 0, 20, "times").under(MUD);
 	public static final Setting MUD_DRYING = decimal("mud.drying", 1, 0.05, 20, "times").under(MUD);
-	public static final Setting MUD_SLOWDOWN = decimal("mud.slowdown", 15, 0, 90, "percent").under(MUD);
 
 	// ---- Spring life ----
 	static { category = Category.SPRING_LIFE; }
@@ -280,6 +284,9 @@ public final class Settings {
 	public static final Setting SOIL_DAYS = decimal("fire.soil_days", 18, 0.1, 360, "days").under(SCORCHED);
 	public static final Setting SCORCH_RECOVERY = decimal("fire.recovery_days", 9, 0.1, 360, "days").under(SCORCHED);
 	public static final Setting DROUGHT = toggle("drought.enabled", true);
+	public static final Setting DRY_GROUND = toggle("drought.dry_grass", true).under(DROUGHT);
+	public static final Setting DRY_SHARE = decimal("drought.dry_grass_share", 70, 0, 100, "percent").under(DRY_GROUND);
+	public static final Setting DRY_SPEED = decimal("drought.dry_grass_speed", 1, 0.05, 20, "times").under(DRY_GROUND);
 	public static final Setting DROUGHT_WARM = decimal("drought.warm_from", 20, -60, 60, "celsius").under(DROUGHT);
 	public static final Setting DROUGHT_DAYS = decimal("drought.days", 3, 0.1, 100, "days").under(DROUGHT);
 	public static final Setting DROUGHT_PONDS = toggle("drought.ponds", true).under(DROUGHT);
@@ -331,6 +338,7 @@ public final class Settings {
 	public static final Setting TICK_BUDGET = decimal("performance.tick_budget", 3, 0.25, 40, "milliseconds").heavyAbove(10);
 	public static final Setting QUEUE_LIMIT = whole("performance.queue_limit", 65536, 1024, 1048576, "entries").heavyAbove(262144);
 	public static final Setting COLUMN_SAMPLES = decimal("performance.column_samples", 1, 0.1, 10, "times").heavyAbove(3);
+	public static final Setting CHUNKS_PER_SECOND = whole("performance.chunks_per_second", 30, 1, 1000, "chunks").heavyAbove(100);
 	public static final Setting CATCH_UP = toggle("performance.catch_up", true);
 	public static final Setting CHUNKS_PER_FRAME = whole("performance.chunks_per_frame", 2, 1, 64, "sections").heavyAbove(16).perPlayer();
 	public static final Setting PARTICLE_CAP = whole("performance.particle_cap", 600, 0, 8000, "particles").heavyAbove(2000).perPlayer();

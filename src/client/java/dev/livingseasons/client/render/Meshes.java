@@ -2,6 +2,7 @@ package dev.livingseasons.client.render;
 
 import java.util.function.Predicate;
 
+import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -25,6 +26,12 @@ public final class Meshes {
 			|| state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.SUGAR_CANE);
 	/** Columns without anything to redraw are cheap to skip, but not free. */
 	private static final int SKIPS_PER_FRAME = 64;
+	/** Sections per second for each section per frame, so that high frame rates do not mean more work. */
+	private static final double FRAMES = 60;
+	/** Shortest time between the starts of two passes, for servers that run faster than 20 ticks per second. */
+	private static final long PAUSE = 5_000_000_000L;
+	/** A change of date this large, in stages, was made by hand and shows at once. */
+	private static final double JUMP = 0.3;
 
 	private static final LongOpenHashSet LOADED = new LongOpenHashSet();
 	/** Columns still to do, farthest first, so the next one is taken from the end. */
@@ -32,6 +39,9 @@ public final class Meshes {
 	private static long signature;
 	private static boolean fresh = true;
 	private static int section;
+	private static double allowance;
+	private static long lastFrame;
+	private static long lastPass;
 
 	private Meshes() {
 	}
@@ -53,10 +63,13 @@ public final class Meshes {
 		if (!QUEUE.isEmpty() || !fresh && level.getGameTime() % 10 != 0) {
 			return;
 		}
-		long wanted = LeafState.signature(dev.livingseasons.season.SeasonView.CLIENT.stages());
-		if (!fresh && wanted == signature) {
+		double today = SeasonView.CLIENT.stages();
+		long wanted = LeafState.signature(today);
+		long now = System.nanoTime();
+		if (!fresh && (wanted == signature || now - lastPass < PAUSE && Math.abs(today - LeafState.stages) < JUMP)) {
 			return;
 		}
+		lastPass = now;
 		signature = wanted;
 		fresh = false;
 		GrassTint.learn(level);
@@ -86,7 +99,12 @@ public final class Meshes {
 		if (QUEUE.isEmpty() || level == null) {
 			return;
 		}
-		int left = Settings.CHUNKS_PER_FRAME.whole();
+		long now = System.nanoTime();
+		int most = Settings.CHUNKS_PER_FRAME.whole();
+		allowance = Math.min(most, allowance + (now - lastFrame) / 1e9 * FRAMES * most);
+		lastFrame = now;
+		int left = (int) allowance;
+		allowance -= left;
 		for (int skips = 0; left > 0 && skips < SKIPS_PER_FRAME && !QUEUE.isEmpty(); skips++) {
 			long pos = QUEUE.getLong(QUEUE.size() - 1);
 			LevelChunk chunk = level.getChunkSource().getChunk(ChunkPos.getX(pos), ChunkPos.getZ(pos), ChunkStatus.FULL, false);

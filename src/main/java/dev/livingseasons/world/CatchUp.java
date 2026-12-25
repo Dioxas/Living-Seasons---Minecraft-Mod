@@ -31,21 +31,48 @@ public final class CatchUp {
 	private static final int STEPS = 144;
 	private static final double DAYS_PER_STEP = 72.0 / STEPS;
 	/** Blocks the ice moves away from the shore per day of frost, and days until it reaches the next stages. */
-	private static final double ICE_REACH = 4;
-	private static final double LAKE_AFTER = 2.5;
-	private static final double DEEP_AFTER = 5;
+	private static final double ICE_REACH = 10;
+	private static final double LAKE_AFTER = 1;
+	private static final double DEEP_AFTER = 2.2;
 	/** Blocks from one swell in the snow to the next. */
 	private static final int SWELL = 12;
 	private static final int UNREACHED = 1000;
+	/** How strongly it has to be spring for meltwater to stand on the ground. */
+	private static final double SPRING = 0.3;
 	private static final LongArrayFIFOQueue QUEUE = new LongArrayFIFOQueue();
 	private static final LongOpenHashSet WAITING = new LongOpenHashSet();
 	private static final Int2DoubleOpenHashMap SNOW = new Int2DoubleOpenHashMap();
 	private static final Int2DoubleOpenHashMap FROST = new Int2DoubleOpenHashMap();
 	private static double cachedYear = -1;
-	private static final int[] SHORE = new int[256];
-	private static final int[] HEIGHTS = new int[256];
+	/** Leaves changed between two looks at the clock. */
+	private static final int LEAVES_AT_ONCE = 100;
+	/** How far the chunk at the head of the queue is. */
+	private static final Job LOADING = new Job();
 	private static final int[] FLOOD = new int[256];
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
+
+	/** A chunk that is being brought up to date, possibly over several ticks. */
+	static final class Job {
+		private LevelChunk chunk;
+		private boolean treesDone;
+		private int column;
+		private boolean wet;
+		private double deepestFrost;
+		private final int[] shore = new int[256];
+		private final int[] heights = new int[256];
+
+		void clear() {
+			chunk = null;
+		}
+
+		private void start(LevelChunk next) {
+			chunk = next;
+			treesDone = false;
+			column = 0;
+			deepestFrost = 0;
+			Arrays.fill(shore, -1);
+		}
+	}
 
 	private CatchUp() {
 	}
@@ -53,6 +80,7 @@ public final class CatchUp {
 	static void clear() {
 		QUEUE.clear();
 		WAITING.clear();
+		LOADING.clear();
 		forgetCurves();
 	}
 
@@ -92,18 +120,41 @@ public final class CatchUp {
 		}
 		long start = System.nanoTime();
 		while (!QUEUE.isEmpty() && Work.hasTime(start)) {
-			long key = QUEUE.dequeueLong();
-			WAITING.remove(key);
+			long key = QUEUE.firstLong();
 			LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
-			if (chunk != null) {
-				run(level, chunk);
+			if (chunk != null && !step(level, chunk, LOADING, Work.deadline(start, 1))) {
+				break;
 			}
+			QUEUE.dequeueLong();
+			WAITING.remove(key);
 		}
 		Work.book(Work.System.CATCH_UP, start);
 	}
 
-	/** Sets snow, ice, leaf piles, mud and burned ground to what they should be today. */
+	/** Works on {@link #run} until the deadline, trees first. Returns true once the chunk is finished. */
+	static boolean step(ServerLevel level, LevelChunk chunk, Job job, long deadline) {
+		if (job.chunk != chunk) {
+			job.start(chunk);
+		}
+		while (!job.treesDone) {
+			job.treesDone = Canopy.pass(level, chunk, Tracked.of(chunk), LEAVES_AT_ONCE, true);
+			if (System.nanoTime() - deadline >= 0) {
+				return false;
+			}
+		}
+		if (!ground(level, chunk, job, deadline)) {
+			return false;
+		}
+		job.clear();
+		return true;
+	}
+
+	/** Sets trees, snow, ice, leaf piles, puddles, grass and burned ground to what they should be today. */
 	public static void run(ServerLevel level, LevelChunk chunk) {
+		step(level, chunk, new Job(), System.nanoTime() + Long.MAX_VALUE / 2);
+	}
+
+	private static boolean ground(ServerLevel level, LevelChunk chunk, Job job, long deadline) {
 		Tracked tracked = Tracked.of(chunk);
 		SeasonView view = SeasonView.SERVER;
 		long missed = tracked.seen < 0 ? Long.MAX_VALUE : view.total - tracked.seen;
@@ -111,16 +162,24 @@ public final class CatchUp {
 			cachedYear = view.year;
 			forgetCurves();
 		}
+		if (job.column == 0) {
+			if (missed != Long.MAX_VALUE) {
+				rest(level, chunk, tracked, missed);
+			}
+			job.wet = Mud.season() > SPRING && missed < Calendar.TICKS_PER_DAY * 4L;
+		}
 		double temperate = Settings.at(Settings.AIR_TEMPERATURE, view.year);
-		double deepestFrost = 0;
-		Arrays.fill(SHORE, -1);
 		int minX = chunk.getPos().getMinBlockX();
 		int minZ = chunk.getPos().getMinBlockZ();
-		for (int i = 0; i < 256; i++) {
+		while (job.column < 256) {
+			if (job.column > 0 && System.nanoTime() - deadline >= 0) {
+				return false;
+			}
+			int i = job.column++;
 			int x = minX + (i & 15);
 			int z = minZ + (i >> 4);
 			int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-			HEIGHTS[i] = top;
+			job.heights[i] = top;
 			if (top < level.getMinY()) {
 				continue;
 			}
@@ -134,10 +193,21 @@ public final class CatchUp {
 				SnowCover.add(level, chunk, x, z, wanted - now, false);
 			} else if (wanted < now) {
 				SnowCover.remove(level, chunk, x, z, now - wanted);
+				if (wanted == 0 && job.wet && SnowCover.depth(chunk, x, z) == 0) {
+					Puddles.melted(level, chunk, x, z);
+				}
 			}
+			if (wanted == 0 && tracked.count(Tracked.SNOW) > 0) {
+				int below = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				if (below < top) {
+					SnowCover.removeBelow(level, chunk, x, below + 1, z, Integer.MAX_VALUE);
+				}
+			}
+			AT.set(x, top, z);
+			DryGrass.settle(level, chunk, AT, chunk.getBlockState(AT), climate);
 			if (climate.canFreezeLakes() && !Climate.isSnowyAllYear(biome) && LakeIce.isPlainWater(chunk.getBlockState(AT.set(x, top, z)))) {
-				SHORE[i] = UNREACHED;
-				deepestFrost = Math.max(deepestFrost, frost(offset));
+				job.shore[i] = UNREACHED;
+				job.deepestFrost = Math.max(job.deepestFrost, frost(offset));
 			}
 		}
 		if (frost(0) <= 0) {
@@ -146,14 +216,12 @@ public final class CatchUp {
 				LakeIce.thaw(level, tracked, AT, 0);
 			}
 		}
-		if (deepestFrost > 0 && Settings.ICE.on()) {
-			freeze(level, chunk, deepestFrost);
-		}
-		if (missed != Long.MAX_VALUE) {
-			rest(level, chunk, tracked, missed);
+		if (job.deepestFrost > 0 && Settings.ICE.on()) {
+			freeze(level, chunk, job.shore, job.heights, job.deepestFrost);
 		}
 		tracked.seen = view.total;
 		chunk.markUnsaved();
+		return true;
 	}
 
 	private static void place(LevelChunk chunk, int key) {
@@ -197,12 +265,12 @@ public final class CatchUp {
 	}
 
 	/** Measures the distance to the shore inside this chunk and freezes what the frost has reached. */
-	private static void freeze(ServerLevel level, LevelChunk chunk, double frost) {
+	private static void freeze(ServerLevel level, LevelChunk chunk, int[] shore, int[] heights, double frost) {
 		int head = 0;
 		int tail = 0;
 		for (int i = 0; i < 256; i++) {
-			if (SHORE[i] == UNREACHED && touchesLand(level, chunk, i)) {
-				SHORE[i] = 1;
+			if (shore[i] == UNREACHED && touchesLand(level, chunk, heights[i], i)) {
+				shore[i] = 1;
 				FLOOD[tail++] = i;
 			}
 		}
@@ -214,8 +282,8 @@ public final class CatchUp {
 				int nx = x + (side == 0 ? 1 : side == 1 ? -1 : 0);
 				int nz = z + (side == 2 ? 1 : side == 3 ? -1 : 0);
 				int next = nz << 4 | nx;
-				if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16 && SHORE[next] == UNREACHED && HEIGHTS[next] == HEIGHTS[i]) {
-					SHORE[next] = SHORE[i] + 1;
+				if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16 && shore[next] == UNREACHED && heights[next] == heights[i]) {
+					shore[next] = shore[i] + 1;
 					FLOOD[tail++] = next;
 				}
 			}
@@ -223,24 +291,24 @@ public final class CatchUp {
 		int reach = Settings.ICE_SHORE.whole();
 		double speed = Settings.ICE_SPEED.get();
 		for (int i = 0; i < 256; i++) {
-			if (SHORE[i] <= 0 || SHORE[i] > reach) {
+			if (shore[i] <= 0 || shore[i] > reach) {
 				continue;
 			}
-			double age = frost * speed - SHORE[i] / ICE_REACH;
+			double age = frost * speed - shore[i] / ICE_REACH;
 			if (age > 0) {
 				int stage = age > DEEP_AFTER ? 3 : age > LAKE_AFTER ? 2 : 1;
-				AT.set(chunk.getPos().getBlockX(i & 15), HEIGHTS[i], chunk.getPos().getBlockZ(i >> 4));
+				AT.set(chunk.getPos().getBlockX(i & 15), heights[i], chunk.getPos().getBlockZ(i >> 4));
 				int allowed = LakeIce.next(stage + 1, -1);
-				LakeIce.freeze(level, chunk, AT, allowed > 0 ? allowed : LakeIce.next(0, 1), SHORE[i]);
+				LakeIce.freeze(level, chunk, AT, allowed > 0 ? allowed : LakeIce.next(0, 1), shore[i]);
 			}
 		}
 	}
 
-	private static boolean touchesLand(ServerLevel level, LevelChunk chunk, int i) {
+	private static boolean touchesLand(ServerLevel level, LevelChunk chunk, int y, int i) {
 		int x = chunk.getPos().getBlockX(i & 15);
 		int z = chunk.getPos().getBlockZ(i >> 4);
 		for (int side = 0; side < 4; side++) {
-			AT.set(x + (side == 0 ? 1 : side == 1 ? -1 : 0), HEIGHTS[i], z + (side == 2 ? 1 : side == 3 ? -1 : 0));
+			AT.set(x + (side == 0 ? 1 : side == 1 ? -1 : 0), y, z + (side == 2 ? 1 : side == 3 ? -1 : 0));
 			LevelChunk next = level.getChunkSource().getChunkNow(AT.getX() >> 4, AT.getZ() >> 4);
 			if (next != null) {
 				BlockState state = next.getBlockState(AT);
@@ -266,12 +334,11 @@ public final class CatchUp {
 				}
 			}
 		}
-		if (days > 2) {
-			for (int key : tracked.originals().keySet().toIntArray()) {
+		if (days > 2 || Mud.season() < SPRING) {
+			Mud.dry(level, chunk, tracked, 1);
+			for (int key : tracked.map(Tracked.PUDDLE).keySet().toIntArray()) {
 				place(chunk, key);
-				if (chunk.getBlockState(AT).is(ModBlocks.SOGGY_GROUND)) {
-					Mud.restore(level, chunk, AT);
-				}
+				Puddles.dry(level, chunk, tracked, AT);
 			}
 		}
 		if (days > Settings.SCORCH_RECOVERY.get()) {

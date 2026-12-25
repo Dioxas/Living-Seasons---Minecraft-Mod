@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Draws a block of leaves the way the season wants it: green, turned, thinned out, as bare twigs, budding or in blossom.
- * The block itself never changes.
+ * Draws a block of leaves the way the season wants it: green, turned, freshly grown or in blossom. It always keeps the
+ * shape and the holes of the block's own texture; bare trees come from the server, which takes the blocks away.
  */
 public final class LeafModel extends WrapperBlockStateModel {
 	private static final Direction[] SIDES = Direction.values();
@@ -43,11 +43,9 @@ public final class LeafModel extends WrapperBlockStateModel {
 	private static final int YOUNG_ON_COLOURED = 0xE4FFC0;
 
 	/** The sprites shared by every kind of leaves. */
-	private record Sprites(Material.Baked plain, Material.Baked sparse, Material.Baked twigs, Material.Baked buds, Material.Baked pink,
-			Material.Baked white) {
+	private record Sprites(Material.Baked plain, Material.Baked pink, Material.Baked white) {
 		static Sprites of(ModelBaker baker) {
-			return new Sprites(bake(baker, Identifier.withDefaultNamespace("block/oak_leaves")), bake(baker, LivingSeasons.id("block/leaves_sparse")),
-					bake(baker, LivingSeasons.id("block/leaves_twigs")), bake(baker, LivingSeasons.id("block/leaves_buds")),
+			return new Sprites(bake(baker, Identifier.withDefaultNamespace("block/oak_leaves")),
 					bake(baker, LivingSeasons.id("block/leaves_blossom")), bake(baker, LivingSeasons.id("block/leaves_blossom_white")));
 		}
 
@@ -103,13 +101,8 @@ public final class LeafModel extends WrapperBlockStateModel {
 		double stages = LeafState.stages;
 		double altitude = Foliage.altitude(pos.getY(), LeafState.seaLevel);
 		double chance = Foliage.random(pos.getX(), pos.getY(), pos.getZ());
-		Foliage.Look look = Foliage.look(stages, altitude, chance);
-		if (look == Foliage.Look.TWIGS || look == Foliage.Look.BUDS) {
-			cube(emitter, look == Foliage.Look.TWIGS ? sprites.twigs : sprites.buds, -1, 0, cullTest);
-		} else {
-			leaves(emitter, level, pos, state, random, cullTest, look, turned(stages, altitude, chance), Foliage.youth(stages, altitude));
-		}
-		if (state.is(Tags.BLOSSOMING_LEAVES) && look != Foliage.Look.TWIGS && Foliage.blossom(stages, altitude) > chance) {
+		leaves(emitter, level, pos, state, random, cullTest, turned(stages, altitude, chance), Foliage.youth(stages, altitude));
+		if (state.is(Tags.BLOSSOMING_LEAVES) && Foliage.blossom(stages, altitude) > chance) {
 			int blossom = blossoms(pos.getX(), pos.getZ());
 			if (blossom != 0) {
 				cube(emitter, blossom == 1 ? sprites.pink : sprites.white, -1, 2 * LIFT, cullTest);
@@ -125,7 +118,7 @@ public final class LeafModel extends WrapperBlockStateModel {
 	}
 
 	private void leaves(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
-			Predicate<@Nullable Direction> cullTest, Foliage.Look look, double turned, double youth) {
+			Predicate<@Nullable Direction> cullTest, double turned, double youth) {
 		BlockTintSource tint = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
 		int colour;
 		boolean plain = false;
@@ -142,10 +135,7 @@ public final class LeafModel extends WrapperBlockStateModel {
 			plain = turned > 0.5;
 			colour = plain ? autumn : Colours.mix(youth * 0.6, -1, YOUNG_ON_COLOURED);
 		}
-		if (look == Foliage.Look.SPARSE) {
-			cube(emitter, sprites.twigs, -1, 0, cullTest);
-			cube(emitter, sprites.sparse, tint == null && !plain ? sparseColour(state, colour) : colour, LIFT, cullTest);
-		} else if (plain) {
+		if (plain) {
 			cube(emitter, sprites.plain, colour, 0, cullTest);
 		} else if (tint == null && colour == -1) {
 			wrapped.emitQuads(emitter, level, pos, state, random, cullTest);
@@ -161,17 +151,6 @@ public final class LeafModel extends WrapperBlockStateModel {
 			wrapped.emitQuads(emitter, level, pos, state, random, cullTest);
 			emitter.popTransform();
 		}
-	}
-
-	/** The grey sparse texture needs a colour of its own on trees whose texture is already coloured. */
-	private int sparseColour(BlockState state, int colour) {
-		if (state.is(Blocks.CHERRY_LEAVES)) {
-			return Colours.mix(colour == -1 ? 0 : 0.7, 0xFFC4DC, autumn);
-		}
-		if (state.is(Tags.ALWAYS_AUTUMN_LEAVES)) {
-			return state.is(Tags.PILES_RED) ? 0xFFD8483A : state.is(Tags.PILES_YELLOW) ? 0xFF000000 | YELLOW : 0xFF000000 | ORANGE;
-		}
-		return state.is(Blocks.PALE_OAK_LEAVES) ? 0xFFC8CCC4 : 0xFF8FC24A;
 	}
 
 	private static void cube(QuadEmitter emitter, Material.Baked material, int colour, float depth, Predicate<@Nullable Direction> cullTest) {

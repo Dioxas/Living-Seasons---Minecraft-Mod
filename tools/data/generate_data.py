@@ -112,8 +112,11 @@ def tags():
                                      "red_shrub", "firefly_bush", "short_dry_grass", "tall_dry_grass", "leaf_litter", "wildflowers",
                                      "sweet_berry_bush"] + piles)
     tag("block", "seasonal_crops", ["#crops", "sweet_berry_bush", "sugar_cane", "cocoa", optional("#c:crops")])
-    tag("block", "fertile_soil", ["#dirt", "#grass_blocks", "farmland", "dirt_path", "#mud"] + mine("scorched_grass", "soggy_ground"))
+    tag("block", "fertile_soil", ["#dirt", "#grass_blocks", "farmland", "dirt_path", "#mud"] + mine("scorched_grass", "dry_grass"))
     tag("block", "gets_muddy", ["grass_block", "dirt", "coarse_dirt"])
+    tag("block", "holds_puddles", ["grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium", "gravel", "mud"]
+        + mine("scorched_grass", "dry_grass"))
+    tag("block", "falls_with_leaves", ["vine", "pale_hanging_moss"])
     tag("block", "keeps_dry", ["farmland", "dirt_path", "#rails", "#wool_carpets", "#slabs", "#stairs", "#planks", "#concrete", "#stone_bricks",
                                "redstone_wire", "cobblestone", "bricks"])
     tag("entity_type", "hibernates", ["turtle", "frog", "tadpole"])
@@ -127,14 +130,18 @@ def tags():
     tag("worldgen/biome", "climate/ocean", ["#is_ocean", "beach", "stony_shore", "mushroom_fields", optional("#c:is_ocean")])
 
     # Vanilla tags the new blocks belong to.
-    solid = mine("thin_ice", "lake_ice", "scorched_grass", "soggy_ground", "cooler", "heater")
+    solid = mine("thin_ice", "lake_ice", "scorched_grass", "dry_grass", "cooler", "heater")
     tag("block", "blocks_motion_no_leaves", solid, "minecraft")
     tag("block", "cannot_support_snow_layer", mine("thin_ice", "lake_ice"), "minecraft")
-    tag("block", "substrate_overworld", mine("scorched_grass", "soggy_ground"), "minecraft")
-    tag("block", "turns_into_farmland", mine("scorched_grass"), "minecraft")
+    tag("block", "substrate_overworld", mine("scorched_grass", "dry_grass"), "minecraft")
+    tag("block", "turns_into_farmland", mine("scorched_grass", "dry_grass"), "minecraft")
+    for name in ("animals_spawnable_on", "enderman_holdable", "foxes_spawnable_on", "frogs_spawnable_on", "parrots_spawnable_on", "rabbits_spawnable_on",
+                 "wolves_spawnable_on", "grass_blocks", "moss_replaceable", "sniffer_diggable_block", "supports_big_dripleaf", "turns_into_dirt_path",
+                 "valid_spawn"):
+        tag("block", name, mine("dry_grass"), "minecraft")
     tag("block", "replaceable_by_trees", piles, "minecraft")
     tag("block", "mineable/pickaxe", mine("cooler", "heater", "roof_icicle", "thin_ice", "lake_ice"), "minecraft")
-    tag("block", "mineable/shovel", piles + mine("scorched_grass", "soggy_ground"), "minecraft")
+    tag("block", "mineable/shovel", piles + mine("scorched_grass", "dry_grass"), "minecraft")
     tag("block", "mineable/hoe", piles, "minecraft")
     tag("block", "needs_stone_tool", mine("cooler", "heater"), "minecraft")
     tag("item", "head_armor", mine("straw_hat"), "minecraft")
@@ -186,8 +193,10 @@ def loot_tables():
             {"type": "minecraft:item", "name": block, "condition": {"type": "minecraft:match_block", "blocks": block, "state": {"layers": str(n)}},
              "modifier": {"type": "minecraft:set_count", "count": n}} for n in range(1, 17)]},
              {"type": "minecraft:match_tool", "predicate": {"items": f"#{MOD}:collects_leaves"}})
-    for name in ("scorched_grass", "soggy_ground"):
-        loot(name, {"type": "minecraft:item", "name": "minecraft:dirt"}, survives)
+    loot("scorched_grass", {"type": "minecraft:item", "name": "minecraft:dirt"}, survives)
+    loot("dry_grass", {"type": "minecraft:alternatives", "children": [
+        {"type": "minecraft:item", "name": f"{MOD}:dry_grass", "condition": "minecraft:tool/can_silk_touch"},
+        {"type": "minecraft:item", "name": "minecraft:dirt", "condition": survives}]})
     loot("roof_icicle", {"type": "minecraft:item", "name": "minecraft:icicle"}, "minecraft:tool/can_silk_touch")
     for name in ("cooler", "heater"):
         loot(name, {"type": "minecraft:item", "name": f"{MOD}:{name}",
@@ -254,17 +263,24 @@ def blocks():
                                        "elements": [cube([-0.02, -0.02, -0.02], [16.02, 16.02, 16.02], "#all")]})
 
 
-    model("block/scorched_grass", {"parent": "minecraft:block/block", "textures": {
-        "particle": "minecraft:block/dirt", "dirt": "minecraft:block/dirt", "top": tex("scorched_grass_top"), "side": tex("scorched_grass_side")},
-        "elements": [
-            {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
-                "down": {"texture": "#dirt", "cullface": "down"}, "up": {"texture": "#top", "cullface": "up"},
-                **{f: {"texture": "#dirt", "cullface": f} for f in ("north", "south", "east", "west")}}},
-            {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#side", "cullface": f} for f in ("north", "south", "east", "west")}}]})
-    state("scorched_grass", {"variants": {"": [{"model": tex("scorched_grass"), "y": y} if y else {"model": tex("scorched_grass")} for y in (0, 90, 180, 270)]}})
-    model("block/soggy_ground", {"parent": "minecraft:block/cube_bottom_top", "textures": {
-        "top": tex("soggy_ground_top"), "side": tex("soggy_ground_side"), "bottom": "minecraft:block/dirt"}})
-    state("soggy_ground", {"variants": {"": [{"model": tex("soggy_ground"), "y": y} if y else {"model": tex("soggy_ground")} for y in (0, 90, 180, 270)]}})
+    for name in ("scorched_grass", "dry_grass"):
+        sides = ("north", "south", "east", "west")
+        model(f"block/{name}", {"parent": "minecraft:block/block", "textures": {
+            "particle": "minecraft:block/dirt", "dirt": "minecraft:block/dirt", "top": tex(f"{name}_top"), "side": tex(f"{name}_side")},
+            "elements": [
+                {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+                    "down": {"texture": "#dirt", "cullface": "down"}, "up": {"texture": "#top", "cullface": "up"},
+                    **{f: {"texture": "#dirt", "cullface": f} for f in sides}}},
+                {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#side", "cullface": f} for f in sides}}]})
+    turned = lambda name: [{"model": tex(name), "y": y} if y else {"model": tex(name)} for y in (0, 90, 180, 270)]
+    state("scorched_grass", {"variants": {"": turned("scorched_grass")}})
+    state("dry_grass", {"variants": {"snowy=false": turned("dry_grass"), "snowy=true": {"model": "minecraft:block/grass_block_snow"}}})
+    item("dry_grass", plain("block/dry_grass"))
+
+    model("block/puddle", {"ambientocclusion": False, "textures": {"water": "minecraft:block/water_still", "particle": "minecraft:block/water_still"},
+                           "elements": [{"from": [0, 0.8, 0], "to": [16, 0.8, 16], "faces": {
+                               "up": {"uv": [0, 0, 16, 16], "texture": "#water", "tintindex": 0}}}]})
+    state("puddle", {"variants": {"": {"model": tex("puddle")}}})
 
     model("block/river_swell", {"textures": {"particle": "minecraft:block/water_still"}})
     state("river_swell", {"variants": {"": {"model": tex("river_swell")}}})

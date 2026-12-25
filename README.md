@@ -13,7 +13,7 @@ Sodium, Iris and Mod Menu work with it and are optional. Other full season mods 
 ## Play
 
 - Open the settings from the pause menu, with **O**, from the title screen, while creating a world, or through Mod Menu.
-- Open the calendar with **K**, or by using the Season Calendar item.
+- Open the calendar with **K**, or by using the Season Calendar item. It also tells which seasons the biome you stand in has. It also tells which seasons the biome you stand in has.
 - `/seasons` tells the date. Operators can use `/seasons set <stage> [day]`, `/seasons config ...`, `/seasons wind`, `/seasons blizzard`, `/seasons temperature` and `/seasons debug`.
 - Game rules `living_seasons:wildfires`, `living_seasons:roof_collapse`, `living_seasons:body_temperature` and `living_seasons:avalanches` are the same switches as in the settings.
 
@@ -27,6 +27,8 @@ Java 25 is needed.
 gradlew build                 jar in build/libs, unit tests, server game tests
 gradlew runClientGameTest     starts the game, checks it and takes pictures
 gradlew runMeasure            times every system on a real server (needs eula=true in build/run/measure/eula.txt)
+gradlew runFrames             measures frame times of the client, also at tick rate 10000
+gradlew runFrames             measures frame times of the client, also at tick rate 10000
 gradlew test -PupdateDocs     writes SETTINGS.md again after a setting changed
 ```
 

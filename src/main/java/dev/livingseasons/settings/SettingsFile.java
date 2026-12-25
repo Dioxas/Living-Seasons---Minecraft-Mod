@@ -20,7 +20,11 @@ import java.util.function.Predicate;
  * ones are kept, so a file from a newer version survives a downgrade.
  */
 public final class SettingsFile {
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
+	/** Defaults of version 1 that have changed. A file that still holds one gets the new default. */
+	private static final Map<String, Double> OLD_DEFAULTS = Map.of("leaves.turn_until", 7.0, "leaves.fall_until", 8.8, "leaves.trail_interval", 10.0);
+	/** Settings of version 1 that no longer exist. */
+	private static final String REMOVED = "mud.slowdown";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
 	/** The parsed file: the clean values and everything this version did not recognise. */
@@ -72,7 +76,7 @@ public final class SettingsFile {
 		return new Loaded(values, unknown);
 	}
 
-	/** Version 1 is the first format. Later versions convert older files here, one step at a time. */
+	/** Converts older files one step at a time. */
 	private static JsonObject migrate(JsonObject root) {
 		JsonElement version = root.get("version");
 		int found = version != null && version.isJsonPrimitive() && version.getAsJsonPrimitive().isNumber() ? version.getAsInt() : 0;
@@ -81,6 +85,14 @@ public final class SettingsFile {
 			JsonObject wrapped = new JsonObject();
 			wrapped.add("settings", root);
 			return wrapped;
+		}
+		if (found == 1 && root.get("settings") instanceof JsonObject settings) {
+			settings.remove(REMOVED);
+			OLD_DEFAULTS.forEach((id, old) -> {
+				if (settings.get(id) instanceof JsonPrimitive value && value.isNumber() && value.getAsDouble() == old) {
+					settings.remove(id);
+				}
+			});
 		}
 		return root;
 	}

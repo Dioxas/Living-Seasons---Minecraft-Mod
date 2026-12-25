@@ -187,13 +187,14 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Setting | What it does | Default | Allowed | ID |
 |---|---|---|---|---|
 | Autumn colours | Leaves change colour before they fall. | On | On, Off | `leaves.colour` |
-| Bare trees | Trees lose their leaves until only twigs are left. Leaf blocks stay solid. | On | On, Off | `leaves.bare` |
+| Bare trees | Leaf blocks fall off the trees in autumn and grow back in spring. | On | On, Off | `leaves.bare` |
+| Placed leaves fall too | Leaves placed by players also fall in autumn and come back in spring. | On | On, Off | `leaves.placed_fall` |
 | Falling leaves | Leaves drift through the air in autumn. | On | On, Off | `leaves.falling` |
 | Evergreens stay green | Spruce and mangrove keep their leaves all year. | On | On, Off | `leaves.evergreens` |
 | Mountaintop height | Blocks above the sea at which trees count as growing on a mountaintop. | 90 blocks | 10 blocks to 300 blocks | `leaves.mountain_height` |
 | Colours start | When the first leaves turn. 0 is the start of Early Spring, each stage adds 1. | Stage 5 | Stage 0 to Stage 12 | `leaves.turn_from` |
-| Colours complete | When every tree has turned. Leaves only start to fall after this. | Stage 7 | Stage 0 to Stage 12 | `leaves.turn_until` |
-| Trees bare by | When the last leaf has fallen. | Stage 8.8 | Stage 0 to Stage 12 | `leaves.fall_until` |
+| Colours complete | When every tree has turned. Leaves only start to fall after this. | Stage 6.5 | Stage 0 to Stage 12 | `leaves.turn_until` |
+| Trees bare by | When the last leaf has fallen. | Stage 8.5 | Stage 0 to Stage 12 | `leaves.fall_until` |
 | Buds start | When the first buds open in the valleys. | Stage 0.3 | Stage 0 to Stage 12 | `leaves.regrow_from` |
 | Leaves full by | When the last mountaintop is green again. | Stage 2.4 | Stage 0 to Stage 12 | `leaves.regrow_until` |
 | Leaf piles | Fallen leaves collect in piles on the ground. | On | On, Off | `leaves.piles` |
@@ -203,7 +204,8 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Drift speed | How quickly the wind carries piles along. | 1× | 0× to 20× | `leaves.drift_speed` |
 | Rain stops the drift | Wet piles stay where they are until the rain ends. | On | On, Off | `leaves.rain_stops_drift` |
 | Pushing leaves | Walking through a pile pushes leaves ahead and leaves a trail. | On | On, Off | `leaves.trail` |
-| Time between pushes | How long it takes until the same player or mob pushes another layer. | 10 ticks | 1 ticks to 200 ticks | `leaves.trail_interval` |
+| Time between pushes | How long it takes until the same player or mob pushes leaves again. | 2 ticks | 1 ticks to 200 ticks | `leaves.trail_interval` |
+| Leaves per push | How many layers are pushed aside at once. | 3 layers | 1 layers to 16 layers | `leaves.trail_layers` |
 | Sinking into leaves | You sink slowly into deep piles. It never hurts. | On | On, Off | `leaves.sinking` |
 | Slowdown in leaves | How much slower you are inside a pile. | 25% | 0% to 90% | `leaves.slowdown` |
 | Snow buries piles | Snow settles on top of leaf piles and crushes them slowly. | On | On, Off | `leaves.snow_buries` |
@@ -335,13 +337,15 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Meltwater | Melting snow collects as water in hollows. | On | On, Off | `meltwater.enabled` |
 | Layers per water block | How many melted layers make one water source. | 8 layers | 1 layers to 1000 layers | `meltwater.layers_per_source` |
 | Drain distance | How far meltwater looks for a hollow. Without one it soaks into the ground. | 16 blocks | 1 blocks to 32 blocks | `meltwater.search_distance` |
+| Puddles | Melting snow leaves shallow puddles on level ground. | On | On, Off | `meltwater.puddles` |
+| Ground under puddles | How much of the ground is covered once the snow has melted. | 22% | 0% to 100% | `meltwater.puddle_share` |
+| Puddles dry | How quickly puddles disappear. Heat speeds it up. | 1× | 0.05× to 20× | `meltwater.puddle_drying` |
 | Rivers rise | Rivers rise by one block in spring, within their banks. | On | On, Off | `rivers.rise` |
 | River rise | How far rivers rise. Eight layers are one block. | 7 layers | 1 layers to 7 layers | `rivers.height` |
 | River speed | How quickly rivers rise and fall. | 1× | 0.05× to 20× | `rivers.speed` |
-| Soggy ground | Rain and meltwater turn low ground soft. | On | On, Off | `mud.enabled` |
-| Soaking speed | How quickly the ground gets soggy. | 1× | 0× to 20× | `mud.spread` |
-| Drying speed | How quickly soggy ground dries. | 1× | 0.05× to 20× | `mud.drying` |
-| Slowdown on soggy ground | How much slower you walk on it. | 15% | 0% to 90% | `mud.slowdown` |
+| Mud | Rain and meltwater turn low ground to mud, which dries back to what it was. | On | On, Off | `mud.enabled` |
+| Mud spreads | How much ground turns to mud, and how quickly. | 1× | 0× to 20× | `mud.spread` |
+| Drying speed | How quickly mud dries. | 1× | 0.05× to 20× | `mud.drying` |
 
 ## Flowers and regrowth
 
@@ -366,7 +370,7 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Fire spread: Summer | How fast fire spreads, compared to vanilla. | 4× | 0× to 20× | `fire.spread.summer` |
 | Fire spread: Autumn | How fast fire spreads, compared to vanilla. | 0.4× | 0× to 20× | `fire.spread.autumn` |
 | Fire spread: Winter | How fast fire spreads, compared to vanilla. | 0.1× | 0× to 20× | `fire.spread.winter` |
-| Dry grass burns | Grass blocks catch fire while they are dry. | On | On, Off | `fire.dry_grass` |
+| Dry grass burns | Fire races over dry grass. Green grass never burns. | On | On, Off | `fire.dry_grass` |
 | Grass starts to dry | Grass can burn once fire spreads this many times faster than usual. | 1.5× | 0× to 20× | `fire.dry_from` |
 | Grass is fully dry | At this fire spread grass burns most easily. | 4× | 0× to 20× | `fire.dry_full` |
 | Fire over grass | Chance that a fire sets dry grass beside it alight. | 45% | 0% to 100% | `fire.grass_chance` |
@@ -377,6 +381,9 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Fertile for | How long burned ground stays fertile. | 18 days | 0.1 days to 360 days | `fire.soil_days` |
 | Grass returns after | About how long scorched grass needs to turn green. | 9 days | 0.1 days to 360 days | `fire.recovery_days` |
 | Drought | Long dry spells in warm weather dry out the land. | On | On, Off | `drought.enabled` |
+| Grass dries out | Patches of grass turn into dry grass in summer and spread slowly. | On | On, Off | `drought.dry_grass` |
+| Dry ground in summer | How much of the open grass is dry at the end of summer. | 70% | 0% to 100% | `drought.dry_grass_share` |
+| Drying of grass | How quickly grass dries and turns green again. | 1× | 0.05× to 20× | `drought.dry_grass_speed` |
 | Warm enough for a drought | Daytime air temperature over which dry days count. | 20 °C | -60 °C to 60 °C | `drought.warm_from` |
 | Drought starts after | Days without rain until a drought begins. | 3 days | 0.1 days to 100 days | `drought.days` |
 | Ponds dry up | Water left by melted snow slowly disappears. Your own water never does. | On | On, Off | `drought.ponds` |
@@ -433,7 +440,8 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 |---|---|---|---|---|
 | Time per tick | The most time the mod may use per server tick. Work that does not fit waits. | 3 ms | 0.25 ms to 40 ms | `performance.tick_budget` |
 | Longest queue | The most waiting steps in one queue, such as sliding snow. | 65536 steps | 1024 steps to 1048576 steps | `performance.queue_limit` |
-| Surface updates | How often each spot in the world is checked. It does not change how fast things happen. | 1× | 0.1× to 10× | `performance.column_samples` |
+| Surface updates | How often each area is brought up to date. It does not change how fast things happen. | 1× | 0.1× to 10× | `performance.column_samples` |
+| Areas per second | The most chunks that change per real second, at any tick rate. Lower it if the game stutters while it snows. | 30 chunks | 1 chunks to 1000 chunks | `performance.chunks_per_second` |
 | Catch up | Areas you left for a long time are brought up to date when you return. | On | On, Off | `performance.catch_up` |
 | Leaf updates per frame *(player)* | How many chunk sections may be redrawn per frame when leaves change. | 2 sections | 1 sections to 64 sections | `performance.chunks_per_frame` |
 | Most particles *(player)* | The most particles of this mod at the same time. | 600 particles | 0 particles to 8000 particles | `performance.particle_cap` |

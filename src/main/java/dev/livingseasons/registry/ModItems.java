@@ -44,6 +44,7 @@ public final class ModItems {
 	public static final Item LEAF_PILE_RED = pile(ModBlocks.LEAF_PILE_RED);
 	public static final Item LEAF_PILE_YELLOW = pile(ModBlocks.LEAF_PILE_YELLOW);
 	public static final Item LEAF_PILE_BROWN = pile(ModBlocks.LEAF_PILE_BROWN);
+	public static final Item DRY_GRASS = block(ModBlocks.DRY_GRASS, new Item.Properties());
 	public static final Item COOLER = block(ModBlocks.COOLER, new Item.Properties());
 	public static final Item HEATER = block(ModBlocks.HEATER, new Item.Properties());
 	public static final Item FREEZING_BAG = register("freezing_bag", FreezingBagItem::new, new Item.Properties().stacksTo(1));
@@ -58,7 +59,7 @@ public final class ModItems {
 			STRAW_HAT, Settings.STRAW_HAT, WATER_FLASK, Settings.WATER_FLASK, SEASON_CALENDAR, Settings.CALENDAR_ITEM);
 
 	private static final List<Item> TAB_ORDER = List.of(COOLER, HEATER, FREEZING_BAG, STRAW_HAT, WATER_FLASK, SEASON_CALENDAR, LEAF_PILE_ORANGE,
-			LEAF_PILE_RED, LEAF_PILE_YELLOW, LEAF_PILE_BROWN);
+			LEAF_PILE_RED, LEAF_PILE_YELLOW, LEAF_PILE_BROWN, DRY_GRASS);
 
 	private ModItems() {
 	}

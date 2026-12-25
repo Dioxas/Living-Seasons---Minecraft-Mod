@@ -29,6 +29,7 @@ public final class Piles {
 	private static final double DRIFT_INTERVAL = 240;
 	/** An average pile needs about four days to rot. */
 	private static final double ROT_INTERVAL = 16000;
+	private static final int MOST_MOVES = 256;
 	private static final int FORGET = 1024;
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos TARGET = new BlockPos.MutableBlockPos();
@@ -55,7 +56,7 @@ public final class Piles {
 		return leaves.is(Tags.PILES_BROWN) ? ModBlocks.LEAF_PILE_BROWN : ModBlocks.LEAF_PILE_ORANGE;
 	}
 
-	/** One visit to a column with leaves on top. */
+	/** One visit to a column with leaves on top, for trees that keep their leaves while they shed. */
 	static void fall(ServerLevel level, LevelChunk chunk, BlockState leaves, int x, int top, int z, double days, RandomSource random) {
 		double gone = Foliage.fallen(SeasonView.SERVER.stages(), Foliage.altitude(top, level.getSeaLevel()));
 		if (gone <= 0 || gone >= 1 || random.nextDouble() >= FALL_PER_DAY * Settings.PILE_RATE.get() * days) {
@@ -83,22 +84,30 @@ public final class Piles {
 		return false;
 	}
 
-	/** Adds one tracked layer here, or on top if this pile is full. */
+	/** Adds one tracked layer here. */
 	public static boolean add(ServerLevel level, BlockPos pos, Block pile) {
+		return add(level, pos, pile, 1);
+	}
+
+	/** Adds up to this many tracked layers here. False if there is no room for any. */
+	static boolean add(ServerLevel level, BlockPos pos, Block pile, int amount) {
 		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
 		if (chunk == null || !Settings.PILES.on()) {
 			return false;
 		}
 		BlockState there = chunk.getBlockState(pos);
 		BlockState next;
+		int highest = Settings.PILE_HEIGHT.whole();
 		if (ModBlocks.isPile(there)) {
 			int layers = there.getValue(LeafPileBlock.LAYERS);
-			if (layers >= Settings.PILE_HEIGHT.whole()) {
+			if (layers >= highest) {
 				return false;
 			}
-			next = there.setValue(LeafPileBlock.LAYERS, layers + 1);
+			amount = Math.min(amount, highest - layers);
+			next = there.setValue(LeafPileBlock.LAYERS, layers + amount);
 		} else if (there.isAir() || there.is(Tags.SNOW_BURIES)) {
-			next = pile.defaultBlockState();
+			amount = Math.min(amount, highest);
+			next = pile.defaultBlockState().setValue(LeafPileBlock.LAYERS, amount);
 			if (!next.canSurvive(level, pos)) {
 				return false;
 			}
@@ -110,7 +119,7 @@ public final class Piles {
 		}
 		Tracked tracked = Tracked.of(chunk);
 		Edits.set(level, pos, next);
-		tracked.put(Tracked.PILE, pos, tracked.get(Tracked.PILE, pos) + 1);
+		tracked.put(Tracked.PILE, pos, tracked.get(Tracked.PILE, pos) + amount);
 		chunk.markUnsaved();
 		return true;
 	}
@@ -129,8 +138,8 @@ public final class Piles {
 		chunk.markUnsaved();
 	}
 
-	/** Wind and rot for the piles of one chunk. Works on a few random piles per tick. */
-	static void tick(ServerLevel level, LevelChunk chunk, Tracked tracked, RandomSource random) {
+	/** Wind and rot for the piles of one chunk over the given number of ticks. */
+	static void tick(ServerLevel level, LevelChunk chunk, Tracked tracked, RandomSource random, long ticks) {
 		int count = tracked.count(Tracked.PILE);
 		if (count == 0) {
 			return;
@@ -138,7 +147,7 @@ public final class Piles {
 		SeasonView view = SeasonView.SERVER;
 		boolean blows = Settings.PILE_DRIFT.on() && view.windSpeed > 0 && !(level.isRaining() && Settings.PILE_RAIN_STOPS.on());
 		if (blows) {
-			for (int n = roll(count * Settings.PILE_DRIFT_SPEED.get() / DRIFT_INTERVAL, random); n > 0; n--) {
+			for (int n = Math.min(MOST_MOVES, Columns.roll(ticks * count * Settings.PILE_DRIFT_SPEED.get() / DRIFT_INTERVAL, random)); n > 0; n--) {
 				int key = tracked.randomPile(random);
 				if (key != Tracked.NOTHING) {
 					drift(level, chunk, chunk.getPos().getBlockX(key & 15), Tracked.keyY(key), chunk.getPos().getBlockZ(key >> 4 & 15), random);
@@ -148,7 +157,7 @@ public final class Piles {
 		double stages = view.stages();
 		if (stages < Settings.LEAF_TURN_FROM.get() && stages >= Settings.LEAF_REGROW_FROM.get() || !Settings.PILES.on()) {
 			double speed = Settings.PILES.on() ? Settings.PILE_ROT.get() * SnowModel.yearScale() : 4;
-			for (int n = roll(count * speed * 6 / ROT_INTERVAL, random); n > 0; n--) {
+			for (int n = Math.min(count * LeafPileBlock.MAX_LAYERS, Columns.roll(ticks * count * speed * 6 / ROT_INTERVAL, random)); n > 0; n--) {
 				int key = tracked.randomPile(random);
 				if (key != Tracked.NOTHING) {
 					AT.set(chunk.getPos().getBlockX(key & 15), Tracked.keyY(key), chunk.getPos().getBlockZ(key >> 4 & 15));
@@ -159,11 +168,6 @@ public final class Piles {
 				}
 			}
 		}
-	}
-
-	private static int roll(double expected, RandomSource random) {
-		int whole = (int) expected;
-		return random.nextDouble() < expected - whole ? whole + 1 : whole;
 	}
 
 	private static void drift(ServerLevel level, LevelChunk chunk, int x, int y, int z, RandomSource random) {
@@ -207,7 +211,7 @@ public final class Piles {
 		return false;
 	}
 
-	/** Somebody walks through a pile and pushes a layer ahead. */
+	/** Somebody walks through a pile and pushes leaves ahead and to both sides, until one layer is left on the path. */
 	static void walked(ServerLevel level, BlockPos pos, BlockState state, Entity entity) {
 		if (!Settings.PILE_TRAIL.on()) {
 			return;
@@ -227,8 +231,22 @@ public final class Piles {
 		LAST_STEP.put(entity.getId(), time);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), entity.getX(), entity.getY() + 0.3, entity.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
 		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-		if (chunk != null) {
-			move(level, chunk, pos, state, Direction.getApproximateNearest(movement.x, 0, movement.z));
+		if (chunk == null) {
+			return;
+		}
+		Direction ahead = Direction.getApproximateNearest(movement.x, 0, movement.z);
+		if (ahead.getAxis().isVertical()) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		for (int i = Settings.PILE_TRAIL_LAYERS.whole(); i > 0 && ModBlocks.isPile(state) && state.getValue(LeafPileBlock.LAYERS) > 1; i--) {
+			// Mostly to the sides: leaves pushed ahead would only have to be pushed again.
+			int way = random.nextInt(5);
+			Direction side = way == 0 ? ahead : way < 3 ? ahead.getClockWise() : ahead.getCounterClockWise();
+			if (!move(level, chunk, pos, state, side)) {
+				move(level, chunk, pos, state, ahead);
+			}
+			state = chunk.getBlockState(pos);
 		}
 	}
 }

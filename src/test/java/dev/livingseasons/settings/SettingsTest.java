@@ -124,4 +124,14 @@ class SettingsTest {
 			}
 		}
 	}
+
+	@Test
+	void oldDefaultsAreReplacedAndOwnValuesKept() {
+		String old = "{\"version\": 1, \"settings\": {\"leaves.turn_until\": 7.0, \"leaves.fall_until\": 9.5, \"leaves.trail_interval\": 10, \"mud.slowdown\": 15.0}}";
+		SettingsFile.Loaded loaded = SettingsFile.parse(old, "test");
+		assertEquals(Settings.LEAF_TURN_UNTIL.defaultValue, loaded.values().get(Settings.LEAF_TURN_UNTIL));
+		assertEquals(9.5, loaded.values().get(Settings.LEAF_FALL_UNTIL));
+		assertEquals(Settings.PILE_TRAIL_INTERVAL.defaultValue, loaded.values().get(Settings.PILE_TRAIL_INTERVAL));
+		assertTrue(loaded.unknown().entrySet().isEmpty());
+	}
 }

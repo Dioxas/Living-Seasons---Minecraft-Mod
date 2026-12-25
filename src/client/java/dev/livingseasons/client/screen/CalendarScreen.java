@@ -15,10 +15,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /** A paper calendar: today's stage, the time to the next one and what the season means right now. */
 public final class CalendarScreen extends Screen {
@@ -39,6 +43,9 @@ public final class CalendarScreen extends Screen {
 	private static final int BAD = 0xFFA3302A;
 	private static final int RULE = 0xFFD9CDB0;
 	private static final int[] SEASONS = {0xFF7DBB4A, 0xFFE3B93C, 0xFFD0702A, 0xFF7FB4DB};
+
+	/** The same colours, dark enough to read on paper. */
+	private static final int[] SEASON_INK = {0xFF3E7A2E, 0xFF9A6E00, 0xFFA8501A, 0xFF2F6C9A};
 
 	private record Row(FormattedCharSequence text, int colour, int indent) {
 	}
@@ -72,14 +79,56 @@ public final class CalendarScreen extends Screen {
 	}
 
 	private void write() {
-		SeasonView view = SeasonView.CLIENT;
-		Almanac almanac = new Almanac(view.year, view.daylight);
 		rows.clear();
+		add(Component.translatable("living_seasons.calendar.here", placeName()).withStyle(style -> style.withBold(true)), INK, 0);
+		Almanac almanac = almanac();
+		if (almanac == null) {
+			add(Component.translatable("living_seasons.calendar.no_seasons"), INK, 0);
+			return;
+		}
+		add(Component.translatable("living_seasons.calendar." + almanac.climate), INK, 0);
+		add(seasons(almanac), INK, 0);
 		add(Component.translatable("living_seasons.calendar.air", Thermometer.format(almanac.day), Thermometer.format(almanac.night)), FAINT, 0);
 		section("now", almanac.now, INK);
 		section("good", almanac.good, GOOD);
 		section("bad", almanac.bad, BAD);
 		scroll = Math.clamp(scroll, 0, longest());
+	}
+
+	/** The almanac for the place where the player stands, or null in dimensions without seasons. */
+	private @Nullable Almanac almanac() {
+		if (minecraft.level == null || minecraft.player == null || minecraft.level.dimension() != Level.OVERWORLD) {
+			return null;
+		}
+		SeasonView view = SeasonView.CLIENT;
+		BlockPos here = minecraft.player.blockPosition();
+		int seaLevel = minecraft.level.getSeaLevel();
+		// Deep underground the weather that matters is the one at the surface.
+		return new Almanac(view.year, view.daylight, minecraft.level.getBiome(here.atY(Math.max(here.getY(), seaLevel))), Math.max(here.getY(), seaLevel), seaLevel);
+	}
+
+	private Component placeName() {
+		if (minecraft.level == null || minecraft.player == null) {
+			return Component.empty();
+		}
+		BlockPos here = minecraft.player.blockPosition();
+		if (minecraft.level.dimension() == Level.OVERWORLD) {
+			here = here.atY(Math.max(here.getY(), minecraft.level.getSeaLevel()));
+		}
+		return minecraft.level.getBiome(here).unwrapKey().<Component>map(key -> Component.translatable(key.identifier().toLanguageKey("biome")))
+				.orElseGet(() -> Component.literal("?"));
+	}
+
+	/** The four seasons in one line. Those that change nothing here are crossed out. */
+	private static Component seasons(Almanac almanac) {
+		MutableComponent line = Component.translatable("living_seasons.calendar.seasons_here");
+		for (Season season : Season.ALL) {
+			boolean works = almanac.works[season.ordinal()];
+			int colour = works ? SEASON_INK[season.ordinal()] : FAINT;
+			line.append(" ").append(Component.translatable("living_seasons.season." + season.key())
+					.withStyle(style -> style.withColor(colour & 0xFFFFFF).withStrikethrough(!works)));
+		}
+		return line;
 	}
 
 	private void section(String title, List<Almanac.Line> lines, int colour) {
@@ -221,10 +270,21 @@ public final class CalendarScreen extends Screen {
 	@Override
 	public Component getNarrationMessage() {
 		SeasonView view = SeasonView.CLIENT;
-		Almanac almanac = new Almanac(view.year, view.daylight);
+		Almanac almanac = almanac();
 		List<Component> all = new ArrayList<>();
 		all.add(title);
 		all.add(Component.translatable("living_seasons.stage." + view.currentStage().key()));
+		all.add(Component.translatable("living_seasons.calendar.here", placeName()));
+		if (almanac == null) {
+			all.add(Component.translatable("living_seasons.calendar.no_seasons"));
+			return CommonComponents.joinForNarration(all.toArray(Component[]::new));
+		}
+		all.add(Component.translatable("living_seasons.calendar." + almanac.climate));
+		for (Season season : Season.ALL) {
+			if (!almanac.works[season.ordinal()]) {
+				all.add(Component.translatable("living_seasons.calendar.no_effect", Component.translatable("living_seasons.season." + season.key())));
+			}
+		}
 		for (List<Almanac.Line> lines : List.of(almanac.now, almanac.good, almanac.bad)) {
 			for (Almanac.Line line : lines) {
 				all.add(Component.translatable("living_seasons.calendar." + line.key(), line.values()));

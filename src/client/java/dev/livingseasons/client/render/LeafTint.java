@@ -2,6 +2,7 @@ package dev.livingseasons.client.render;
 
 import java.util.List;
 
+import dev.livingseasons.registry.ModBlocks;
 import dev.livingseasons.season.Foliage;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -28,6 +29,7 @@ public record LeafTint(BlockTintSource base) implements BlockTintSource {
 		}
 		BlockColorRegistry.register(List.of(new LeafTint(BlockTintSources.constant(BIRCH))), Blocks.BIRCH_LEAVES);
 		BlockColorRegistry.register(List.of(new LeafTint(BlockTintSources.constant(SPRUCE))), Blocks.SPRUCE_LEAVES);
+		BlockColorRegistry.register(List.of(BlockTintSources.water()), ModBlocks.PUDDLE);
 	}
 
 	@Override
