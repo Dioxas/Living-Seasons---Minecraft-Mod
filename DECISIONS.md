@@ -4,7 +4,7 @@ Everything the design left open, and every place where the mod differs from it. 
 
 ## Platform
 - Minecraft 26.4.1, Loader 0.20.1, Loom 1.20.2, Gradle 9.9.4, Fabric API 0.170.1: the current stable versions.
-- Author is `CHANGE_ME` in `fabric.mod.json` and `LICENSE`, because `git config user.name` was empty.
+- Author is `Dioxas` in `fabric.mod.json` and `LICENSE`. `git config user.name` was empty, so the name was given by the author.
 - **Differs:** game rules are `living_seasons:wildfires`, `living_seasons:roof_collapse`, `living_seasons:body_temperature` and `living_seasons:avalanches`. The game only allows lower-case names with a namespace.
 
 ## Calendar and climate

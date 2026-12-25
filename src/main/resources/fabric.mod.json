@@ -4,7 +4,7 @@
 	"version": "${version}",
 	"name": "Living Seasons",
 	"description": "Four seasons that change the whole Overworld: colour, weather, snow, ice, fire and body temperature. Every mechanic can be tuned or switched off.",
-	"authors": ["CHANGE_ME"],
+	"authors": ["Dioxas"],
 	"license": "MIT",
 	"icon": "assets/living_seasons/icon.png",
 	"environment": "*",
