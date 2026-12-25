@@ -163,7 +163,8 @@ public final class Settings {
 	static { category = Category.AVALANCHES; }
 	public static final Setting AVALANCHES = toggle("avalanches.enabled", true);
 	public static final Setting AVALANCHE_DIFFERENCE = whole("avalanches.difference", 13, 2, 256, "layers").under(AVALANCHES);
-	public static final Setting AVALANCHE_LOOSE = whole("avalanches.min_loose", 4, 1, 256, "layers").under(AVALANCHES);
+	public static final Setting AVALANCHE_LOOSE = whole("avalanches.min_loose", 13, 1, 256, "layers").under(AVALANCHES);
+	public static final Setting AVALANCHE_AMOUNT = whole("avalanches.amount", 8, 1, 64, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_SPEED = whole("avalanches.speed", 160, 1, 2048, "per_tick").under(AVALANCHES).heavyAbove(512);
 	public static final Setting AVALANCHE_LARGE = whole("avalanches.large_from", 40, 1, 10000, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_PUSH = decimal("avalanches.push", 0.18, 0, 2, "times").under(AVALANCHES);
@@ -276,7 +277,8 @@ public final class Settings {
 	public static final Setting DRY_GRASS = toggle("fire.dry_grass", true).under(WILDFIRES);
 	public static final Setting DRY_FROM = decimal("fire.dry_from", 1.5, 0, 20, "times").under(DRY_GRASS);
 	public static final Setting DRY_FULL = decimal("fire.dry_full", 4, 0, 20, "times").under(DRY_GRASS);
-	public static final Setting GRASS_FIRE_CHANCE = decimal("fire.grass_chance", 45, 0, 100, "percent").under(DRY_GRASS);
+	public static final Setting GRASS_FIRE_CHANCE = decimal("fire.grass_chance", 75, 0, 100, "percent").under(DRY_GRASS);
+	public static final Setting GRASS_FIRE_SPEED = decimal("fire.grass_speed", 3, 1, 10, "times").under(DRY_GRASS).heavyAbove(6);
 	public static final Setting SCORCH_CHANCE = decimal("fire.scorch_chance", 60, 0, 100, "percent").under(DRY_GRASS);
 	public static final Setting FIRE_CAP = whole("fire.max_active", 160, 1, 4096, "per_area").under(WILDFIRES).heavyAbove(600);
 	public static final Setting SCORCHED = toggle("fire.scorched_grass", true).under(WILDFIRES);
@@ -338,7 +340,7 @@ public final class Settings {
 	public static final Setting TICK_BUDGET = decimal("performance.tick_budget", 3, 0.25, 40, "milliseconds").heavyAbove(10);
 	public static final Setting QUEUE_LIMIT = whole("performance.queue_limit", 65536, 1024, 1048576, "entries").heavyAbove(262144);
 	public static final Setting COLUMN_SAMPLES = decimal("performance.column_samples", 1, 0.1, 10, "times").heavyAbove(3);
-	public static final Setting CHUNKS_PER_SECOND = whole("performance.chunks_per_second", 30, 1, 1000, "chunks").heavyAbove(100);
+	public static final Setting CHUNKS_PER_SECOND = whole("performance.chunks_per_second", 60, 1, 1000, "chunks").heavyAbove(100);
 	public static final Setting CATCH_UP = toggle("performance.catch_up", true);
 	public static final Setting CHUNKS_PER_FRAME = whole("performance.chunks_per_frame", 2, 1, 64, "sections").heavyAbove(16).perPlayer();
 	public static final Setting PARTICLE_CAP = whole("performance.particle_cap", 600, 0, 8000, "particles").heavyAbove(2000).perPlayer();

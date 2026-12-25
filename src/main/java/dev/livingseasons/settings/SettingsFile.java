@@ -20,9 +20,11 @@ import java.util.function.Predicate;
  * ones are kept, so a file from a newer version survives a downgrade.
  */
 public final class SettingsFile {
-	public static final int VERSION = 2;
+	public static final int VERSION = 3;
 	/** Defaults of version 1 that have changed. A file that still holds one gets the new default. */
 	private static final Map<String, Double> OLD_DEFAULTS = Map.of("leaves.turn_until", 7.0, "leaves.fall_until", 8.8, "leaves.trail_interval", 10.0);
+	/** The same for version 2. */
+	private static final Map<String, Double> OLD_DEFAULTS_2 = Map.of("avalanches.min_loose", 4.0, "fire.grass_chance", 45.0, "performance.chunks_per_second", 30.0);
 	/** Settings of version 1 that no longer exist. */
 	private static final String REMOVED = "mud.slowdown";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -86,15 +88,24 @@ public final class SettingsFile {
 			wrapped.add("settings", root);
 			return wrapped;
 		}
-		if (found == 1 && root.get("settings") instanceof JsonObject settings) {
-			settings.remove(REMOVED);
-			OLD_DEFAULTS.forEach((id, old) -> {
-				if (settings.get(id) instanceof JsonPrimitive value && value.isNumber() && value.getAsDouble() == old) {
-					settings.remove(id);
-				}
-			});
+		if (found < VERSION && root.get("settings") instanceof JsonObject settings) {
+			if (found == 1) {
+				settings.remove(REMOVED);
+				forget(settings, OLD_DEFAULTS);
+			}
+			if (found >= 1) {
+				forget(settings, OLD_DEFAULTS_2);
+			}
 		}
 		return root;
+	}
+
+	private static void forget(JsonObject settings, Map<String, Double> defaults) {
+		defaults.forEach((id, old) -> {
+			if (settings.get(id) instanceof JsonPrimitive value && value.isNumber() && value.getAsDouble() == old) {
+				settings.remove(id);
+			}
+		});
 	}
 
 	public static String write(SettingValues values, JsonObject unknown, Predicate<Setting> filter) {

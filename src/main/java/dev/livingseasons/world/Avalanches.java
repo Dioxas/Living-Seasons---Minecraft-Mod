@@ -45,13 +45,13 @@ public final class Avalanches {
 		}
 
 		@Override
-		public boolean move(int fromX, int fromZ, int toX, int toZ) {
-			if (!load(toX, toZ) || SnowCover.add(level, chunk, toX, toZ, 1, Settings.AVALANCHE_BURY.on()) == 0) {
-				return false;
+		public int move(int fromX, int fromZ, int toX, int toZ, int amount) {
+			int moved = load(toX, toZ) ? SnowCover.add(level, chunk, toX, toZ, amount, Settings.AVALANCHE_BURY.on()) : 0;
+			if (moved > 0) {
+				load(fromX, fromZ);
+				SnowCover.remove(level, chunk, fromX, fromZ, moved);
 			}
-			load(fromX, fromZ);
-			SnowCover.remove(level, chunk, fromX, fromZ, 1);
-			return true;
+			return moved;
 		}
 	};
 
@@ -107,13 +107,14 @@ public final class Avalanches {
 		int left = Settings.AVALANCHE_SPEED.whole();
 		int difference = Settings.AVALANCHE_DIFFERENCE.whole();
 		int minLoose = Settings.AVALANCHE_LOOSE.whole();
+		int amount = Settings.AVALANCHE_AMOUNT.whole();
 		int limit = Settings.QUEUE_LIMIT.whole();
 		boolean slid = false;
 		while (left > 0 && !SLIDES.isEmpty() && Work.hasTime(start)) {
-			if (SLIDES.step(WORLD, difference, minLoose, limit)) {
-				left--;
+			if (SLIDES.step(WORLD, difference, minLoose, amount, limit)) {
+				left -= SLIDES.moved;
 				slid = true;
-				RECENT.addTo(BlockPos.asLong(SLIDES.toX >> 4, 0, SLIDES.toZ >> 4), 1);
+				RECENT.addTo(BlockPos.asLong(SLIDES.toX >> 4, 0, SLIDES.toZ >> 4), SLIDES.moved);
 			}
 		}
 		long time = level.getGameTime();

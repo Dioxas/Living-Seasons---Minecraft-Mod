@@ -8,12 +8,16 @@ import dev.livingseasons.season.Foliage;
 import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Arrays;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -23,11 +27,16 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Brings a chunk that was unloaded for long, or is new, to today's state in one step. Snow and ice come from the same
- * curves the live simulation follows, not from replaying the missed days.
+ * curves the live simulation follows, not from replaying the missed days. Players only get to see a chunk after that, so
+ * they never watch it turn white.
  */
 public final class CatchUp {
 	/** Shorter absences are left to the live simulation. */
 	private static final long MISSED = Calendar.TICKS_PER_DAY / 2;
+	/** Absences shorter than this change too little to notice. */
+	private static final long UNNOTICED = 600;
+	/** The budget is stretched this much while players wait for chunks. */
+	private static final double WAITING_BUDGET = 2.5;
 	private static final int STEPS = 144;
 	private static final double DAYS_PER_STEP = 72.0 / STEPS;
 	/** Blocks the ice moves away from the shore per day of frost, and days until it reaches the next stages. */
@@ -39,7 +48,9 @@ public final class CatchUp {
 	private static final int UNREACHED = 1000;
 	/** How strongly it has to be spring for meltwater to stand on the ground. */
 	private static final double SPRING = 0.3;
-	private static final LongArrayFIFOQueue QUEUE = new LongArrayFIFOQueue();
+	private static final LongArrayList QUEUE = new LongArrayList();
+	/** Completed once the chunk may be sent to players. */
+	private static final Long2ObjectOpenHashMap<CompletableFuture<Void>> HELD = new Long2ObjectOpenHashMap<>();
 	private static final LongOpenHashSet WAITING = new LongOpenHashSet();
 	private static final Int2DoubleOpenHashMap SNOW = new Int2DoubleOpenHashMap();
 	private static final Int2DoubleOpenHashMap FROST = new Int2DoubleOpenHashMap();
@@ -58,6 +69,11 @@ public final class CatchUp {
 		private int column;
 		private boolean wet;
 		private double deepestFrost;
+		/** Played as an ordinary turn, because little time has passed. */
+		private boolean live;
+		private long missed;
+		private boolean surfaceDone;
+		private final Columns.Turn turn = new Columns.Turn();
 		private final int[] shore = new int[256];
 		private final int[] heights = new int[256];
 
@@ -70,6 +86,8 @@ public final class CatchUp {
 			treesDone = false;
 			column = 0;
 			deepestFrost = 0;
+			live = false;
+			surfaceDone = false;
 			Arrays.fill(shore, -1);
 		}
 	}
@@ -81,6 +99,9 @@ public final class CatchUp {
 		QUEUE.clear();
 		WAITING.clear();
 		LOADING.clear();
+		ObjectArrayList<CompletableFuture<Void>> held = new ObjectArrayList<>(HELD.values());
+		HELD.clear();
+		held.forEach(future -> future.complete(null));
 		forgetCurves();
 	}
 
@@ -94,16 +115,39 @@ public final class CatchUp {
 		if (level.dimension() != Level.OVERWORLD) {
 			return;
 		}
-		Tracked tracked = Tracked.of(chunk);
-		long missed = SeasonView.SERVER.total - tracked.seen;
-		if (tracked.seen < 0 || missed > MISSED) {
-			long key = chunk.getPos().pack();
-			if (Settings.CATCH_UP.on() && WAITING.add(key)) {
-				QUEUE.enqueue(key);
-			} else if (!Settings.CATCH_UP.on()) {
-				tracked.seen = SeasonView.SERVER.total;
+		// Short absences wait for hold(), because an ordinary turn needs the chunks around this one.
+		if (isLong(Tracked.of(chunk))) {
+			if (Settings.CATCH_UP.on()) {
+				enqueue(chunk);
+			} else {
+				Tracked.of(chunk).seen = SeasonView.SERVER.total;
 			}
 		}
+	}
+
+	private static boolean isLong(Tracked tracked) {
+		return tracked.seen < 0 || SeasonView.SERVER.total - tracked.seen > MISSED;
+	}
+
+	private static void enqueue(LevelChunk chunk) {
+		Tracked tracked = Tracked.of(chunk);
+		long key = chunk.getPos().pack();
+		if ((tracked.jumped || tracked.seen < 0 || SeasonView.SERVER.total - tracked.seen > UNNOTICED) && WAITING.add(key)) {
+			QUEUE.add(key);
+		}
+	}
+
+	/**
+	 * Asked when a chunk is about to be sent to the players around it.
+	 *
+	 * @return null if it shows today's state, otherwise a future that completes on the server thread once it does
+	 */
+	public static CompletableFuture<Void> hold(ServerLevel level, LevelChunk chunk) {
+		if (level.dimension() != Level.OVERWORLD || !Settings.CATCH_UP.on()) {
+			return null;
+		}
+		enqueue(chunk);
+		return isWaiting(chunk) ? HELD.computeIfAbsent(chunk.getPos().pack(), key -> new CompletableFuture<>()) : null;
 	}
 
 	static boolean isWaiting(LevelChunk chunk) {
@@ -119,16 +163,90 @@ public final class CatchUp {
 			return;
 		}
 		long start = System.nanoTime();
-		while (!QUEUE.isEmpty() && Work.hasTime(start)) {
-			long key = QUEUE.firstLong();
+		long deadline = Work.deadline(start, HELD.isEmpty() ? 1 : WAITING_BUDGET);
+		do {
+			int at = next(level);
+			long key = QUEUE.getLong(at);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
-			if (chunk != null && !step(level, chunk, LOADING, Work.deadline(start, 1))) {
-				break;
+			Tracked tracked = chunk == null ? null : Tracked.of(chunk);
+			if (chunk != null && (tracked.jumped || LOADING.chunk == chunk && !LOADING.live || isLong(tracked) || hasNeighbours(level, chunk))) {
+				if (LOADING.chunk != chunk) {
+					LOADING.start(chunk);
+					if (!tracked.jumped && !isLong(tracked)) {
+						LOADING.live = true;
+						LOADING.missed = SeasonView.SERVER.total - tracked.seen;
+						LOADING.turn.start(level, LOADING.missed);
+						tracked.seen = SeasonView.SERVER.total;
+					}
+				}
+				if (!(LOADING.live ? live(level, chunk, tracked, deadline) : step(level, chunk, LOADING, deadline))) {
+					break;
+				}
+				tracked.jumped = false;
 			}
-			QUEUE.dequeueLong();
+			LOADING.clear();
+			QUEUE.set(at, QUEUE.getLong(QUEUE.size() - 1));
+			QUEUE.removeLong(QUEUE.size() - 1);
 			WAITING.remove(key);
-		}
+			CompletableFuture<Void> held = HELD.remove(key);
+			if (held != null) {
+				held.complete(null);
+			}
+		} while (!QUEUE.isEmpty() && System.nanoTime() - deadline < 0);
 		Work.book(Work.System.CATCH_UP, start);
+	}
+
+	/** Looking at a block in a chunk that is not there would load it at once and stop the server meanwhile. */
+	private static boolean hasNeighbours(ServerLevel level, LevelChunk chunk) {
+		for (int i = 0; i < 9; i++) {
+			if (level.getChunkSource().getChunkNow(chunk.getPos().x() + i % 3 - 1, chunk.getPos().z() + i / 3 - 1) == null) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Where in the queue the chunk is that was begun, or else the one nearest to a player. */
+	private static int next(ServerLevel level) {
+		if (LOADING.chunk != null) {
+			int begun = QUEUE.indexOf(LOADING.chunk.getPos().pack());
+			if (begun >= 0) {
+				return begun;
+			}
+		}
+		int best = 0;
+		int nearest = Integer.MAX_VALUE;
+		for (ServerPlayer player : level.players()) {
+			int playerX = player.getBlockX() >> 4;
+			int playerZ = player.getBlockZ() >> 4;
+			for (int i = QUEUE.size() - 1; i >= 0; i--) {
+				long key = QUEUE.getLong(i);
+				int distance = Math.max(Math.abs(ChunkPos.getX(key) - playerX), Math.abs(ChunkPos.getZ(key) - playerZ));
+				if (distance < nearest) {
+					nearest = distance;
+					best = i;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** The ordinary turn a chunk missed while it was away for a short time. */
+	private static boolean live(ServerLevel level, LevelChunk chunk, Tracked tracked, long deadline) {
+		if (!LOADING.surfaceDone) {
+			LOADING.surfaceDone = LOADING.turn.go(level, chunk, deadline);
+			if (!LOADING.surfaceDone) {
+				return false;
+			}
+		}
+		while (!Canopy.pass(level, chunk, tracked, LEAVES_AT_ONCE, false)) {
+			if (System.nanoTime() - deadline >= 0) {
+				return false;
+			}
+		}
+		Piles.tick(level, chunk, tracked, level.getRandom(), LOADING.missed);
+		Mud.tick(level, chunk, tracked, LOADING.missed);
+		return true;
 	}
 
 	/** Works on {@link #run} until the deadline, trees first. Returns true once the chunk is finished. */

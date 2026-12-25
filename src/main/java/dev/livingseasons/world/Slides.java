@@ -14,8 +14,8 @@ public final class Slides {
 		/** Layers on top that may move. Counting may stop at the given number. */
 		int loose(int x, int z, int enough);
 
-		/** Moves one layer. Returns false if the target cannot hold snow. */
-		boolean move(int fromX, int fromZ, int toX, int toZ);
+		/** Moves up to this many layers and returns how many the target could take. */
+		int move(int fromX, int fromZ, int toX, int toZ, int amount);
 	}
 
 	private static final int[] DX = {1, 1, 0, -1, -1, -1, 0, 1};
@@ -29,6 +29,8 @@ public final class Slides {
 	public int fromZ;
 	public int toX;
 	public int toZ;
+	/** Layers of the last move. */
+	public int moved;
 
 	private static long key(int x, int z) {
 		return (long) x << 32 | z & 0xFFFFFFFFL;
@@ -54,14 +56,23 @@ public final class Slides {
 		queued.clear();
 	}
 
-	/** Looks at the next column in the queue. Returns true if a layer slid. */
-	public boolean step(Grid grid, int difference, int minLoose, int limit) {
+	/**
+	 * Looks at the next column in the queue. Returns true if snow slid.
+	 *
+	 * @param amount layers that fall at once. Fewer fall if the slope would otherwise tip over to the other side, or if
+	 *               the column would lose its thin cover.
+	 */
+	public boolean step(Grid grid, int difference, int minLoose, int amount, int limit) {
 		long key = queue.dequeueLong();
 		queued.remove(key);
 		int x = (int) (key >> 32);
 		int z = (int) key;
 		int height = grid.height(x, z);
-		if (height == UNKNOWN || grid.loose(x, z, minLoose) < minLoose) {
+		if (height == UNKNOWN) {
+			return false;
+		}
+		int loose = grid.loose(x, z, minLoose + amount);
+		if (loose < minLoose) {
 			return false;
 		}
 		int lowest = Integer.MAX_VALUE;
@@ -76,7 +87,12 @@ public final class Slides {
 				side = n;
 			}
 		}
-		if (side < 0 || height - lowest < difference || !grid.move(x, z, x + DX[side], z + DZ[side])) {
+		if (side < 0 || height - lowest < difference) {
+			return false;
+		}
+		int cover = Math.max(1, minLoose - amount);
+		moved = grid.move(x, z, x + DX[side], z + DZ[side], Math.clamp(Math.min(amount, loose - cover), 1, difference - 1));
+		if (moved == 0) {
 			return false;
 		}
 		fromX = x;

@@ -1,6 +1,6 @@
 # Living Seasons
 
-**Play how you want.** Living Seasons brings four seasons to the Overworld, and every part of it is yours to change. There are 338 settings on a clear in-game screen: snow, avalanches, body temperature, wildfires, leaf piles, all of it. Make a value gentler or harsher, switch a mechanic off, and put everything back to default with one click. Changes work at once, in the world you are playing.
+**Play how you want.** Living Seasons brings four seasons to the Overworld, and every part of it is yours to change. There are 340 settings on a clear in-game screen: snow, avalanches, body temperature, wildfires, leaf piles, all of it. Make a value gentler or harsher, switch a mechanic off, and put everything back to default with one click. Changes work at once, in the world you are playing.
 
 *[Screenshot: settings screen]*
 

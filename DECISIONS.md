@@ -39,6 +39,7 @@ Everything the design left open, and every place where the mod differs from it. 
 - Lakes freeze several times faster than at first, about ten blocks from the shore per day of frost.
 - Snow uses vanilla layers stacked on each other. Snowfall and settling are balanced to 8 to 12 layers on plains.
 - Grass and flowers under snow are remembered and come back.
+- **Differs, asked for by the author:** snow slides in lumps. A column holds 12 loose layers; with the 13th, eight fall at once and five stay. The design moved one layer at a time and let columns with only four loose layers slide.
 - Snow lands in the lowest place among its neighbours and leaves from the highest, but only on ground of the same height. Flat land looks smooth, while slopes, drifts and avalanches keep their shape. The setting "Even snow" switches it off.
 - No snow lies on lake ice, so the ice stays visible and its stages readable.
 - Paths are worn by players only. Animals would trample every pasture flat.
@@ -57,8 +58,7 @@ Everything the design left open, and every place where the mod differs from it. 
 - Wild flowers placed by the mod wither at the end of summer.
 
 ## Summer
-- **Differs, asked for by the author:** dry grass is a block. It starts in patches in Late Spring and spreads until the end of summer, when up to 70 % of open grass is dry. Rain and autumn turn it green again. Only dry grass burns; green grass never does.
-- **Differs, asked for by the author:** dry grass is a block. It starts in patches in Late Spring and spreads until the end of summer, when up to 70 % of open grass is dry. Rain and autumn turn it green again. Only dry grass burns; green grass never does.
+- **Differs, asked for by the author:** dry grass is a block. It starts in patches in Late Spring and covers up to 70 % of open grass within the first days of summer; from there it creeps a little further. Rain and autumn turn it green again. Only dry grass burns; green grass never does. Fire on dry grass has its turn three times as often as other fire and goes out soon after the ground below is burned, so the front keeps moving instead of reaching the limit of fires per area.
 - **Differs:** only water left by melted snow evaporates. Natural ponds stay, because the mod cannot tell them from water a player placed.
 - Fires are capped at 160 per 32 by 32 blocks. More fires keep burning but do not spread.
 - The soil bonus applies to every plant bone meal works on.
@@ -82,12 +82,13 @@ Everything the design left open, and every place where the mod differs from it. 
 - Client pictures show snowfall instead of rain through a small hook, because the client asks for rain in its own method.
 
 ## Performance
-- Measured on 441 chunks of steep forest with the limit per second lifted and ten times the usual turns: 0.2 to 0.7 ms per tick on average from late spring to late autumn, 1.4 to 2.7 ms in winter and thaw, when much of it is snow sliding down the slopes. One player on a snowy mountain in a blizzard costs about 1.8 ms, of which the chunks themselves are 0.1 ms.
-- What made the game stutter was not the server but the client, which redraws every chunk section that changes. So each chunk now changes in one go, nearest chunks most often, and at most 30 chunks change per real second at any tick rate. At tick rate 10,000 in snowfall the worst frame went from 116 ms to between 19 and 50 ms over several runs, and frames over 50 ms from 18 to none (`gradlew runFrames`, render distance 16).
+- Measured on 441 chunks of steep forest with the limit per second lifted and ten times the usual turns: under 0.4 ms per tick on average from late spring to early winter, 0.7 to 1.3 ms in deep winter and thaw. One player on a snowy mountain in a blizzard costs about 0.5 ms. Flying over new land in winter takes about 5.6 ms per tick, because every chunk is finished before it is shown; 3 of 559 chunks still turned white afterwards, 68 of 560 before.
+- What made the game stutter was not the server but the client, which redraws every chunk section that changes. So each chunk now changes in one go, nearest chunks most often, and at most 60 chunks change per real second at any tick rate. At tick rate 10,000 in snowfall the worst frame went from 116 ms to between 19 and 50 ms over several runs, and frames over 50 ms from 18 to none (`gradlew runFrames`, render distance 16).
 - A chunk visited less often gets everything it missed at once, so nothing happens more slowly because of this.
+- A chunk is only sent to players once it shows today's snow, trees and ice, the same way the game waits for its light. Before, new land appeared bare and turned white afterwards. While players wait, the time limit per tick is stretched to 2.5 times its value, and the nearest chunks come first.
 - After the date is changed by command, chunks follow at the same rate, nearest first. The whole view takes up to a minute.
 - A chunk's turn and a change of date stop when their time is up and go on in the next tick.
-- **Differs:** a few single ticks take 10 to 25 ms, over the target of 10, mostly while a world loads or right after a date is set. Snowfall at ten times the normal speed in a blizzard averages 5.4 ms.
+- **Differs:** a few single ticks take 10 to 22 ms, over the target of 10, mostly while land loads or right after a date is set. Snowfall at ten times the normal speed in a blizzard averages 3.3 ms.
 - Snow slides move up to 160 layers per tick. With 96, slides on large mountains came minutes late.
 - A new world starts in Early Spring with the snow of the winter before it, which then melts.
 

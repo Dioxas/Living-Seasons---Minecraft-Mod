@@ -29,10 +29,10 @@ class SlidesTest {
 		}
 
 		@Override
-		public boolean move(int fromX, int fromZ, int toX, int toZ) {
-			snow[fromX][fromZ]--;
-			snow[toX][toZ]++;
-			return true;
+		public int move(int fromX, int fromZ, int toX, int toZ, int amount) {
+			snow[fromX][fromZ] -= amount;
+			snow[toX][toZ] += amount;
+			return amount;
 		}
 
 		int total() {
@@ -47,10 +47,14 @@ class SlidesTest {
 	}
 
 	private static int settle(Slides slides, Field field) {
+		return settle(slides, field, 13, 13, 8);
+	}
+
+	private static int settle(Slides slides, Field field, int difference, int loose, int amount) {
 		int moves = 0;
 		int steps = 0;
 		while (!slides.isEmpty()) {
-			if (slides.step(field, 13, 4, LIMIT)) {
+			if (slides.step(field, difference, loose, amount, LIMIT)) {
 				moves++;
 			}
 			assertTrue(++steps < 5_000_000, "the queue must empty");
@@ -59,7 +63,7 @@ class SlidesTest {
 	}
 
 	@Test
-	void twelveLayersHoldAndThirteenSlide() {
+	void twelveLayersHoldAndThirteenDropToFive() {
 		Field field = new Field();
 		Slides slides = new Slides();
 		field.snow[30][30] = 12;
@@ -68,7 +72,23 @@ class SlidesTest {
 		field.snow[30][30] = 13;
 		slides.check(30, 30, LIMIT);
 		assertEquals(1, settle(slides, field));
-		assertEquals(12, field.snow[30][30]);
+		assertEquals(5, field.snow[30][30]);
+	}
+
+	@Test
+	void smallStepsAndThinCoversLimitTheAmount() {
+		Field field = new Field();
+		field.snow[30][30] = 40;
+		Slides slides = new Slides();
+		slides.check(30, 30, LIMIT);
+		settle(slides, field, 3, 1, 8);
+		assertEquals(40, field.total());
+		field = new Field();
+		field.ground[30][30] = 200;
+		field.snow[30][30] = 4;
+		slides.check(30, 30, LIMIT);
+		settle(slides, field, 13, 4, 8);
+		assertEquals(1, field.snow[30][30]);
 	}
 
 	@Test
@@ -77,11 +97,11 @@ class SlidesTest {
 		field.snow[32][32] = 4000;
 		Slides slides = new Slides();
 		slides.check(32, 32, LIMIT);
-		assertTrue(settle(slides, field) > 1000);
+		assertTrue(settle(slides, field) > 100);
 		assertEquals(4000, field.total());
 		for (int x = 1; x < SIZE - 1; x++) {
 			for (int z = 1; z < SIZE - 1; z++) {
-				if (field.snow[x][z] >= 4) {
+				if (field.snow[x][z] >= 13) {
 					for (int dx = -1; dx <= 1; dx++) {
 						for (int dz = -1; dz <= 1; dz++) {
 							assertTrue(field.height(x, z) - field.height(x + dx, z + dz) < 13);
@@ -97,7 +117,7 @@ class SlidesTest {
 		Field field = new Field();
 		for (int x = 0; x < 32; x++) {
 			java.util.Arrays.fill(field.ground[x], 200);
-			java.util.Arrays.fill(field.snow[x], 3);
+			java.util.Arrays.fill(field.snow[x], 12);
 		}
 		Slides slides = new Slides();
 		for (int z = 0; z < SIZE; z++) {

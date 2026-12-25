@@ -16,7 +16,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 /** Snow, avalanches, roofs, meltwater, leaf piles and fire. */
 public class WorldTests {
 	@GameTest(skyAccess = true, padding = 4)
-	public void twelveLayersHoldThirteenSlide(GameTestHelper test) {
+	public void twelveLayersHoldThirteenDropToFive(GameTestHelper test) {
 		Scene.at(test, Scene.MID_WINTER, false, () -> {
 			Scene.floor(test, 0, 7, 1, Blocks.STONE);
 			test.assertValueEqual(Scene.addSnow(test, 4, 4, 12), 12, "layers added");
@@ -24,7 +24,7 @@ public class WorldTests {
 			test.assertValueEqual(Scene.snow(test, 4, 4), 12, "a difference of 12 is stable");
 			Scene.addSnow(test, 4, 4, 1);
 			Scene.settle(test);
-			test.assertValueEqual(Scene.snow(test, 4, 4), 12, "a difference of 13 slides");
+			test.assertValueEqual(Scene.snow(test, 4, 4), 5, "eight of 13 layers fall at once");
 			int around = 0;
 			for (int x = 3; x <= 5; x++) {
 				for (int z = 3; z <= 5; z++) {
@@ -401,6 +401,100 @@ public class WorldTests {
 			}
 			test.assertValueEqual(Scene.count(test, 0, 7, 1, 1, Blocks.GRASS_BLOCK), 64, "grass blocks");
 			test.assertValueEqual(Scene.count(test, 0, 7, 2, 2, Blocks.FIRE), 0, "fires");
+		});
+		test.succeed();
+	}
+
+	/** Plays the turns of every fire on a dry meadow of 12 by 12 blocks and returns the ticks until the far side burns. */
+	private static int race(GameTestHelper test) {
+		Wildfire.clear();
+		Scene.floor(test, -2, 9, 1, ModBlocks.DRY_GRASS);
+		ServerLevel level = test.getLevel();
+		test.setBlock(-2, 2, 4, Blocks.FIRE);
+		java.util.Map<BlockPos, Integer> next = new java.util.HashMap<>();
+		int ticks = 0;
+		boolean across = false;
+		while (!across && ticks < 3000) {
+			ticks++;
+			for (BlockPos pos : BlockPos.betweenClosed(-2, 2, -2, 9, 2, 9)) {
+				BlockPos at = test.absolutePos(pos);
+				if (!level.getBlockState(at).is(Blocks.FIRE)) {
+					next.remove(at);
+					continue;
+				}
+				across |= pos.getX() == 9;
+				Integer due = next.get(at);
+				if (due == null || due <= ticks) {
+					if (due != null) {
+						level.getBlockState(at).tick(level, at, level.getRandom());
+					}
+					next.put(at, ticks + Wildfire.delay(level, at, 30 + level.getRandom().nextInt(10)));
+				}
+			}
+		}
+		for (int y = 2; y <= 3; y++) {
+			Scene.floor(test, -2, 9, y, Blocks.AIR);
+		}
+		return ticks;
+	}
+
+	/** The median, because now and then a single flame goes out before it catches. */
+	private static int typicalRace(GameTestHelper test) {
+		int[] ticks = new int[5];
+		for (int i = 0; i < ticks.length; i++) {
+			ticks[i] = race(test);
+		}
+		java.util.Arrays.sort(ticks);
+		return ticks[2];
+	}
+
+	@GameTest(skyAccess = true, padding = 6)
+	public void fireRacesOverDryGrass(GameTestHelper test) {
+		Scene.at(test, Scene.MID_SUMMER, false, () -> {
+			// Vanilla only lets fire spread near players, and here are none.
+			var rules = test.getLevel().getGameRules();
+			var radius = net.minecraft.world.level.gamerules.GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER;
+			int usual = rules.get(radius);
+			rules.set(radius, -1, test.getLevel().getServer());
+			int ticks = typicalRace(test);
+			Scene.set(Settings.GRASS_FIRE_SPEED, 1);
+			Scene.set(Settings.GRASS_FIRE_CHANCE, 45);
+			int before = typicalRace(test);
+			rules.set(radius, usual, test.getLevel().getServer());
+			org.slf4j.LoggerFactory.getLogger("living_seasons_measure").info("Fire crosses 11 blocks of dry grass in {} ticks, with the values of version 2 in {}", ticks, before);
+			test.assertTrue(ticks < 250 && ticks * 2 < before, "ticks to cross the meadow: " + ticks + ", slow fire " + before);
+		});
+		test.succeed();
+	}
+
+	/** Players must not see a chunk before it shows today's season. */
+	@GameTest(skyAccess = true)
+	public void chunksWaitUntilTheyAreFinished(GameTestHelper test) {
+		// Chunks of other tests must not be set to winter here, so the queue is emptied at the real date.
+		for (int i = 0; i < 20000 && CatchUp.waiting() > 0; i++) {
+			Work.beginTick();
+			CatchUp.tick(test.getLevel());
+		}
+		test.assertValueEqual(CatchUp.waiting(), 0, "chunks in the queue");
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.STONE);
+			LevelChunk chunk = Scene.chunk(test, test.absolutePos(new BlockPos(4, 2, 4)));
+			Tracked tracked = Tracked.of(chunk);
+			int canopy = tracked.canopy;
+			tracked.jumped = false;
+			tracked.seen = dev.livingseasons.season.SeasonView.SERVER.total;
+			test.assertTrue(CatchUp.hold(test.getLevel(), chunk) == null, "a finished chunk is sent at once");
+			tracked.seen = -1;
+			var held = CatchUp.hold(test.getLevel(), chunk);
+			test.assertTrue(held != null && !held.isDone(), "an unfinished chunk waits");
+			for (int i = 0; i < 2000 && !held.isDone(); i++) {
+				Work.beginTick();
+				CatchUp.tick(test.getLevel());
+			}
+			test.assertTrue(held.isDone(), "it is released");
+			test.assertTrue(Scene.snow(test, 4, 4) > 0, "with its snow");
+			test.assertTrue(CatchUp.hold(test.getLevel(), chunk) == null, "and does not wait again");
+			tracked.canopy = canopy;
 		});
 		test.succeed();
 	}

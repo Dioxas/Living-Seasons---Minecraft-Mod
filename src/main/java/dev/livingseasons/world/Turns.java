@@ -20,8 +20,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class Turns {
 	/** Distances to the nearest player in chunks, and the ticks between two turns up to there. */
 	private static final int[] DISTANCES = {1, 3, 6, 10};
-	private static final int[] INTERVALS = {100, 400, 1000, 2000};
-	private static final int FAR_INTERVAL = 4000;
+	private static final int[] INTERVALS = {100, 200, 500, 900};
+	/** Even far away less than one layer falls between two turns, so no chunk turns white at once. */
+	private static final int FAR_INTERVAL = 1800;
 	/** After a jump of the calendar this long, a chunk is set to today's state instead of being simulated. */
 	private static final long JUMP = 3L * Calendar.TICKS_PER_DAY;
 	private static final int MOST_PER_TICK = 4;

@@ -16,14 +16,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Grass in the sun dries out in summer. It starts in small patches that grow slowly until autumn, when they shrink
- * again. Only this grass carries a fire.
+ * Grass in the sun dries out in summer. It starts in small patches that grow quickly in the first days of summer and
+ * shrink again in autumn. Only this grass carries a fire.
  */
 public final class DryGrass {
 	private static final int PATCH = 10;
-	private static final double FOLLOW_PER_DAY = 3;
+	private static final double FOLLOW_PER_DAY = 6;
 	/** Chance per day that dry grass spreads to a neighbour outside the patches of this year. */
-	private static final double CREEP_PER_DAY = 0.15;
+	private static final double CREEP_PER_DAY = 1.5;
+	/** How far beyond its patches dry grass spreads, as a share of all grass. */
+	private static final double FRINGE = 0.12;
 	private static final double RAIN_PER_DAY = 0.35;
 	private static final BlockPos.MutableBlockPos SIDE = new BlockPos.MutableBlockPos();
 
@@ -41,7 +43,7 @@ public final class DryGrass {
 			case COLD -> 0.5;
 			case TROPICAL -> 0.2;
 		};
-		return Curves.window(year, 2.6, 5, 5.9, 7) * thirst * Settings.DRY_SHARE.get() / 100;
+		return Curves.window(year, 2.6, 3.4, 5.9, 7) * thirst * Settings.DRY_SHARE.get() / 100;
 	}
 
 	private static boolean belongs(double share, int x, int z) {
@@ -63,7 +65,7 @@ public final class DryGrass {
 				set(level, chunk, ground, state, false);
 			}
 		} else if (share > 0 && !raining && (belongs(share, ground.getX(), ground.getZ()) ? random.nextDouble() < FOLLOW_PER_DAY * days
-				: SeasonView.SERVER.stages() < 5.9 && random.nextDouble() < CREEP_PER_DAY * days && touchesDry(level, ground, random))) {
+				: SeasonView.SERVER.stages() < 5.9 && belongs(share + FRINGE, ground.getX(), ground.getZ()) && random.nextDouble() < CREEP_PER_DAY * days && touchesDry(level, ground, random))) {
 			set(level, chunk, ground, state, true);
 		}
 	}

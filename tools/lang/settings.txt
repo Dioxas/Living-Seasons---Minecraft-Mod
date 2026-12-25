@@ -114,6 +114,7 @@ snow.melt_speed|Melting speed|How quickly snow melts.|Velocidade de degelo|A rap
 avalanches.enabled|Avalanches|Steep snow slides down. Also the game rule living_seasons:avalanches.|Avalanches|A neve em declives fortes desliza. É também a regra living_seasons:avalanches.
 avalanches.difference|Steepness that slides|Snow slides when a neighbour is this many layers lower.|Inclinação que desliza|A neve desliza quando um vizinho está este número de camadas mais abaixo.
 avalanches.min_loose|Loose snow needed|A column with fewer layers than this does not slide, so cliffs keep a thin cover.|Neve solta necessária|Uma coluna com menos camadas não desliza, por isso as falésias mantêm uma camada fina.
+avalanches.amount|Layers per slide|How many layers fall at once. A column of 13 layers drops to 5.|Camadas por deslizamento|Quantas camadas caem de uma vez. Uma coluna de 13 camadas desce para 5.
 avalanches.speed|Slide speed|The most layers that can slide in one tick.|Velocidade do deslizamento|O máximo de camadas que podem deslizar num tick.
 avalanches.large_from|Large avalanche|From this many slides at once there is rumbling, a snow cloud and a push.|Avalanche grande|A partir deste número de deslizamentos há estrondo, nuvem de neve e empurrão.
 avalanches.push|Push|How hard large avalanches push you.|Empurrão|A força com que as avalanches grandes te empurram.
@@ -261,4 +262,5 @@ icicles.max_damage|Most icicle damage|The most damage one falling icicle can do.
 fire.dry_from|Grass starts to dry|Grass can burn once fire spreads this many times faster than usual.|A erva começa a secar|A erva pode arder quando o fogo se espalha este número de vezes mais depressa do que o normal.
 fire.dry_full|Grass is fully dry|At this fire spread grass burns most easily.|A erva está totalmente seca|Com esta propagação do fogo a erva arde com mais facilidade.
 fire.grass_chance|Fire over grass|Chance that a fire sets dry grass beside it alight.|Fogo pela erva|Probabilidade de um fogo pegar à erva seca ao lado.
+fire.grass_speed|Speed over grass|How much faster than other fire a fire on dry grass moves on and burns out.|Velocidade na erva|Quanto mais depressa do que outro fogo avança e se apaga o fogo na erva seca.
 fire.scorch_chance|Ground burns|Chance that burning grass turns into scorched grass.|O solo arde|Probabilidade de a erva a arder ficar queimada.

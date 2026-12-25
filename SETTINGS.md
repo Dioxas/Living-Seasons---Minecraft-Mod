@@ -232,7 +232,8 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 |---|---|---|---|---|
 | Avalanches | Steep snow slides down. Also the game rule living_seasons:avalanches. | On | On, Off | `avalanches.enabled` |
 | Steepness that slides | Snow slides when a neighbour is this many layers lower. | 13 layers | 2 layers to 256 layers | `avalanches.difference` |
-| Loose snow needed | A column with fewer layers than this does not slide, so cliffs keep a thin cover. | 4 layers | 1 layers to 256 layers | `avalanches.min_loose` |
+| Loose snow needed | A column with fewer layers than this does not slide, so cliffs keep a thin cover. | 13 layers | 1 layers to 256 layers | `avalanches.min_loose` |
+| Layers per slide | How many layers fall at once. A column of 13 layers drops to 5. | 8 layers | 1 layers to 64 layers | `avalanches.amount` |
 | Slide speed | The most layers that can slide in one tick. | 160 per tick | 1 per tick to 2048 per tick | `avalanches.speed` |
 | Large avalanche | From this many slides at once there is rumbling, a snow cloud and a push. | 40 layers | 1 layers to 10000 layers | `avalanches.large_from` |
 | Push | How hard large avalanches push you. | 0.18× | 0× to 2× | `avalanches.push` |
@@ -373,7 +374,8 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Dry grass burns | Fire races over dry grass. Green grass never burns. | On | On, Off | `fire.dry_grass` |
 | Grass starts to dry | Grass can burn once fire spreads this many times faster than usual. | 1.5× | 0× to 20× | `fire.dry_from` |
 | Grass is fully dry | At this fire spread grass burns most easily. | 4× | 0× to 20× | `fire.dry_full` |
-| Fire over grass | Chance that a fire sets dry grass beside it alight. | 45% | 0% to 100% | `fire.grass_chance` |
+| Fire over grass | Chance that a fire sets dry grass beside it alight. | 75% | 0% to 100% | `fire.grass_chance` |
+| Speed over grass | How much faster than other fire a fire on dry grass moves on and burns out. | 3× | 1× to 10× | `fire.grass_speed` |
 | Ground burns | Chance that burning grass turns into scorched grass. | 60% | 0% to 100% | `fire.scorch_chance` |
 | Fires per area | The most fires that keep spreading in an area of 32 by 32 blocks. | 160 per area | 1 per area to 4096 per area | `fire.max_active` |
 | Scorched grass | Burned grass blocks turn into scorched grass and recover later. | On | On, Off | `fire.scorched_grass` |
@@ -441,7 +443,7 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Time per tick | The most time the mod may use per server tick. Work that does not fit waits. | 3 ms | 0.25 ms to 40 ms | `performance.tick_budget` |
 | Longest queue | The most waiting steps in one queue, such as sliding snow. | 65536 steps | 1024 steps to 1048576 steps | `performance.queue_limit` |
 | Surface updates | How often each area is brought up to date. It does not change how fast things happen. | 1× | 0.1× to 10× | `performance.column_samples` |
-| Areas per second | The most chunks that change per real second, at any tick rate. Lower it if the game stutters while it snows. | 30 chunks | 1 chunks to 1000 chunks | `performance.chunks_per_second` |
+| Areas per second | The most chunks that change per real second, at any tick rate. Lower it if the game stutters while it snows. | 60 chunks | 1 chunks to 1000 chunks | `performance.chunks_per_second` |
 | Catch up | Areas you left for a long time are brought up to date when you return. | On | On, Off | `performance.catch_up` |
 | Leaf updates per frame *(player)* | How many chunk sections may be redrawn per frame when leaves change. | 2 sections | 1 sections to 64 sections | `performance.chunks_per_frame` |
 | Most particles *(player)* | The most particles of this mod at the same time. | 600 particles | 0 particles to 8000 particles | `performance.particle_cap` |
