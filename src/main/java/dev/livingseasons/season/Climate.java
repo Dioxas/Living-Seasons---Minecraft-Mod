@@ -16,6 +16,7 @@ public enum Climate {
 	TEMPERATE, COLD, HOT, TROPICAL, OCEAN;
 
 	private static final Climate[] ALL = values();
+	public static final int COUNT = ALL.length;
 	/** Vanilla's own limit between rain and snow, used to find biomes that are snowy all year. */
 	private static final float SNOWY_BIOME = 0.15F;
 
@@ -33,7 +34,11 @@ public enum Climate {
 
 	/** The behaviour the player chose for the biome's group. */
 	public static Climate behaviour(Holder<Biome> biome) {
-		return ALL[Settings.CLIMATE_BEHAVIOUR[group(biome).ordinal()].whole()];
+		return behaviour(group(biome).ordinal());
+	}
+
+	public static Climate behaviour(int group) {
+		return ALL[Settings.CLIMATE_BEHAVIOUR[group].whole()];
 	}
 
 	public boolean canSnow() {
@@ -50,7 +55,11 @@ public enum Climate {
 
 	/** Daytime air temperature in °C, before weather, shade or shelter. */
 	public static double airTemperature(double year, Holder<Biome> biome, int y, int seaLevel) {
-		int group = group(biome).ordinal();
+		return airTemperature(year, group(biome).ordinal(), y, seaLevel);
+	}
+
+	/** The same for a climate group. */
+	public static double airTemperature(double year, int group, int y, int seaLevel) {
 		double strength = Settings.CLIMATE_STRENGTH[group].get() / 100.0;
 		Setting[] air = Settings.AIR_TEMPERATURE;
 		double temperature = Settings.at(air, year);

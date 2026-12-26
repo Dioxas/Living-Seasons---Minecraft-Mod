@@ -6,6 +6,7 @@ import dev.livingseasons.client.screen.ScreenHooks;
 import dev.livingseasons.client.screen.SettingsScreen;
 import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
+import dev.livingseasons.world.Avalanches;
 import dev.livingseasons.world.CatchUp;
 import dev.livingseasons.world.Tracked;
 import dev.livingseasons.world.Turns;
@@ -22,6 +23,11 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /** Starts the real client, goes through a year and every screen, and takes a picture of each step. */
@@ -47,6 +53,9 @@ public final class ClientTest implements FabricClientGameTest {
 		if (wanted("play")) {
 			play(context);
 		}
+		if (wanted("nature")) {
+			nature(context);
+		}
 		TestWorldSave save;
 		int[] before = new int[4];
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -56,6 +65,9 @@ public final class ClientTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			if (wanted("seasons")) {
 				seasons(context, server);
+			}
+			if (wanted("avalanche")) {
+				avalanche(context, server);
 			}
 			if (wanted("piles")) {
 				piles(context, server);
@@ -115,6 +127,67 @@ public final class ClientTest implements FabricClientGameTest {
 			picture(context, "play_blizzard");
 			check(average < 2, "Average tick time with one player: " + average);
 		}
+	}
+
+	/** Water in an ordinary world while it freezes, and the floor of a forest in autumn, both from above. */
+	private static void nature(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> settings.setSeed("7")).create()) {
+			TestServerContext server = world.getServer();
+			run(server, "difficulty peaceful", "gamemode spectator @a", "time set 5000", "weather clear", "gamerule minecraft:advance_weather false",
+					"seasons config set performance.chunks_per_second 1000", "seasons set mid_autumn");
+			look(context, server, Biomes.RIVER, 70);
+			for (String date : new String[] {"early_winter 1", "early_winter 3", "early_winter 5", "mid_winter 3"}) {
+				run(server, "seasons set " + date);
+				settle(context, server);
+				world.getConnection().waitForChunksRender();
+				picture(context, "nature_ice_" + date.replace(' ', '_'));
+			}
+			run(server, "seasons set late_autumn");
+			look(context, server, Biomes.FOREST, 30);
+			settle(context, server);
+			world.getConnection().waitForChunksRender();
+			picture(context, "nature_leaves");
+		}
+	}
+
+	private static void look(ClientGameTestContext context, TestServerContext server, ResourceKey<Biome> biome, int above) {
+		server.runOnServer(s -> {
+			var player = s.getPlayerList().getPlayers().getFirst();
+			var found = s.overworld().findClosestBiome3d(holder -> holder.is(biome), player.blockPosition(), 3000, 32, 64);
+			check(found != null, "No such biome nearby");
+			player.teleportTo(s.overworld(), found.getFirst().getX() + 0.5, 63 + above, found.getFirst().getZ() + 0.5, java.util.Set.of(), 0, 75, true);
+		});
+		context.waitTicks(200);
+	}
+
+	/** A snowy hillside before, during and after an avalanche. */
+	private static void avalanche(ClientGameTestContext context, TestServerContext server) {
+		run(server, "seasons config set performance.chunks_per_second 1000", "gamemode spectator @a", "seasons set mid_autumn", "weather clear");
+		server.runOnServer(s -> {
+			var level = s.overworld();
+			for (int x = 60; x < 124; x++) {
+				for (int z = -30; z < 34; z++) {
+					int hill = Math.max(0, x < 64 ? 0 : 40 - (x - 64) * 2 + (int) Math.round(3 * Math.sin(z / 5.0)));
+					for (int y = 0; y < hill; y++) {
+						level.setBlock(new BlockPos(x, -60 + y, z), Blocks.STONE.defaultBlockState(), 2);
+					}
+				}
+			}
+		});
+		run(server, "tp @a 122 -30 2 90 30", "seasons set mid_winter");
+		settle(context, server);
+		picture(context, "avalanche_before");
+		server.runOnServer(s -> {
+			for (int z = -2; z < 3; z++) {
+				Avalanches.start(s.overworld(), 68, z);
+			}
+		});
+		for (int i = 1; i <= 4; i++) {
+			context.waitTicks(i * 15);
+			picture(context, "avalanche_" + i);
+		}
+		check(server.computeOnServer(s -> Avalanches.waiting()) == 0, "The avalanche never ended");
+		run(server, "seasons config reset all", "gamemode creative @a");
 	}
 
 	/** What has to survive saving and loading: snow the mod knows as its own, a setting and the date. */
@@ -204,6 +277,13 @@ public final class ClientTest implements FabricClientGameTest {
 		run(server, "gamemode spectator @a", "tp @a -30 -57.5 -19 0 25");
 		context.waitTicks(30);
 		picture(context, "leaf_piles");
+		// Somebody walks through the leaves, then looks back at the path.
+		run(server, "fill -40 -60 -20 -20 -57 -4 minecraft:air", "fill -36 -60 -20 -24 -60 -4 living_seasons:leaf_pile_orange[layers=5]",
+				"gamemode survival @a", "tp @a -30 -60 -19.5 0 20");
+		context.getInput().holdKeyFor(options -> options.keyUp, 60);
+		run(server, "gamemode spectator @a", "tp @a -30 -56.5 -21 0 35");
+		context.waitTicks(20);
+		picture(context, "leaf_path");
 		run(server, "seasons set mid_winter", "fill -40 -60 -20 -20 -57 -4 minecraft:air", "fill -36 -62 -16 -24 -61 -9 minecraft:water",
 				"fill -36 -61 -16 -33 -61 -9 minecraft:ice", "fill -32 -61 -16 -29 -61 -9 living_seasons:lake_ice", "fill -28 -61 -16 -25 -61 -9 living_seasons:thin_ice",
 				"setblock -27 -61 -15 living_seasons:thin_ice[cracks=1]", "setblock -27 -61 -13 living_seasons:thin_ice[cracks=2]",

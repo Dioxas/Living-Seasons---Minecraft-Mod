@@ -14,7 +14,6 @@ Java 25 is required. A copy may sit in `.tools/jdk` (not in git); set `JAVA_HOME
 | `./gradlew runClientGameTest` | Starts the client, opens a world and takes screenshots. `-Pparts=body` runs one part, `-Pwith=sodium,iris,modmenu` adds other mods |
 | `./gradlew runMeasure` | Times every system on a dedicated server (eula in `build/run/measure`) |
 | `./gradlew runFrames` | Measures frame times of the real client, also at tick rate 10000. Run it alone |
-| `./gradlew runFrames` | Measures frame times of the real client, also at tick rate 10000. Run it alone |
 | `./gradlew test -PupdateDocs` | Writes `SETTINGS.md` from the registry |
 | `./gradlew runClient` / `runServer` | Play |
 | `python tools/lang/generate_lang.py` | Language files from `tools/lang/*.txt` |
@@ -25,7 +24,7 @@ Java 25 is required. A copy may sit in `.tools/jdk` (not in git); set `JAVA_HOME
 
 - `settings/`: one registry (`Settings`) holds every number. Files, screen, commands, sync and `SETTINGS.md` come from it. `Settings.ACTIVE` holds the values in force. Game rules are a view of four of them (`WorldSettings`).
 - `season/`: `Calendar` counts ticks, `SeasonState` saves them, `SeasonView` is the snapshot everybody reads (`SERVER` and `CLIENT` are separate objects). Systems read `Curves`, never `if (winter)`.
-- `world/`: `WorldSystems` is the scheduler hook, `Work` the shared time budget, `Turns` gives each chunk its turn (limited per real second, because every changed chunk is redrawn by the client), `Columns` everything on the surface in one turn, `Canopy` falling and returning leaves, `CatchUp` sets a chunk to a date, `Tracked` what the mod placed in a chunk, `Edits` the only way the mod changes blocks.
+- `world/`: `WorldSystems` is the scheduler hook, `Work` the shared time budget, `Turns` gives each chunk its turn (limited per real second, because every changed chunk is redrawn by the client), `Columns` everything on the surface in one turn, `Canopy` falling and returning leaves, `CatchUp` sets a chunk to a date, `Surroundings` the shore and the climates around a chunk, across its borders, `Slides` lumps and avalanches, `Tracked` what the mod placed in a chunk, `Edits` the only way the mod changes blocks.
 - `body/`: `BodyModel` is pure arithmetic, `Body` connects it to players.
 - `mixin/`: small hooks where Fabric API has no event. Each says why it exists.
 - `src/client`: rendering, HUD, screens. Never referenced from `src/main`.

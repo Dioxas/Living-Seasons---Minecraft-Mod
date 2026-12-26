@@ -92,12 +92,14 @@ leaves.regrow_until|Leaves full by|When the last mountaintop is green again.|Fol
 leaves.piles|Leaf piles|Fallen leaves collect in piles on the ground.|Montes de folhas|As folhas caídas juntam-se em montes no chão.
 leaves.pile_height|Highest pile|How many layers one block of leaves can have.|Altura máxima do monte|Quantas camadas pode ter um bloco de folhas.
 leaves.pile_rate|Falling rate|How quickly piles build up under trees.|Ritmo de queda|A rapidez com que se formam montes debaixo das árvores.
+leaves.spread|How far leaves fly|How many blocks from their branch falling leaves can land.|Alcance das folhas|A quantos blocos do ramo podem cair as folhas.
 leaves.drift|Wind moves piles|Piles drift with the wind and gather at obstacles.|O vento move os montes|Os montes deslocam-se com o vento e juntam-se nos obstáculos.
 leaves.drift_speed|Drift speed|How quickly the wind carries piles along.|Velocidade da deriva|A rapidez com que o vento leva os montes.
 leaves.rain_stops_drift|Rain stops the drift|Wet piles stay where they are until the rain ends.|A chuva para a deriva|Os montes molhados ficam no lugar até a chuva parar.
-leaves.trail|Pushing leaves|Walking through a pile pushes leaves ahead and leaves a trail.|Empurrar folhas|Andar por um monte empurra as folhas e deixa um rasto.
+leaves.trail|Clear paths|Walking through leaves pushes them to both sides and opens a path.|Caminhos limpos|Andar pelas folhas empurra-as para os lados e abre um caminho.
 leaves.trail_interval|Time between pushes|How long it takes until the same player or mob pushes leaves again.|Tempo entre empurrões|Quanto tempo passa até o mesmo jogador ou criatura voltar a empurrar folhas.
 leaves.trail_layers|Leaves per push|How many layers are pushed aside at once.|Folhas por empurrão|Quantas camadas são empurradas de cada vez.
+leaves.trail_stays|Paths stay clear|How long no new leaves settle where somebody has walked.|Duração do caminho|Durante quanto tempo não caem folhas novas onde alguém passou.
 leaves.sinking|Sinking into leaves|You sink slowly into deep piles. It never hurts.|Afundar nas folhas|Afundas-te devagar nos montes altos. Nunca magoa.
 leaves.slowdown|Slowdown in leaves|How much slower you are inside a pile.|Lentidão nas folhas|Quanto mais devagar andas dentro de um monte.
 leaves.snow_buries|Snow buries piles|Snow settles on top of leaf piles and crushes them slowly.|A neve cobre os montes|A neve assenta sobre os montes de folhas e esmaga-os aos poucos.
@@ -115,7 +117,11 @@ avalanches.enabled|Avalanches|Steep snow slides down. Also the game rule living_
 avalanches.difference|Steepness that slides|Snow slides when a neighbour is this many layers lower.|Inclinação que desliza|A neve desliza quando um vizinho está este número de camadas mais abaixo.
 avalanches.min_loose|Loose snow needed|A column with fewer layers than this does not slide, so cliffs keep a thin cover.|Neve solta necessária|Uma coluna com menos camadas não desliza, por isso as falésias mantêm uma camada fina.
 avalanches.amount|Layers per slide|How many layers fall at once. A column of 13 layers drops to 5.|Camadas por deslizamento|Quantas camadas caem de uma vez. Uma coluna de 13 camadas desce para 5.
-avalanches.speed|Slide speed|The most layers that can slide in one tick.|Velocidade do deslizamento|O máximo de camadas que podem deslizar num tick.
+avalanches.speed|Slide speed|The most lumps of snow that can move in one tick.|Velocidade do deslizamento|O máximo de blocos de neve que se podem mover num tick.
+avalanches.flow|Whole slopes come down|When one slide sets off the next, all the snow around runs down to the foot of the slope.|A encosta inteira desaba|Quando um deslizamento provoca o seguinte, toda a neve à volta desce até ao fundo da encosta.
+avalanches.radius|Avalanche size|How far from its start an avalanche tears snow loose.|Tamanho da avalanche|Até que distância do início uma avalanche solta a neve.
+avalanches.keep|Snow left on the slope|How many layers stay where an avalanche has passed.|Neve que fica na encosta|Quantas camadas ficam por onde passou uma avalanche.
+avalanches.slope|Slope of the debris|The snow settles at the bottom once neighbours differ by less than this. Lower values spread it wider.|Inclinação dos detritos|A neve assenta no fundo quando a diferença entre vizinhos é menor do que isto. Valores baixos espalham-na mais.
 avalanches.large_from|Large avalanche|From this many slides at once there is rumbling, a snow cloud and a push.|Avalanche grande|A partir deste número de deslizamentos há estrondo, nuvem de neve e empurrão.
 avalanches.push|Push|How hard large avalanches push you.|Empurrão|A força com que as avalanches grandes te empurram.
 avalanches.burying|Burying|Avalanches can bury players. You can always dig yourself out.|Soterramento|As avalanches podem soterrar jogadores. Consegues sempre escavar a saída.

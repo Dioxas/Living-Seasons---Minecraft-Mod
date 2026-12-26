@@ -14,6 +14,7 @@ Everything the design left open, and every place where the mod differs from it. 
 
 ## Body temperature
 - 37 to 34 takes 300 seconds on a Mid Winter day, 188 at night or in a blizzard. 37 to 40 takes 480 seconds in the plains sun. Recovery takes 60.
+- **Asked for by the author:** milder cold, such as in Early Winter, takes a degree in two minutes. Before it could take more than four.
 - In mild biomes the cold stops at 34.6 before Mid Winter, so Early Winter slows but never kills.
 - Rain makes it feel 5 degrees cooler, which also helps in summer.
 - "Held torch" means torches only, not lanterns.
@@ -21,32 +22,30 @@ Everything the design left open, and every place where the mod differs from it. 
 ## Autumn
 - **Differs, asked for by the author after play-testing:** leaves fall as whole blocks and the same blocks grow back in spring. The design wanted see-through leaf blocks that stay. The mod remembers every fallen block in its chunk.
 - Leaves only grow back where the trunk still stands and the place is free. Leaves placed by players fall and return too, without needing a trunk; "Placed leaves fall too" switches that off.
-- One block of leaves makes two layers of a pile. Trees now start to shed at the end of Early Autumn and are bare by the middle of Late Autumn. In winter only part of the leaves is still on the ground.
+- One block of leaves makes five layers. Each layer lands up to seven blocks away, on the thinnest of four places, so leaves cover the ground of a forest instead of lying in heaps under the trunks. Wind takes the top off a heap first. Trees start to shed at the end of Early Autumn and are bare by the middle of Late Autumn. In winter only part of the leaves is still on the ground.
+- Trees that nobody visited since last winter drop their leaves again in autumn, so there are no bare chunks beside full ones.
 - Vines and pale hanging moss that held on to fallen leaves come down and return with them.
-- A walk pushes three layers at a time, mostly to the sides, until one is left on the path.
-- **Differs, asked for by the author after play-testing:** leaves fall as whole blocks and the same blocks grow back in spring. The design wanted see-through leaf blocks that stay. The mod remembers every fallen block in its chunk.
-- Leaves only grow back where the trunk still stands and the place is free. Leaves placed by players fall and return too, without needing a trunk; "Placed leaves fall too" switches that off.
-- One block of leaves makes two layers of a pile. Trees now start to shed at the end of Early Autumn and are bare by the middle of Late Autumn. In winter only part of the leaves is still on the ground.
-- Vines and pale hanging moss that held on to fallen leaves come down and return with them.
-- A walk pushes three layers at a time, mostly to the sides, until one is left on the path.
+- **Differs, asked for by the author:** walking opens a clear path. All leaves go to both sides, or to the far side if somebody walks along the edge of a block. For ten minutes no leaves settle on the path. The design left one layer.
 - Dark oak makes brown piles, cherry and red poplar red ones, birch, jungle and yellow poplar yellow ones, all others orange.
 - Piles placed by a player do not drift or rot, but walking still pushes them.
 - Leaves under snow come back in spring, one layer lower, and rot then. If a plant grew under the pile, the plant comes back instead.
 - Mushrooms grow while it rains and for one day after, but not on logs, where they would take the place of returning leaves.
 
 ## Winter
-- Lakes freeze several times faster than at first, about ten blocks from the shore per day of frost.
-- Lakes freeze several times faster than at first, about ten blocks from the shore per day of frost.
+- Lakes freeze several times faster than at first, about ten blocks from the shore per day of frost. The thickness at one place follows from the days of frost and the distance to the shore, measured across chunk borders, so ice has no straight edges where chunks meet. The distance is stretched a little here and there, so the edge winds. Ice thaws in the opposite order, the middle first.
 - Snow uses vanilla layers stacked on each other. Snowfall and settling are balanced to 8 to 12 layers on plains.
 - Grass and flowers under snow are remembered and come back.
 - **Differs, asked for by the author:** snow slides in lumps. A column holds 12 loose layers; with the 13th, eight fall at once and five stay. The design moved one layer at a time and let columns with only four loose layers slide.
+- **Differs, asked for by the author:** if a lump sets off the next column and the ground leads downhill, the whole slope comes down. The snow comes loose up to 24 blocks around, runs down to the foot, leaves about a layer behind and settles as a slope of less than three layers per block. Steps in the slope up to two blocks wide do not stop it. Treetops never start one.
+- Land that is new or was away for long gets 3 to 12 layers on steep ground, different from slope to slope, otherwise every mountain would come down at once when somebody arrives.
+- Climates blend into each other over about 15 blocks, for snow, ice and everything else on the ground, and the border winds a little. Biomes are stored in cells of four blocks, whose square outline showed before. Beaches take the climate of the land around them, so water beside a beach freezes like any other.
 - Snow lands in the lowest place among its neighbours and leaves from the highest, but only on ground of the same height. Flat land looks smooth, while slopes, drifts and avalanches keep their shape. The setting "Even snow" switches it off.
 - No snow lies on lake ice, so the ice stays visible and its stages readable.
 - Paths are worn by players only. Animals would trample every pasture flat.
 - Snow switched off melts within a few days even in frost.
 - A roof block is supported if a column of solid blocks reaches the ground within the distance, walking along the roof. Logs count as building material, not as ground.
 - Collapsed roof blocks fall as falling blocks.
-- Ice only gets thicker where no open water touches it, so its edge is always thin.
+- Next to water that stays open the ice gets thinner over a few blocks. A hole somebody made closes slowly. Seagrass that reaches the surface freezes over and comes back in spring.
 - Tinted glass is not a greenhouse roof, because it blocks light.
 - Sugar cane, cocoa and berry bushes are seasonal too.
 
@@ -66,9 +65,6 @@ Everything the design left open, and every place where the mod differs from it. 
 ## Calendar screen
 - It names the biome, sums up its climate, and crosses out the seasons that do nothing there. A season counts if it changes the land for good: deserts only have summer, jungles have no winter.
 
-## Calendar screen
-- It names the biome, sums up its climate, and crosses out the seasons that do nothing there. A season counts if it changes the land for good: deserts only have summer, jungles have no winter.
-
 ## Items
 - An item that is switched off cannot be crafted and does nothing, but stays in the world.
 - Sounds are built from vanilla sounds by reference. No audio files are shipped.
@@ -82,14 +78,14 @@ Everything the design left open, and every place where the mod differs from it. 
 - Client pictures show snowfall instead of rain through a small hook, because the client asks for rain in its own method.
 
 ## Performance
-- Measured on 441 chunks of steep forest with the limit per second lifted and ten times the usual turns: under 0.4 ms per tick on average from late spring to early winter, 0.7 to 1.3 ms in deep winter and thaw. One player on a snowy mountain in a blizzard costs about 0.5 ms. Flying over new land in winter takes about 5.6 ms per tick, because every chunk is finished before it is shown; 3 of 559 chunks still turned white afterwards, 68 of 560 before.
-- What made the game stutter was not the server but the client, which redraws every chunk section that changes. So each chunk now changes in one go, nearest chunks most often, and at most 60 chunks change per real second at any tick rate. At tick rate 10,000 in snowfall the worst frame went from 116 ms to between 19 and 50 ms over several runs, and frames over 50 ms from 18 to none (`gradlew runFrames`, render distance 16).
+- Measured on 441 chunks of steep forest with the limit per second lifted and ten times the usual turns: under 0.4 ms per tick on average from late spring to early winter, 1 to 2.3 ms in deep winter and thaw, about half of it avalanches. One player on a snowy mountain in a blizzard costs about 0.5 ms. Flying over new land in winter takes about 8.5 ms per tick, because every chunk is finished before it is shown; none of 541 chunks turned white afterwards.
+- What made the game stutter was not the server but the client, which redraws every chunk section that changes. So each chunk now changes in one go, nearest chunks most often, and at most 60 chunks change per real second at any tick rate. At tick rate 10,000 in snowfall the worst frame went from 116 ms to between 19 and 60 ms over several runs, and frames over 50 ms from 18 to at most 2 (`gradlew runFrames`, render distance 16).
 - A chunk visited less often gets everything it missed at once, so nothing happens more slowly because of this.
 - A chunk is only sent to players once it shows today's snow, trees and ice, the same way the game waits for its light. Before, new land appeared bare and turned white afterwards. While players wait, the time limit per tick is stretched to 2.5 times its value, and the nearest chunks come first.
 - After the date is changed by command, chunks follow at the same rate, nearest first. The whole view takes up to a minute.
 - A chunk's turn and a change of date stop when their time is up and go on in the next tick.
-- **Differs:** a few single ticks take 10 to 22 ms, over the target of 10, mostly while land loads or right after a date is set. Snowfall at ten times the normal speed in a blizzard averages 3.3 ms.
-- Snow slides move up to 160 layers per tick. With 96, slides on large mountains came minutes late.
+- **Differs:** a few single ticks take 10 to 22 ms, over the target of 10, mostly while land loads or right after a date is set. Snowfall at ten times the normal speed in a blizzard averages 3.6 ms.
+- Up to 160 lumps of snow move per tick, and only as many as fit into the time limit. In an avalanche a column moves at most once per tick, so the snow can be seen running down.
 - A new world starts in Early Spring with the snow of the winter before it, which then melts.
 
 ## Settings

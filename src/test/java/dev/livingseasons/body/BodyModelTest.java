@@ -40,6 +40,13 @@ class BodyModelTest {
 	}
 
 	@Test
+	void mildColdTakesADegreeInTwoMinutes() {
+		BodyModel.Surroundings s = midWinter();
+		s.airByDay = s.air = 0;
+		assertEquals(2, minutes(s, 37, 36), 0.1);
+	}
+
+	@Test
 	void nightAndBlizzardTakeThree() {
 		BodyModel.Surroundings night = midWinter();
 		night.night = true;

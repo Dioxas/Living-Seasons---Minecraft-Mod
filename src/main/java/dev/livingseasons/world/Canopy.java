@@ -29,10 +29,11 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 public final class Canopy {
 	private static final int STEPS = 128;
 	/** Layers of a leaf pile that one block of leaves makes. */
-	private static final double LAYERS_PER_LEAF = 2;
+	private static final double LAYERS_PER_LEAF = 5;
 	/** Once winter is here, part of the leaves of a chunk nobody saw have already blown away. */
-	private static final double LAYERS_AFTER_WINTER = 0.8;
-	private static final int SCATTER = 2;
+	private static final double LAYERS_AFTER_WINTER = 2;
+	/** Every layer picks the thinnest of this many places. */
+	private static final int TRIES = 4;
 	private static final int LONGEST_VINE = 24;
 	private static final int REACH = LeavesBlock.DECAY_DISTANCE - 1;
 	private static final Predicate<BlockState> FOLIAGE = state -> state.getBlock() instanceof LeavesBlock || clings(state);
@@ -67,6 +68,9 @@ public final class Canopy {
 	 */
 	static boolean pass(ServerLevel level, LevelChunk chunk, Tracked tracked, int limit, boolean all) {
 		double stages = SeasonView.SERVER.stages();
+		if (!all) {
+			tracked.autumn = isAutumn(stages);
+		}
 		int signature = signature(stages);
 		boolean fresh = tracked.canopy == Tracked.NOTHING;
 		boolean grown = stages < Settings.LEAF_TURN_FROM.get() && Foliage.regrown(stages, 1) >= 1 || !Settings.LEAF_BARE.on();
@@ -83,6 +87,46 @@ public final class Canopy {
 		}
 		tracked.canopy = signature;
 		return true;
+	}
+
+	static boolean isAutumn(double stages) {
+		return stages >= Settings.LEAF_TURN_FROM.get() && stages < 9;
+	}
+
+	/**
+	 * Trees that are bare since another year lost their leaves again meanwhile. Lets those leaves land too, or such a chunk
+	 * would have a clean floor beside chunks full of leaves.
+	 *
+	 * @param from how many of the bare places are done
+	 * @return how many are done now
+	 */
+	static int shedAgain(ServerLevel level, LevelChunk chunk, Tracked tracked, int from, int limit) {
+		double stages = SeasonView.SERVER.stages();
+		int to = Math.min(tracked.bare.size(), from + limit);
+		for (int i = from; i < to; i++) {
+			int packed = tracked.bare.getInt(i);
+			int key = Tracked.bareKey(packed);
+			BlockState state = tracked.bareState(packed);
+			int x = chunk.getPos().getBlockX(key & 15);
+			int y = Tracked.keyY(key);
+			int z = chunk.getPos().getBlockZ(key >> 4 & 15);
+			if (state.getBlock() instanceof LeavesBlock && Foliage.isBare(stages, Foliage.altitude(y, level.getSeaLevel()), Foliage.random(x, y, z))) {
+				shed(level, x, y, z, state, stages);
+			}
+		}
+		return to;
+	}
+
+	private static void shed(ServerLevel level, int x, int y, int z, BlockState leaves, double stages) {
+		Block pile = Piles.colourOf(leaves);
+		if (pile == null) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		double layers = (stages < 9 ? LAYERS_PER_LEAF : LAYERS_AFTER_WINTER) * Settings.PILE_RATE.get();
+		for (int amount = Columns.roll(layers, random); amount > 0; amount--) {
+			land(level, x, y, z, pile, random);
+		}
 	}
 
 	private static int fall(ServerLevel level, LevelChunk chunk, Tracked tracked, double stages, boolean autumn, int left) {
@@ -136,14 +180,8 @@ public final class Canopy {
 		}
 		Edits.set(level, AT, Blocks.AIR.defaultBlockState());
 		chunk.markUnsaved();
-		Block pile = leaves && autumn ? Piles.colourOf(state) : null;
-		if (pile != null) {
-			RandomSource random = level.getRandom();
-			double layers = (stages < 9 ? LAYERS_PER_LEAF : LAYERS_AFTER_WINTER) * Settings.PILE_RATE.get();
-			int amount = Columns.roll(layers, random);
-			if (amount > 0) {
-				land(level, x, y, z, pile, amount, random);
-			}
+		if (leaves && autumn) {
+			shed(level, x, y, z, state, stages);
 		}
 		return true;
 	}
@@ -201,27 +239,27 @@ public final class Canopy {
 		return !state.isAir() && !(state.getBlock() instanceof LeavesBlock) && state.isCollisionShapeFullBlock(level, GROUND);
 	}
 
-	/** The leaves sail down and settle on the lower of two places nearby. */
-	private static void land(ServerLevel level, int x, int y, int z, Block pile, int amount, RandomSource random) {
-		if (!place(level, x, y, z, random, GROUND)) {
-			return;
+	/** A leaf sails down and settles where the fewest lie, so that they cover the ground around a tree evenly. */
+	private static void land(ServerLevel level, int x, int y, int z, Block pile, RandomSource random) {
+		int fewest = Integer.MAX_VALUE;
+		int scatter = Settings.PILE_SPREAD.whole();
+		for (int i = 0; i < TRIES; i++) {
+			int toX = x + random.nextInt(2 * scatter + 1) - scatter;
+			int toZ = z + random.nextInt(2 * scatter + 1) - scatter;
+			LevelChunk chunk = level.getChunkSource().getChunkNow(toX >> 4, toZ >> 4);
+			if (chunk == null || !Piles.ground(level, chunk, toX, y, toZ, LOWER)) {
+				continue;
+			}
+			BlockState there = chunk.getBlockState(LOWER);
+			int layers = ModBlocks.isPile(there) ? there.getValue(LeafPileBlock.LAYERS) : 0;
+			if (layers < fewest) {
+				fewest = layers;
+				GROUND.set(LOWER);
+			}
 		}
-		if (place(level, x, y, z, random, LOWER) && height(level, LOWER) < height(level, GROUND)) {
-			GROUND.set(LOWER);
+		if (fewest < Integer.MAX_VALUE) {
+			Piles.add(level, GROUND, pile, 1);
 		}
-		Piles.add(level, GROUND, pile, amount);
-	}
-
-	private static boolean place(ServerLevel level, int x, int y, int z, RandomSource random, BlockPos.MutableBlockPos cursor) {
-		int toX = x + random.nextInt(2 * SCATTER + 1) - SCATTER;
-		int toZ = z + random.nextInt(2 * SCATTER + 1) - SCATTER;
-		LevelChunk chunk = level.getChunkSource().getChunkNow(toX >> 4, toZ >> 4);
-		return chunk != null && Piles.ground(level, chunk, toX, y, toZ, cursor);
-	}
-
-	private static int height(ServerLevel level, BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		return pos.getY() * LeafPileBlock.MAX_LAYERS + (ModBlocks.isPile(state) ? state.getValue(LeafPileBlock.LAYERS) : 0);
 	}
 
 	private static int regrow(ServerLevel level, LevelChunk chunk, Tracked tracked, double stages, boolean grown, int left) {

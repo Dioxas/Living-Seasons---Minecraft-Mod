@@ -1,24 +1,53 @@
 package dev.livingseasons.world;
 
 import dev.livingseasons.registry.ModBlocks;
+import dev.livingseasons.season.Climate;
+import dev.livingseasons.season.Curves;
+import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
+import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** Freezes open water from the shore towards the centre and thaws it again, one stage at a time. */
+/**
+ * Freezes open water from the shore towards the centre and thaws it again. How thick the ice is at one place follows
+ * from the days of frost so far and the distance to the shore, never from the chunk, so all chunks agree on its edge.
+ */
 final class LakeIce {
-	/** Chances per day of a 72-day year for one column. */
-	private static final double ADVANCE = 12;
+	/** Blocks the ice moves away from the shore per day of frost. */
+	private static final double REACH = 10;
+	/** Days of frost after the first ice at a place until it has each stage. */
+	private static final double[] AFTER = {0, 0, 1, 2.2};
+	/** Ice thaws this many times faster than it grows. */
+	private static final double THAW_FACTOR = 3;
+	/** Next to open water that never freezes the ice gets thinner by one of these days per this part of a block. */
+	private static final double EDGE = 0.5;
+	/** Days of frost that are missing where all around has a climate without ice. */
+	private static final double MILD = 10;
+	/** A stage that is due for less than this many days comes at once. */
+	private static final double RECENT = 0.3;
+	/** Chances per day of a 72-day year that a hole closes, ice catches up in thickness, or thaws late. */
+	private static final double CLOSE = 12;
 	private static final double THICKEN = 1.2;
 	private static final double THAW = 3;
-	private static final BlockPos.MutableBlockPos SIDE = new BlockPos.MutableBlockPos();
+	private static final int STEPS = 1440;
+	private static final double DAYS_PER_STEP = 72.0 / STEPS;
+	/** Days of frost so far for a climate at a height, valid for one moment of the year. */
+	private static final Int2DoubleOpenHashMap FROST = new Int2DoubleOpenHashMap();
+	private static double frostYear = -1;
 
 	private LakeIce() {
+	}
+
+	/** Settings changed, so the days of frost have to be counted again. */
+	static void forget() {
+		FROST.clear();
 	}
 
 	private static boolean anyStage() {
@@ -56,83 +85,125 @@ final class LakeIce {
 		return state.is(Blocks.WATER) && state.getFluidState().isSource();
 	}
 
+	/** Open water, also where seagrass reaches the surface. */
+	private static boolean canFreeze(BlockState state) {
+		return isPlainWater(state) || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS);
+	}
+
+	/** Days of frost in the current winter, less what has thawed since, and never more than a whole lake needs. */
+	private static double frost(int climate, int y, int seaLevel) {
+		double year = SeasonView.SERVER.year;
+		if (Math.abs(year - frostYear) > 0.0005) {
+			frostYear = year;
+			FROST.clear();
+		}
+		int key = Math.max(y, seaLevel) << 3 | climate;
+		if (!FROST.containsKey(key)) {
+			double most = (Settings.ICE_SHORE.get() / REACH + AFTER[3] + 2 * RECENT) / Settings.ICE_SPEED.get();
+			double freeze = Settings.ICE_FREEZE_BELOW.get();
+			double thaw = Math.max(Settings.ICE_THAW_ABOVE.get(), freeze);
+			double days = 0;
+			for (int i = STEPS - 1; i >= 0; i--) {
+				double air = Climate.airTemperature(Curves.wrap(year - i / (double) STEPS), climate, y, seaLevel);
+				days = air < freeze ? Math.min(most, days + DAYS_PER_STEP) : air > thaw ? Math.max(0, days - DAYS_PER_STEP * THAW_FACTOR) : days;
+			}
+			FROST.put(key, days);
+		}
+		return FROST.get(key);
+	}
+
+	/** Days since the first ice at this place, or less than zero if there should be none. */
+	private static double age(ServerLevel level, LevelChunk chunk, Surroundings around, BlockPos pos) {
+		if (!Settings.ICE.on() || !anyStage()) {
+			return -1;
+		}
+		Holder<Biome> biome = Columns.biome(chunk, pos.getX(), pos.getY() + 1, pos.getZ());
+		int column = Surroundings.column(pos.getX(), pos.getZ());
+		double shore = around.shore(column);
+		if (shore > Settings.ICE_SHORE.get() || Climate.isSnowyAllYear(biome)) {
+			return -1;
+		}
+		double frost = 0;
+		double freezing = 0;
+		for (int climate = 0; climate < Climate.COUNT; climate++) {
+			double share = around.share(column, climate);
+			if (share > 0 && Climate.behaviour(climate).canFreezeLakes()) {
+				freezing += share;
+				frost += share * frost(climate, pos.getY(), level.getSeaLevel());
+			}
+		}
+		if (freezing <= 0) {
+			return -1;
+		}
+		return Math.min(frost / freezing * Settings.ICE_SPEED.get() - MILD * (1 - freezing) - shore / REACH, (Settings.ICE_SHORE.get() + 1 - shore) * EDGE);
+	}
+
+	private static int stageAt(double age) {
+		if (age <= 0) {
+			return 0;
+		}
+		int stage = age > AFTER[3] ? 3 : age > AFTER[2] ? 2 : 1;
+		int allowed = next(stage + 1, -1);
+		return allowed > 0 ? allowed : next(0, 1);
+	}
+
 	/** One visit to a column whose highest block is water or ice. */
-	static void visit(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState state, double air, boolean mayFreeze, double days, RandomSource random) {
-		boolean cold = air < Settings.ICE_FREEZE_BELOW.get() && mayFreeze && Settings.ICE.on() && anyStage();
-		double speed = Settings.ICE_SPEED.get() * days;
-		if (isPlainWater(state)) {
-			if (cold && random.nextDouble() < ADVANCE * speed) {
-				int distance = shoreDistance(level, pos);
-				if (distance <= Settings.ICE_SHORE.whole()) {
-					freeze(level, chunk, pos, next(0, 1), distance);
-				}
-			}
-			return;
-		}
+	static void visit(ServerLevel level, LevelChunk chunk, Surroundings around, BlockPos pos, BlockState state, double air, double days, RandomSource random) {
 		int stage = stage(state);
-		if (stage == 0) {
-			return;
-		}
 		Tracked tracked = chunk.getAttached(Tracked.TYPE);
-		if (tracked == null || !tracked.has(Tracked.ICE, pos)) {
+		if (stage == 0 ? !canFreeze(state) || air > Settings.DROUGHT_WARM.get() : tracked == null || !tracked.has(Tracked.ICE, pos)) {
 			return;
 		}
-		if (cold) {
-			int thicker = next(stage, 1);
-			if (thicker != stage && random.nextDouble() < THICKEN * speed && isClosed(level, pos)) {
-				Edits.set(level, pos, state(thicker));
+		double age = age(level, chunk, around, pos);
+		int wanted = stageAt(age);
+		double speed = Settings.ICE_SPEED.get() * days;
+		boolean cold = air < Settings.ICE_FREEZE_BELOW.get();
+		int now = stage;
+		while (now < wanted && cold) {
+			int thicker = next(now, 1);
+			if (age - AFTER[thicker] > RECENT && random.nextDouble() >= (now == 0 ? CLOSE : THICKEN) * speed) {
+				break;
 			}
-		} else if ((air > Math.max(Settings.ICE_THAW_ABOVE.get(), Settings.ICE_FREEZE_BELOW.get()) || !Settings.ICE.on() || !mayFreeze) && random.nextDouble() < THAW * (Settings.ICE.on() ? speed : Math.max(speed, days * 4))) {
-			thaw(level, tracked, pos, next(stage, -1));
+			now = thicker;
+		}
+		while (now > wanted) {
+			boolean recent = Settings.ICE.on() && AFTER[now] - age < RECENT;
+			if (!recent && random.nextDouble() >= THAW * (Settings.ICE.on() ? speed : Math.max(speed, days * 4))) {
+				break;
+			}
+			now = next(now, -1);
+		}
+		put(level, chunk, around, pos, stage, now);
+	}
+
+	/** Sets water or ice of ours to what it should be today, without waiting. */
+	static void settle(ServerLevel level, LevelChunk chunk, Surroundings around, BlockPos pos, BlockState state) {
+		int stage = stage(state);
+		if (stage == 0 ? canFreeze(state) : Tracked.of(chunk).has(Tracked.ICE, pos)) {
+			put(level, chunk, around, pos, stage, stageAt(age(level, chunk, around, pos)));
 		}
 	}
 
-	static void freeze(ServerLevel level, LevelChunk chunk, BlockPos pos, int stage, int distance) {
-		if (stage > 0 && Edits.set(level, pos, state(stage))) {
-			Tracked.of(chunk).put(Tracked.ICE, pos, distance);
+	private static void put(ServerLevel level, LevelChunk chunk, Surroundings around, BlockPos pos, int from, int to) {
+		if (from == to) {
+			return;
+		}
+		Tracked tracked = Tracked.of(chunk);
+		BlockState next = state(to);
+		if (from == 0) {
+			BlockState plant = chunk.getBlockState(pos);
+			if (!plant.is(Blocks.WATER)) {
+				tracked.setOriginal(pos, plant);
+			}
+		} else if (to == 0) {
+			BlockState plant = tracked.takeOriginal(pos);
+			if (plant != null && plant.canSurvive(level, pos)) {
+				next = plant;
+			}
+		}
+		if (Edits.set(level, pos, next)) {
+			tracked.put(Tracked.ICE, pos, to == 0 ? 0 : (int) around.shore(Surroundings.column(pos.getX(), pos.getZ())));
 			chunk.markUnsaved();
 		}
-	}
-
-	static void thaw(ServerLevel level, Tracked tracked, BlockPos pos, int stage) {
-		Edits.set(level, pos, state(stage));
-		if (stage == 0) {
-			tracked.put(Tracked.ICE, pos, 0);
-		}
-	}
-
-	/** 1 next to land, one more than the nearest ice otherwise, or a huge number in open water. */
-	private static int shoreDistance(ServerLevel level, BlockPos pos) {
-		int best = Integer.MAX_VALUE;
-		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			SIDE.setWithOffset(pos, direction);
-			LevelChunk chunk = level.getChunkSource().getChunkNow(SIDE.getX() >> 4, SIDE.getZ() >> 4);
-			if (chunk == null) {
-				continue;
-			}
-			BlockState side = chunk.getBlockState(SIDE);
-			if (side.getFluidState().isEmpty()) {
-				Tracked tracked = chunk.getAttached(Tracked.TYPE);
-				int distance = tracked == null ? 0 : tracked.get(Tracked.ICE, SIDE);
-				if (distance > 0) {
-					best = Math.min(best, distance + 1);
-				} else if (!side.isAir()) {
-					return 1;
-				}
-			}
-		}
-		return best;
-	}
-
-	/** Ice only gets thicker where no open water touches it, so the edge of the ice is always thin. */
-	private static boolean isClosed(ServerLevel level, BlockPos pos) {
-		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			SIDE.setWithOffset(pos, direction);
-			LevelChunk chunk = level.getChunkSource().getChunkNow(SIDE.getX() >> 4, SIDE.getZ() >> 4);
-			if (chunk != null && isPlainWater(chunk.getBlockState(SIDE))) {
-				return false;
-			}
-		}
-		return true;
 	}
 }

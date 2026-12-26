@@ -200,12 +200,14 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Leaf piles | Fallen leaves collect in piles on the ground. | On | On, Off | `leaves.piles` |
 | Highest pile | How many layers one block of leaves can have. | 16 layers | 1 layers to 16 layers | `leaves.pile_height` |
 | Falling rate | How quickly piles build up under trees. | 1× | 0× to 20× | `leaves.pile_rate` |
+| How far leaves fly | How many blocks from their branch falling leaves can land. | 7 blocks | 0 blocks to 16 blocks | `leaves.spread` |
 | Wind moves piles | Piles drift with the wind and gather at obstacles. | On | On, Off | `leaves.drift` |
 | Drift speed | How quickly the wind carries piles along. | 1× | 0× to 20× | `leaves.drift_speed` |
 | Rain stops the drift | Wet piles stay where they are until the rain ends. | On | On, Off | `leaves.rain_stops_drift` |
-| Pushing leaves | Walking through a pile pushes leaves ahead and leaves a trail. | On | On, Off | `leaves.trail` |
-| Time between pushes | How long it takes until the same player or mob pushes leaves again. | 2 ticks | 1 ticks to 200 ticks | `leaves.trail_interval` |
-| Leaves per push | How many layers are pushed aside at once. | 3 layers | 1 layers to 16 layers | `leaves.trail_layers` |
+| Clear paths | Walking through leaves pushes them to both sides and opens a path. | On | On, Off | `leaves.trail` |
+| Time between pushes | How long it takes until the same player or mob pushes leaves again. | 1 ticks | 1 ticks to 200 ticks | `leaves.trail_interval` |
+| Leaves per push | How many layers are pushed aside at once. | 16 layers | 1 layers to 16 layers | `leaves.trail_layers` |
+| Paths stay clear | How long no new leaves settle where somebody has walked. | 600 seconds | 0 seconds to 7200 seconds | `leaves.trail_stays` |
 | Sinking into leaves | You sink slowly into deep piles. It never hurts. | On | On, Off | `leaves.sinking` |
 | Slowdown in leaves | How much slower you are inside a pile. | 25% | 0% to 90% | `leaves.slowdown` |
 | Snow buries piles | Snow settles on top of leaf piles and crushes them slowly. | On | On, Off | `leaves.snow_buries` |
@@ -234,7 +236,11 @@ Every value of Living Seasons, generated from the mod's own registry. Change the
 | Steepness that slides | Snow slides when a neighbour is this many layers lower. | 13 layers | 2 layers to 256 layers | `avalanches.difference` |
 | Loose snow needed | A column with fewer layers than this does not slide, so cliffs keep a thin cover. | 13 layers | 1 layers to 256 layers | `avalanches.min_loose` |
 | Layers per slide | How many layers fall at once. A column of 13 layers drops to 5. | 8 layers | 1 layers to 64 layers | `avalanches.amount` |
-| Slide speed | The most layers that can slide in one tick. | 160 per tick | 1 per tick to 2048 per tick | `avalanches.speed` |
+| Slide speed | The most lumps of snow that can move in one tick. | 160 per tick | 1 per tick to 2048 per tick | `avalanches.speed` |
+| Whole slopes come down | When one slide sets off the next, all the snow around runs down to the foot of the slope. | On | On, Off | `avalanches.flow` |
+| Avalanche size | How far from its start an avalanche tears snow loose. | 24 blocks | 2 blocks to 64 blocks | `avalanches.radius` |
+| Snow left on the slope | How many layers stay where an avalanche has passed. | 1 layers | 0 layers to 64 layers | `avalanches.keep` |
+| Slope of the debris | The snow settles at the bottom once neighbours differ by less than this. Lower values spread it wider. | 3 layers | 2 layers to 32 layers | `avalanches.slope` |
 | Large avalanche | From this many slides at once there is rumbling, a snow cloud and a push. | 40 layers | 1 layers to 10000 layers | `avalanches.large_from` |
 | Push | How hard large avalanches push you. | 0.18× | 0× to 2× | `avalanches.push` |
 | Burying | Avalanches can bury players. You can always dig yourself out. | On | On, Off | `avalanches.burying` |

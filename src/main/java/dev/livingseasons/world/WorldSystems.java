@@ -32,6 +32,7 @@ public final class WorldSystems {
 			Turns.loaded(level, chunk);
 		});
 		ServerChunkEvents.CHUNK_UNLOAD.register(Turns::unloaded);
+		ServerChunkEvents.CHUNK_UNLOAD.register(Surroundings::unloaded);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
 		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
 			if (!client) {
@@ -61,6 +62,7 @@ public final class WorldSystems {
 		Rooms.clear();
 		HeatSources.clear();
 		CatchUp.forgetCurves();
+		Surroundings.clear();
 	}
 
 	private static void tick(MinecraftServer server) {

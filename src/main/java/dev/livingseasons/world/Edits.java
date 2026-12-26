@@ -48,6 +48,7 @@ public final class Edits {
 			return;
 		}
 		Rooms.changed(level, pos, from, to);
+		Surroundings.changed(pos, from, to);
 		if (own) {
 			return;
 		}

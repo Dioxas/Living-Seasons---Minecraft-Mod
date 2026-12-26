@@ -50,6 +50,8 @@ final class Scene {
 		if (test.getTick() == 0) {
 			open(test);
 			biome(test, Biomes.PLAINS);
+
+
 		}
 		try {
 			body.run();
@@ -71,9 +73,27 @@ final class Scene {
 		}
 	}
 
+	/** Climates blend into each other, so a biome has to reach well beyond the test and down to the ground below it. */
 	static void biome(GameTestHelper test, ResourceKey<Biome> biome) {
+		for (int i = 0; i < 25; i++) {
+			int x = -40 + i % 5 * 18;
+			int z = -40 + i / 5 * 18;
+			// One command may only change so much.
+			biome(test, biome, new BlockPos(x, -26, z), new BlockPos(x + 18, 16, z + 18));
+		}
+	}
+
+	private static void biome(GameTestHelper test, ResourceKey<Biome> biome, BlockPos from, BlockPos to) {
 		var holder = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(biome);
-		FillBiomeCommand.fill(test.getLevel(), test.absolutePos(new BlockPos(-4, -2, -4)), test.absolutePos(new BlockPos(11, 14, 11)), holder);
+		BlockPos first = test.absolutePos(from);
+		BlockPos last = test.absolutePos(to);
+		for (int x = first.getX() >> 4; x <= last.getX() + 3 >> 4; x++) {
+			for (int z = first.getZ() >> 4; z <= last.getZ() + 3 >> 4; z++) {
+				test.getLevel().getChunk(x, z);
+			}
+		}
+		FillBiomeCommand.fill(test.getLevel(), first, last, holder);
+		Surroundings.clear();
 	}
 
 	/** Removes the walls the test framework puts around the area, which would stop wind and seal holes. */

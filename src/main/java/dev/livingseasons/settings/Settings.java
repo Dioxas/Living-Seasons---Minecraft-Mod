@@ -135,12 +135,14 @@ public final class Settings {
 	public static final Setting PILES = toggle("leaves.piles", true);
 	public static final Setting PILE_HEIGHT = whole("leaves.pile_height", 16, 1, 16, "layers").under(PILES);
 	public static final Setting PILE_RATE = decimal("leaves.pile_rate", 1, 0, 20, "times").under(PILES);
+	public static final Setting PILE_SPREAD = whole("leaves.spread", 7, 0, 16, "blocks").under(PILES);
 	public static final Setting PILE_DRIFT = toggle("leaves.drift", true).under(PILES);
 	public static final Setting PILE_DRIFT_SPEED = decimal("leaves.drift_speed", 1, 0, 20, "times").under(PILE_DRIFT).heavyAbove(8);
 	public static final Setting PILE_RAIN_STOPS = toggle("leaves.rain_stops_drift", true).under(PILE_DRIFT);
 	public static final Setting PILE_TRAIL = toggle("leaves.trail", true).under(PILES);
-	public static final Setting PILE_TRAIL_INTERVAL = whole("leaves.trail_interval", 2, 1, 200, "ticks").under(PILE_TRAIL);
-	public static final Setting PILE_TRAIL_LAYERS = whole("leaves.trail_layers", 3, 1, 16, "layers").under(PILE_TRAIL);
+	public static final Setting PILE_TRAIL_INTERVAL = whole("leaves.trail_interval", 1, 1, 200, "ticks").under(PILE_TRAIL);
+	public static final Setting PILE_TRAIL_LAYERS = whole("leaves.trail_layers", 16, 1, 16, "layers").under(PILE_TRAIL);
+	public static final Setting PILE_TRAIL_STAYS = whole("leaves.trail_stays", 600, 0, 7200, "seconds").under(PILE_TRAIL);
 	public static final Setting PILE_SINK = toggle("leaves.sinking", true).under(PILES);
 	public static final Setting PILE_SLOWDOWN = decimal("leaves.slowdown", 25, 0, 90, "percent").under(PILES);
 	public static final Setting PILE_SNOW = toggle("leaves.snow_buries", true).under(PILES);
@@ -166,6 +168,10 @@ public final class Settings {
 	public static final Setting AVALANCHE_LOOSE = whole("avalanches.min_loose", 13, 1, 256, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_AMOUNT = whole("avalanches.amount", 8, 1, 64, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_SPEED = whole("avalanches.speed", 160, 1, 2048, "per_tick").under(AVALANCHES).heavyAbove(512);
+	public static final Setting AVALANCHE_FLOW = toggle("avalanches.flow", true).under(AVALANCHES);
+	public static final Setting AVALANCHE_RADIUS = whole("avalanches.radius", 24, 2, 64, "blocks").under(AVALANCHE_FLOW).heavyAbove(40);
+	public static final Setting AVALANCHE_KEEP = whole("avalanches.keep", 1, 0, 64, "layers").under(AVALANCHE_FLOW);
+	public static final Setting AVALANCHE_SLOPE = whole("avalanches.slope", 3, 2, 32, "layers").under(AVALANCHE_FLOW);
 	public static final Setting AVALANCHE_LARGE = whole("avalanches.large_from", 40, 1, 10000, "layers").under(AVALANCHES);
 	public static final Setting AVALANCHE_PUSH = decimal("avalanches.push", 0.18, 0, 2, "times").under(AVALANCHES);
 	public static final Setting AVALANCHE_BURY = toggle("avalanches.burying", true).under(AVALANCHES);

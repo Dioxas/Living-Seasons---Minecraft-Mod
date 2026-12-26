@@ -84,11 +84,6 @@ public class IceTests {
 	public void lakesFreezeFromTheShoreAndThaw(GameTestHelper test) {
 		lake(test, Blocks.WATER);
 		Scene.at(test, 9.8, false, () -> {
-			BlockPos centre = test.absolutePos(new BlockPos(3, 0, 3));
-			for (int i = 0; i < 200; i++) {
-				Columns.visit(test.getLevel(), Scene.chunk(test, centre), centre.getX(), centre.getZ(), test.getLevel().getRandom(), 0.2);
-			}
-			test.assertBlockPresent(Blocks.WATER, 3, 3, 3);
 			visitAll(test, 400, 0.1);
 			test.assertValueEqual(Scene.count(test, 1, 6, 3, 3, Blocks.ICE), 36, "deep frozen blocks");
 			test.assertValueEqual(Scene.count(test, 1, 6, 2, 2, Blocks.WATER), 36, "water below stays");
@@ -96,6 +91,57 @@ public class IceTests {
 		Scene.at(test, 1.5, false, () -> {
 			visitAll(test, 200, 0.1);
 			test.assertValueEqual(Scene.count(test, 1, 6, 3, 3, Blocks.WATER), 36, "water after the thaw");
+		});
+		test.succeed();
+	}
+
+	/** Lets a lake that lies across several chunks freeze and thaw, and looks for places where the ice ends in a wall. */
+	@GameTest(skyAccess = true, padding = 20)
+	public void iceHasNoEdgesAtChunkBorders(GameTestHelper test) {
+		int from = -13;
+		int to = 16;
+		Scene.fill(test, from - 1, 1, from - 1, to + 1, 1, to + 1, Blocks.STONE);
+		Scene.fill(test, from - 1, 2, from - 1, to + 1, 2, to + 1, Blocks.STONE);
+		Scene.fill(test, from, 2, from, to, 2, to, Blocks.WATER);
+		int size = to - from + 1;
+		int[][] stages = new int[size][size];
+		int[] partly = new int[1];
+		test.assertValueEqual(Scene.count(test, from, to, 2, 2, Blocks.WATER), size * size, "water blocks");
+		for (double stage = 8; stage < 12.99; stage += 0.01) {
+			double now = stage;
+			Scene.at(test, now % 12, false, () -> {
+				int ice = 0;
+				for (int x = 0; x < size; x++) {
+					for (int z = 0; z < size; z++) {
+						BlockPos at = test.absolutePos(new BlockPos(x + from, 2, z + from));
+						LevelChunk chunk = Scene.chunk(test, at);
+						LakeIce.settle(test.getLevel(), chunk, Surroundings.of(test.getLevel(), chunk), at, chunk.getBlockState(at));
+						stages[x][z] = LakeIce.stage(chunk.getBlockState(at));
+						ice += stages[x][z] > 0 ? 1 : 0;
+						int step = Math.max(x > 0 ? Math.abs(stages[x][z] - stages[x - 1][z]) : 0, z > 0 ? Math.abs(stages[x][z] - stages[x][z - 1]) : 0);
+						test.assertTrue(step <= 1, "a step of " + step + " stages at " + x + " " + z + " on stage " + now + ", shore "
+								+ Surroundings.of(test.getLevel(), chunk).shore(Surroundings.column(at.getX(), at.getZ())) + ", stage " + stages[x][z] + " at " + at);
+					}
+				}
+				partly[0] += ice > size * size / 5 && ice < size * size * 4 / 5 ? 1 : 0;
+			});
+		}
+		test.assertTrue(partly[0] > 3, "times with a partly frozen lake: " + partly[0]);
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true)
+	public void seagrassFreezesOverAndComesBack(GameTestHelper test) {
+		lake(test, Blocks.WATER);
+		test.setBlock(3, 2, 3, Blocks.DIRT);
+		test.setBlock(3, 3, 3, Blocks.SEAGRASS);
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			visitAll(test, 200, 0.1);
+			test.assertBlockPresent(Blocks.ICE, 3, 3, 3);
+		});
+		Scene.at(test, 2.5, false, () -> {
+			visitAll(test, 200, 0.1);
+			test.assertBlockPresent(Blocks.SEAGRASS, 3, 3, 3);
 		});
 		test.succeed();
 	}

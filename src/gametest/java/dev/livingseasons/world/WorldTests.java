@@ -36,6 +36,39 @@ public class WorldTests {
 		test.succeed();
 	}
 
+	/** A hillside of two blocks per step above a walled plain. One layer too many brings all of its snow down. */
+	@GameTest(skyAccess = true, padding = 14)
+	public void avalancheRunsDownToThePlain(GameTestHelper test) {
+		Scene.at(test, Scene.MID_WINTER, false, () -> {
+			Scene.fill(test, -9, 1, -3, 17, 18, 10, Blocks.STONE);
+			Scene.fill(test, -8, 2, -2, 16, 18, 9, Blocks.AIR);
+			for (int x = -8; x < -2; x++) {
+				Scene.fill(test, x, 2, -2, x, 1 + 2 * (-2 - x), 9, Blocks.STONE);
+			}
+			int before = 0;
+			for (int x = -8; x <= 16; x++) {
+				for (int z = -2; z <= 9; z++) {
+					before += Scene.addSnow(test, x, z, 12);
+				}
+			}
+			before += Scene.addSnow(test, -8, 4, 1);
+			int ticks = Scene.settle(test);
+			int after = 0;
+			for (int x = -8; x <= 16; x++) {
+				for (int z = -2; z <= 9; z++) {
+					int snow = Scene.snow(test, x, z);
+					after += snow;
+					test.assertTrue(x >= -4 || snow <= 4, "layers left on the slope at " + x + " " + z + ": " + snow);
+				}
+			}
+			test.assertValueEqual(after, before, "layers in total");
+			test.assertTrue(Scene.snow(test, -2, 4) > Scene.snow(test, 10, 4), "the debris slopes away from the hill");
+			test.assertTrue(Math.abs(Scene.snow(test, 2, 4) - Scene.snow(test, 3, 4)) <= 3, "without a wall");
+			test.assertTrue(ticks > 5 && ticks < 600, "ticks until it came to rest: " + ticks);
+		});
+		test.succeed();
+	}
+
 	private static void walledFloor(GameTestHelper test) {
 		Scene.fill(test, -4, 1, -4, 11, 1, 11, Blocks.STONE);
 		Scene.fill(test, -4, 2, -4, 11, 6, -4, Blocks.STONE);
@@ -617,6 +650,33 @@ public class WorldTests {
 	}
 
 	@GameTest(skyAccess = true, padding = 4)
+	public void leavesFallAgainWhereNobodyWasForAYear(GameTestHelper test) {
+		LevelChunk chunk = Scene.chunk(test, test.absolutePos(new BlockPos(4, 0, 4)));
+		Scene.at(test, 8.3, false, () -> {
+			Scene.floor(test, 0, 7, 1, Blocks.STONE);
+			Scene.fill(test, 4, 2, 4, 4, 5, 4, Blocks.OAK_LOG);
+			for (int y = 6; y <= 11; y++) {
+				test.setBlock(new BlockPos(4, y, 4), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, y - 5));
+			}
+			CatchUp.run(test.getLevel(), chunk);
+			test.assertFalse(Tracked.of(chunk).bare.isEmpty(), "some leaves must have fallen");
+			int first = Tracked.of(chunk).count(Tracked.PILE);
+			CatchUp.run(test.getLevel(), chunk);
+			test.assertValueEqual(Tracked.of(chunk).count(Tracked.PILE), first, "piles after a second look");
+			// As if the last visit was in winter: old piles gone, the tree still bare.
+			Tracked.of(chunk).autumn = false;
+			for (int key : Tracked.of(chunk).map(Tracked.PILE).keySet().toIntArray()) {
+				BlockPos at = new BlockPos(chunk.getPos().getBlockX(key & 15), Tracked.keyY(key), chunk.getPos().getBlockZ(key >> 4 & 15));
+				Piles.take(test.getLevel(), chunk, at, chunk.getBlockState(at));
+			}
+			int before = pileLayers(test);
+			CatchUp.run(test.getLevel(), chunk);
+			test.assertTrue(pileLayers(test) > before, "new leaves under a tree that was still bare");
+		});
+		test.succeed();
+	}
+
+	@GameTest(skyAccess = true, padding = 4)
 	public void felledTreesDoNotGrowBack(GameTestHelper test) {
 		Scene.at(test, Scene.MID_WINTER, false, () -> {
 			Scene.floor(test, 0, 7, 1, Blocks.STONE);
@@ -647,13 +707,22 @@ public class WorldTests {
 			for (int x = 1; x <= 5; x++) {
 				BlockPos at = test.absolutePos(new BlockPos(x, 2, 4));
 				for (int step = 0; step < 4; step++) {
-					Piles.clear();
-					Piles.walked(test.getLevel(), at, test.getLevel().getBlockState(at), pig);
+					Piles.forgetSteps();
+					if (ModBlocks.isPile(test.getLevel().getBlockState(at))) {
+						Piles.walked(test.getLevel(), at, test.getLevel().getBlockState(at), pig);
+					}
 				}
-				int left = test.getBlockState(new BlockPos(x, 2, 4)).getValue(LeafPileBlock.LAYERS);
-				test.assertTrue(left <= 3, "layers left on the path: " + left);
+			}
+			for (int x = 1; x <= 5; x++) {
+				test.assertBlockPresent(Blocks.AIR, x, 2, 4);
+				test.assertTrue(test.getBlockState(new BlockPos(x, 2, 3)).getValue(LeafPileBlock.LAYERS) > 6
+						&& test.getBlockState(new BlockPos(x, 2, 5)).getValue(LeafPileBlock.LAYERS) > 6, "leaves on both sides of the path");
 			}
 			test.assertValueEqual(pileLayers(test), 64 * 6, "layers in total");
+			BlockPos path = test.absolutePos(new BlockPos(3, 2, 4));
+			test.assertFalse(Piles.add(test.getLevel(), path, ModBlocks.LEAF_PILE_ORANGE), "the path must stay clear");
+			Piles.clear();
+			test.assertTrue(Piles.add(test.getLevel(), path, ModBlocks.LEAF_PILE_ORANGE), "until it is forgotten");
 		});
 		test.killAllEntities();
 		test.succeed();

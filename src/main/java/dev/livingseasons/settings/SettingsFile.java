@@ -20,11 +20,13 @@ import java.util.function.Predicate;
  * ones are kept, so a file from a newer version survives a downgrade.
  */
 public final class SettingsFile {
-	public static final int VERSION = 3;
+	public static final int VERSION = 4;
 	/** Defaults of version 1 that have changed. A file that still holds one gets the new default. */
 	private static final Map<String, Double> OLD_DEFAULTS = Map.of("leaves.turn_until", 7.0, "leaves.fall_until", 8.8, "leaves.trail_interval", 10.0);
 	/** The same for version 2. */
 	private static final Map<String, Double> OLD_DEFAULTS_2 = Map.of("avalanches.min_loose", 4.0, "fire.grass_chance", 45.0, "performance.chunks_per_second", 30.0);
+	/** The same for version 3. */
+	private static final Map<String, Double> OLD_DEFAULTS_3 = Map.of("leaves.trail_interval", 2.0, "leaves.trail_layers", 3.0);
 	/** Settings of version 1 that no longer exist. */
 	private static final String REMOVED = "mud.slowdown";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -93,8 +95,11 @@ public final class SettingsFile {
 				settings.remove(REMOVED);
 				forget(settings, OLD_DEFAULTS);
 			}
-			if (found >= 1) {
+			if (found >= 1 && found <= 2) {
 				forget(settings, OLD_DEFAULTS_2);
+			}
+			if (found >= 1) {
+				forget(settings, OLD_DEFAULTS_3);
 			}
 		}
 		return root;

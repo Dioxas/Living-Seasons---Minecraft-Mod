@@ -63,7 +63,8 @@ public final class Tracked {
 			Codec.INT_STREAM.optionalFieldOf("bare").forGetter(t -> t.bare.isEmpty() ? Optional.empty() : Optional.of(IntStream.of(t.bare.toIntArray()))),
 			BlockState.CODEC.listOf().optionalFieldOf("bare_states", List.of()).forGetter(t -> List.copyOf(t.bareStates)),
 			Codec.INT.optionalFieldOf("canopy", NOTHING).forGetter(t -> t.canopy),
-			Codec.BOOL.optionalFieldOf("jumped", false).forGetter(t -> t.jumped)
+			Codec.BOOL.optionalFieldOf("jumped", false).forGetter(t -> t.jumped),
+			Codec.BOOL.optionalFieldOf("autumn", false).forGetter(t -> t.autumn)
 	).apply(i, Tracked::new));
 
 	public static final AttachmentType<Tracked> TYPE = AttachmentRegistry.<Tracked>builder().persistent(CODEC).initializer(Tracked::new)
@@ -84,6 +85,8 @@ public final class Tracked {
 	long saved = -1;
 	/** The date was changed by hand since this chunk was last simulated. */
 	boolean jumped;
+	/** The chunk was last looked at in autumn, so its piles are the leaves of that autumn. */
+	boolean autumn;
 	/** What the season wanted from the trees when they were last looked at. */
 	int canopy = NOTHING;
 	/** Leaves that fell and will grow back: the place in the low bits, the number of the block state above. */
@@ -97,12 +100,13 @@ public final class Tracked {
 	}
 
 	private Tracked(long seen, List<IntStream> packed, List<Original> originals, Optional<IntStream> bare, List<BlockState> bareStates, int canopy,
-			boolean jumped) {
+			boolean jumped, boolean autumn) {
 		this();
 		this.seen = seen;
 		this.saved = seen;
 		this.canopy = canopy;
 		this.jumped = jumped;
+		this.autumn = autumn;
 		this.bareStates.addAll(bareStates);
 		bare.ifPresent(stream -> stream.filter(packedLeaf -> packedLeaf >>> KEY_BITS < bareStates.size()).forEach(this.bare::add));
 		for (int kind = 0; kind < Math.min(KINDS, packed.size()); kind++) {

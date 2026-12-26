@@ -137,5 +137,9 @@ class SettingsTest {
 		assertEquals(13, loaded.values().get(Settings.AVALANCHE_LOOSE));
 		assertEquals(30, loaded.values().get(Settings.GRASS_FIRE_CHANCE));
 		assertEquals(7, loaded.values().get(Settings.LEAF_TURN_UNTIL));
+		loaded = SettingsFile.parse("{\"version\": 3, \"settings\": {\"leaves.trail_layers\": 3, \"leaves.trail_interval\": 5, \"fire.grass_chance\": 45}}", "test");
+		assertEquals(16, loaded.values().get(Settings.PILE_TRAIL_LAYERS));
+		assertEquals(5, loaded.values().get(Settings.PILE_TRAIL_INTERVAL));
+		assertEquals(45, loaded.values().get(Settings.GRASS_FIRE_CHANCE));
 	}
 }

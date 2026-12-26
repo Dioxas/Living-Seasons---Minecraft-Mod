@@ -35,6 +35,8 @@ public final class BodyModel {
 	// Calibration of "speed 1": degrees per second in the situations the design describes.
 	/** 37.0 to 34.0 in five minutes on a Mid Winter day. */
 	private static final double COOLING = 3.0 / 300;
+	/** However mild the cold, a body that cools loses at least one degree in two minutes. */
+	private static final double SLOWEST_COOLING = 1.0 / 120 / COOLING;
 	/** 37.0 to 40.0 in eight minutes in the midday sun of Mid Summer. */
 	private static final double HEATING = 3.0 / 480;
 	/** Three degrees in one minute. */
@@ -103,7 +105,7 @@ public final class BodyModel {
 
 	private static double coolingSpeed(Surroundings s) {
 		double reference = Settings.BODY_COMFORT_LOW.defaultValue - Settings.AIR_TEMPERATURE[3].defaultValue;
-		double speed = COOLING * Math.clamp((Settings.BODY_COMFORT_LOW.get() - s.airByDay) / reference, 0.4, 2.5) * Settings.BODY_COOLING_SPEED.get();
+		double speed = COOLING * Math.clamp((Settings.BODY_COMFORT_LOW.get() - s.airByDay) / reference, SLOWEST_COOLING, 2.5) * Settings.BODY_COOLING_SPEED.get();
 		if (s.night) {
 			speed *= Settings.BODY_NIGHT_COOLING.get();
 		}

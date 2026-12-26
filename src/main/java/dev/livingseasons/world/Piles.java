@@ -5,6 +5,7 @@ import dev.livingseasons.season.Foliage;
 import dev.livingseasons.season.SeasonView;
 import dev.livingseasons.settings.Settings;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -29,17 +30,47 @@ public final class Piles {
 	private static final double DRIFT_INTERVAL = 240;
 	/** An average pile needs about four days to rot. */
 	private static final double ROT_INTERVAL = 16000;
+	/** A pile this many layers higher than the leaves beside it is a heap. */
+	private static final int HEAP = 3;
+	/** Leaves pushed off a path land at most this many blocks beside it. */
+	private static final int FARTHEST_PUSH = 3;
+	/** From this far beside the middle of a block all its leaves go to the other side. */
+	private static final double BESIDE = 0.35;
+	private static final int MOST_TRAILS = 8192;
 	private static final int MOST_MOVES = 256;
 	private static final int FORGET = 1024;
 	private static final BlockPos.MutableBlockPos AT = new BlockPos.MutableBlockPos();
 	private static final BlockPos.MutableBlockPos TARGET = new BlockPos.MutableBlockPos();
+	private static final BlockPos.MutableBlockPos BELOW = new BlockPos.MutableBlockPos();
 	private static final Int2LongOpenHashMap LAST_STEP = new Int2LongOpenHashMap();
+	/** Blocks that were walked free, with the game time until which no leaves settle there. */
+	private static final Long2LongOpenHashMap TRAILS = new Long2LongOpenHashMap();
 
 	private Piles() {
 	}
 
 	static void clear() {
+		forgetSteps();
+		TRAILS.clear();
+	}
+
+	static void forgetSteps() {
 		LAST_STEP.clear();
+	}
+
+	private static boolean isTrail(ServerLevel level, BlockPos pos) {
+		if (TRAILS.isEmpty()) {
+			return false;
+		}
+		long until = TRAILS.getOrDefault(pos.asLong(), Long.MIN_VALUE);
+		if (until == Long.MIN_VALUE) {
+			return false;
+		}
+		if (level.getGameTime() < until) {
+			return true;
+		}
+		TRAILS.remove(pos.asLong());
+		return false;
 	}
 
 	/** Which pile the leaves of this tree make, or null for evergreens. */
@@ -89,11 +120,16 @@ public final class Piles {
 		return add(level, pos, pile, 1);
 	}
 
-	/** Adds up to this many tracked layers here. False if there is no room for any. */
+	/** Adds up to this many tracked layers here. False if there is no room for any, or somebody has just walked here. */
 	static boolean add(ServerLevel level, BlockPos pos, Block pile, int amount) {
+		return !isTrail(level, pos) && put(level, pos, pile, amount) > 0;
+	}
+
+	/** Adds up to this many tracked layers here and returns how many there was room for. */
+	private static int put(ServerLevel level, BlockPos pos, Block pile, int amount) {
 		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
 		if (chunk == null || !Settings.PILES.on()) {
-			return false;
+			return 0;
 		}
 		BlockState there = chunk.getBlockState(pos);
 		BlockState next;
@@ -101,7 +137,7 @@ public final class Piles {
 		if (ModBlocks.isPile(there)) {
 			int layers = there.getValue(LeafPileBlock.LAYERS);
 			if (layers >= highest) {
-				return false;
+				return 0;
 			}
 			amount = Math.min(amount, highest - layers);
 			next = there.setValue(LeafPileBlock.LAYERS, layers + amount);
@@ -109,28 +145,32 @@ public final class Piles {
 			amount = Math.min(amount, highest);
 			next = pile.defaultBlockState().setValue(LeafPileBlock.LAYERS, amount);
 			if (!next.canSurvive(level, pos)) {
-				return false;
+				return 0;
 			}
 			if (!there.isAir()) {
 				Tracked.of(chunk).setOriginal(pos, there);
 			}
 		} else {
-			return false;
+			return 0;
 		}
 		Tracked tracked = Tracked.of(chunk);
 		Edits.set(level, pos, next);
 		tracked.put(Tracked.PILE, pos, tracked.get(Tracked.PILE, pos) + amount);
 		chunk.markUnsaved();
-		return true;
+		return amount;
 	}
 
 	/** Takes one layer away and brings back the plant underneath when the last one goes. */
 	static void take(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState state) {
+		take(level, chunk, pos, state, 1);
+	}
+
+	private static void take(ServerLevel level, LevelChunk chunk, BlockPos pos, BlockState state, int amount) {
 		Tracked tracked = Tracked.of(chunk);
 		int layers = state.getValue(LeafPileBlock.LAYERS);
-		tracked.put(Tracked.PILE, pos, tracked.get(Tracked.PILE, pos) - 1);
-		if (layers > 1) {
-			Edits.set(level, pos, state.setValue(LeafPileBlock.LAYERS, layers - 1));
+		tracked.put(Tracked.PILE, pos, tracked.get(Tracked.PILE, pos) - amount);
+		if (layers > amount) {
+			Edits.set(level, pos, state.setValue(LeafPileBlock.LAYERS, layers - amount));
 		} else {
 			BlockState original = tracked.takeOriginal(pos);
 			Edits.set(level, pos, original != null && original.canSurvive(level, pos) ? original : Blocks.AIR.defaultBlockState());
@@ -182,8 +222,28 @@ public final class Piles {
 		AT.set(x, y, z);
 		BlockState state = chunk.getBlockState(AT);
 		if (ModBlocks.isPile(state)) {
-			move(level, chunk, AT, state, direction);
+			Direction lower = lower(level, chunk, AT, state.getValue(LeafPileBlock.LAYERS), random);
+			move(level, chunk, AT, state, lower != null ? lower : direction);
 		}
+	}
+
+	/** Wind takes the top off a heap first: the side where the leaves lie clearly lower, or null if there is none. */
+	private static Direction lower(ServerLevel level, LevelChunk chunk, BlockPos pos, int layers, RandomSource random) {
+		int first = random.nextInt(4);
+		for (int i = 0; i < 4; i++) {
+			Direction side = Direction.from2DDataValue(first + i & 3);
+			TARGET.setWithOffset(pos, side);
+			LevelChunk next = level.getChunkSource().getChunkNow(TARGET.getX() >> 4, TARGET.getZ() >> 4);
+			if (next == null || isTrail(level, TARGET)) {
+				continue;
+			}
+			BlockState there = next.getBlockState(TARGET);
+			int height = ModBlocks.isPile(there) ? there.getValue(LeafPileBlock.LAYERS) : there.isAir() || there.is(Tags.SNOW_BURIES) ? 0 : layers;
+			if (layers - height >= HEAP) {
+				return side;
+			}
+		}
+		return null;
 	}
 
 	/** Moves one tracked layer to the next block. Leaves fall over edges but do not climb walls. */
@@ -211,7 +271,7 @@ public final class Piles {
 		return false;
 	}
 
-	/** Somebody walks through a pile and pushes leaves ahead and to both sides, until one layer is left on the path. */
+	/** Somebody walks through a pile and pushes the leaves to both sides, which leaves a clear path. */
 	static void walked(ServerLevel level, BlockPos pos, BlockState state, Entity entity) {
 		if (!Settings.PILE_TRAIL.on()) {
 			return;
@@ -238,15 +298,49 @@ public final class Piles {
 		if (ahead.getAxis().isVertical()) {
 			return;
 		}
-		RandomSource random = level.getRandom();
-		for (int i = Settings.PILE_TRAIL_LAYERS.whole(); i > 0 && ModBlocks.isPile(state) && state.getValue(LeafPileBlock.LAYERS) > 1; i--) {
-			// Mostly to the sides: leaves pushed ahead would only have to be pushed again.
-			int way = random.nextInt(5);
-			Direction side = way == 0 ? ahead : way < 3 ? ahead.getClockWise() : ahead.getCounterClockWise();
-			if (!move(level, chunk, pos, state, side)) {
-				move(level, chunk, pos, state, ahead);
+		int layers = state.getValue(LeafPileBlock.LAYERS);
+		int amount = Math.min(layers, Settings.PILE_TRAIL_LAYERS.whole());
+		Direction right = ahead.getClockWise();
+		// How far the middle of this block is to the right of whoever walks here.
+		double beside = (pos.getX() + 0.5 - entity.getX()) * right.getStepX() + (pos.getZ() + 0.5 - entity.getZ()) * right.getStepZ();
+		int toRight = beside > BESIDE ? amount : beside < -BESIDE ? 0 : Columns.roll(amount / 2.0, level.getRandom());
+		Block pile = state.getBlock();
+		if (amount == layers && Settings.PILE_TRAIL_STAYS.get() > 0) {
+			if (TRAILS.size() >= MOST_TRAILS) {
+				TRAILS.clear();
 			}
-			state = chunk.getBlockState(pos);
+			TRAILS.put(pos.asLong(), time + (long) (Settings.PILE_TRAIL_STAYS.get() * 20));
 		}
+		int left = shove(level, pos, pile, right, toRight, false);
+		left = shove(level, pos, pile, right.getOpposite(), amount - toRight + left, false);
+		left = shove(level, pos, pile, right, left, false);
+		// Between walls, or where paths cross, the leaves have nowhere better to go.
+		left = shove(level, pos, pile, ahead, left, true);
+		if (left < amount) {
+			take(level, chunk, pos, state, amount - left);
+		}
+	}
+
+	/** Spreads leaves over the next blocks to one side and returns how many found no place. */
+	private static int shove(ServerLevel level, BlockPos from, Block pile, Direction side, int amount, boolean anywhere) {
+		TARGET.set(from);
+		for (int block = 0; block < FARTHEST_PUSH && amount > 0; block++) {
+			TARGET.move(side);
+			LevelChunk next = level.getChunkSource().getChunkNow(TARGET.getX() >> 4, TARGET.getZ() >> 4);
+			if (next == null) {
+				break;
+			}
+			BlockState there = next.getBlockState(TARGET);
+			if (!there.isAir() && !there.is(Tags.SNOW_BURIES) && !ModBlocks.isPile(there)) {
+				break;
+			}
+			for (int drop = 0; drop < MAX_DROP && there.isAir() && next.getBlockState(BELOW.setWithOffset(TARGET, Direction.DOWN)).isAir(); drop++) {
+				TARGET.move(Direction.DOWN);
+			}
+			if (anywhere || !isTrail(level, TARGET)) {
+				amount -= put(level, TARGET, pile, amount);
+			}
+		}
+		return amount;
 	}
 }

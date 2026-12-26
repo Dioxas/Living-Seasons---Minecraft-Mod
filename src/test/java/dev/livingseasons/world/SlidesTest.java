@@ -35,6 +35,11 @@ class SlidesTest {
 			return amount;
 		}
 
+		@Override
+		public boolean firm(int x, int z) {
+			return true;
+		}
+
 		int total() {
 			int sum = 0;
 			for (int[] row : snow) {
@@ -54,7 +59,7 @@ class SlidesTest {
 		int moves = 0;
 		int steps = 0;
 		while (!slides.isEmpty()) {
-			if (slides.step(field, difference, loose, amount, LIMIT)) {
+			if (slides.step(field, difference, loose, amount, 0, LIMIT)) {
 				moves++;
 			}
 			assertTrue(++steps < 5_000_000, "the queue must empty");
@@ -124,6 +129,65 @@ class SlidesTest {
 			slides.check(31, z, LIMIT);
 		}
 		assertEquals(0, settle(slides, field));
+	}
+
+	/** A hillside of two blocks per column that ends in a plain at x 24, with the same snow everywhere. */
+	private static Field hillside(int layers) {
+		Field field = new Field();
+		for (int x = 0; x < SIZE; x++) {
+			java.util.Arrays.fill(field.ground[x], Math.max(0, 24 - x) * 16);
+			java.util.Arrays.fill(field.snow[x], layers);
+		}
+		return field;
+	}
+
+	private static int avalanche(Slides slides, Field field, int radius) {
+		int moves = 0;
+		int ticks = 0;
+		while (!slides.isEmpty()) {
+			slides.advance(field, LIMIT);
+			for (int n = slides.running(); n > 0; n--) {
+				moves += slides.flow(field, 1, 3, LIMIT) ? 1 : 0;
+			}
+			slides.step(field, 13, 13, 8, radius, LIMIT);
+			assertTrue(++ticks < 100_000, "an avalanche must end");
+		}
+		return moves;
+	}
+
+	@Test
+	void oneSlideThatSetsOffTheNextBringsDownTheSlope() {
+		Field field = hillside(12);
+		field.snow[10][32]++;
+		int before = field.total();
+		Slides slides = new Slides();
+		slides.check(10, 32, LIMIT);
+		assertTrue(avalanche(slides, field, 24) > 100);
+		assertEquals(before, field.total());
+		// Further down the debris already covers the slope.
+		for (int x = 8; x < 20; x++) {
+			for (int z = 28; z <= 36; z++) {
+				assertTrue(field.snow[x][z] <= 3, "left on the slope at " + x + " " + z + ": " + field.snow[x][z]);
+			}
+		}
+		// The debris is highest at the foot of the hill and gets lower towards the plain without a wall.
+		assertTrue(field.snow[24][32] > 20, "at the foot: " + field.snow[24][32]);
+		for (int x = 24; x < SIZE - 1; x++) {
+			assertTrue(field.snow[x + 1][32] <= field.snow[x][32] + 2 && field.snow[x][32] - field.snow[x + 1][32] <= 3, "debris at " + x);
+		}
+	}
+
+	@Test
+	void flatGroundAndSwitchedOffAvalanchesOnlySlideInLumps() {
+		Field field = hillside(12);
+		field.snow[10][32]++;
+		Slides slides = new Slides();
+		slides.check(10, 32, LIMIT);
+		assertEquals(0, avalanche(slides, field, 0));
+		field = new Field();
+		field.snow[32][32] = 500;
+		slides.check(32, 32, LIMIT);
+		assertEquals(0, avalanche(slides, field, 24));
 	}
 
 	@Test

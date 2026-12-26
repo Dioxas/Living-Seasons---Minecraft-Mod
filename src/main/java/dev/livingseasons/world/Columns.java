@@ -65,12 +65,13 @@ public final class Columns {
 		boolean go(ServerLevel level, LevelChunk chunk, long deadline) {
 			SnowCover.startTurn();
 			RandomSource random = level.getRandom();
+			Surroundings around = Surroundings.of(level, chunk);
 			while (done < visits) {
 				if (done % COLUMNS == 0) {
 					offset = random.nextInt(COLUMNS);
 				}
 				int at = done++ * STRIDE + offset & COLUMNS - 1;
-				column(level, chunk, chunk.getPos().getBlockX(at & 15), chunk.getPos().getBlockZ(at >> 4), random, days);
+				column(level, chunk, around, chunk.getPos().getBlockX(at & 15), chunk.getPos().getBlockZ(at >> 4), random, days);
 				if (System.nanoTime() - deadline >= 0) {
 					return done == visits;
 				}
@@ -86,11 +87,11 @@ public final class Columns {
 	/** A single visit outside of a turn. */
 	public static void visit(ServerLevel level, LevelChunk chunk, int x, int z, RandomSource random, double days) {
 		SnowCover.startTurn();
-		column(level, chunk, x, z, random, days);
+		column(level, chunk, Surroundings.of(level, chunk), x, z, random, days);
 	}
 
 	/** Everything that can happen to one column. */
-	private static void column(ServerLevel level, LevelChunk chunk, int x, int z, RandomSource random, double days) {
+	private static void column(ServerLevel level, LevelChunk chunk, Surroundings around, int x, int z, RandomSource random, double days) {
 		int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
 		if (top < level.getMinY()) {
 			return;
@@ -100,8 +101,7 @@ public final class Columns {
 		BlockState ground = chunk.getBlockState(GROUND);
 		BlockState above = chunk.getBlockState(ABOVE);
 		Holder<Biome> biome = biome(chunk, x, top + 1, z);
-		double year = SeasonView.SERVER.year;
-		double air = Climate.airTemperature(year, biome, top + 1, level.getSeaLevel());
+		double air = around.air(Surroundings.column(x, z), SeasonView.SERVER.year, top + 1, level.getSeaLevel());
 		Climate climate = Climate.behaviour(biome);
 		boolean raining = level.isRaining();
 		boolean allYear = Climate.isSnowyAllYear(biome);
@@ -116,7 +116,7 @@ public final class Columns {
 
 		FluidState fluid = ground.getFluidState();
 		if (!fluid.isEmpty() || LakeIce.stage(ground) > 0) {
-			water(level, chunk, ground, above, biome, climate, air, allYear, days, random);
+			water(level, chunk, around, ground, above, biome, air, days, random);
 			return;
 		}
 		if (ground.getBlock() instanceof LeavesBlock) {
@@ -124,7 +124,7 @@ public final class Columns {
 				Piles.fall(level, chunk, ground, x, top, z, days, random);
 			}
 			Plants.underTree(level, chunk, x, top, z, days, random);
-			beneath(level, chunk, x, z, climate, air, allYear, raining, days, random);
+			beneath(level, chunk, around, x, z, climate, air, raining, days, random);
 			return;
 		}
 		if (Roofs.isRoof(ground)) {
@@ -144,7 +144,7 @@ public final class Columns {
 	}
 
 	/** What winter left on the ground below a tree goes away there too, although the leaves are back. Nothing new comes. */
-	private static void beneath(ServerLevel level, LevelChunk chunk, int x, int z, Climate climate, double air, boolean allYear, boolean raining,
+	private static void beneath(ServerLevel level, LevelChunk chunk, Surroundings around, int x, int z, Climate climate, double air, boolean raining,
 			double days, RandomSource random) {
 		int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
 		BlockState ground = chunk.getBlockState(GROUND.set(x, y, z));
@@ -159,7 +159,7 @@ public final class Columns {
 			Plants.flowers(level, chunk, ABOVE, ground, above, air, days, random);
 		}
 		if (LakeIce.stage(ground) > 0) {
-			LakeIce.visit(level, chunk, GROUND, ground, air, climate.canFreezeLakes() && !allYear, days, random);
+			LakeIce.visit(level, chunk, around, GROUND, ground, air, days, random);
 		} else if (ground.is(ModBlocks.RIVER_SWELL)) {
 			Rivers.visit(level, chunk, GROUND, ground, days, random);
 		} else if (ground.is(ModBlocks.DRY_GRASS)) {
@@ -236,8 +236,8 @@ public final class Columns {
 		}
 	}
 
-	private static void water(ServerLevel level, LevelChunk chunk, BlockState ground, BlockState above, Holder<Biome> biome, Climate climate,
-			double air, boolean allYear, double days, RandomSource random) {
+	private static void water(ServerLevel level, LevelChunk chunk, Surroundings around, BlockState ground, BlockState above, Holder<Biome> biome,
+			double air, double days, RandomSource random) {
 		if (biome.is(BiomeTags.IS_RIVER)) {
 			if (ground.is(ModBlocks.RIVER_SWELL)) {
 				Rivers.visit(level, chunk, GROUND, ground, days, random);
@@ -250,8 +250,7 @@ public final class Columns {
 			Rivers.visit(level, chunk, GROUND, ground, days, random);
 			return;
 		}
-		boolean mayFreeze = climate.canFreezeLakes() && !allYear;
-		LakeIce.visit(level, chunk, GROUND, ground, air, mayFreeze, days, random);
+		LakeIce.visit(level, chunk, around, GROUND, ground, air, days, random);
 		if (air > Settings.DROUGHT_WARM.get() && LakeIce.isPlainWater(ground)) {
 			Drought.evaporate(level, chunk, GROUND, days, random);
 		}

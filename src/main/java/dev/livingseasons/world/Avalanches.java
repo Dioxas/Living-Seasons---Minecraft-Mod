@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 
@@ -21,6 +22,8 @@ import net.minecraft.world.phys.HitResult;
 public final class Avalanches {
 	private static final int CALM_DOWN = 20;
 	private static final int EFFECT_INTERVAL = 12;
+	/** One in this many moves of an avalanche throws up a little snow. */
+	private static final int DUST_EVERY = 24;
 	private static final Slides SLIDES = new Slides();
 	/** Layers that slid recently in each 16x16 area. */
 	private static final Long2IntOpenHashMap RECENT = new Long2IntOpenHashMap();
@@ -52,6 +55,12 @@ public final class Avalanches {
 				SnowCover.remove(level, chunk, fromX, fromZ, moved);
 			}
 			return moved;
+		}
+
+		@Override
+		public boolean firm(int x, int z) {
+			return load(x, z) && chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15)
+					== chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
 		}
 	};
 
@@ -109,17 +118,33 @@ public final class Avalanches {
 		int minLoose = Settings.AVALANCHE_LOOSE.whole();
 		int amount = Settings.AVALANCHE_AMOUNT.whole();
 		int limit = Settings.QUEUE_LIMIT.whole();
+		int radius = Settings.AVALANCHE_FLOW.on() ? Settings.AVALANCHE_RADIUS.whole() : 0;
 		boolean slid = false;
-		while (left > 0 && !SLIDES.isEmpty() && Work.hasTime(start)) {
-			if (SLIDES.step(WORLD, difference, minLoose, amount, limit)) {
-				left -= SLIDES.moved;
+		boolean flowed = SLIDES.isAvalanche();
+		if (flowed) {
+			SLIDES.advance(WORLD, limit);
+			int keep = Settings.AVALANCHE_KEEP.whole();
+			int slope = Settings.AVALANCHE_SLOPE.whole();
+			// Every column moves at most once per tick, so the snow can be seen running down.
+			for (int n = SLIDES.running(); n > 0 && left > 0 && Work.hasTime(start); n--) {
+				if (SLIDES.flow(WORLD, keep, slope, limit)) {
+					slid = true;
+					if (left-- % DUST_EVERY == 0) {
+						dust();
+					}
+				}
+			}
+		}
+		while (left > 0 && SLIDES.hasSteps() && Work.hasTime(start)) {
+			if (SLIDES.step(WORLD, difference, minLoose, amount, radius, limit)) {
+				left--;
 				slid = true;
 				RECENT.addTo(BlockPos.asLong(SLIDES.toX >> 4, 0, SLIDES.toZ >> 4), SLIDES.moved);
 			}
 		}
 		long time = level.getGameTime();
 		if (slid && time - lastEffect >= EFFECT_INTERVAL
-				&& RECENT.get(BlockPos.asLong(SLIDES.toX >> 4, 0, SLIDES.toZ >> 4)) >= Settings.AVALANCHE_LARGE.whole()) {
+				&& (flowed || RECENT.get(BlockPos.asLong(SLIDES.toX >> 4, 0, SLIDES.toZ >> 4)) >= Settings.AVALANCHE_LARGE.whole())) {
 			lastEffect = time;
 			rumble();
 		}
@@ -138,6 +163,16 @@ public final class Avalanches {
 		Work.book(Work.System.AVALANCHES, start);
 	}
 
+	/** Lets as much snow fall on a column as it takes to bring it down. */
+	public static void start(ServerLevel world, int x, int z) {
+		LevelChunk target = world.getChunkSource().getChunkNow(x >> 4, z >> 4);
+		if (target != null) {
+			SnowCover.startTurn();
+			SnowCover.add(world, target, x, z, Settings.AVALANCHE_LOOSE.whole() + Settings.AVALANCHE_AMOUNT.whole(), false);
+			check(x, z);
+		}
+	}
+
 	/** A snowball landed: a small chance of one more layer, which may be the one that is too much. */
 	public static void snowball(ServerLevel world, HitResult hit) {
 		if (world.dimension() != Level.OVERWORLD || !Settings.SNOWBALL_LAYER.on()
@@ -150,6 +185,15 @@ public final class Avalanches {
 		if (target != null && Math.abs(SnowCover.surface(target, x, z, CURSOR) / 8.0 - hit.getLocation().y) < 2
 				&& SnowCover.add(world, target, x, z, 1, false) > 0) {
 			check(x, z);
+		}
+	}
+
+	private static void dust() {
+		int x = SLIDES.toX;
+		int z = SLIDES.toZ;
+		if (load(x, z)) {
+			SnowCover.surface(chunk, x, z, CURSOR);
+			level.sendParticles(ParticleTypes.CLOUD, x + 0.5, CURSOR.getY() + 0.8, z + 0.5, 3, 0.8, 0.4, 0.8, 0.03);
 		}
 	}
 

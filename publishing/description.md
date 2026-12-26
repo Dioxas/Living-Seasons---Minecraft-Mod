@@ -1,6 +1,6 @@
 # Living Seasons
 
-**Play how you want.** Living Seasons brings four seasons to the Overworld, and every part of it is yours to change. There are 340 settings on a clear in-game screen: snow, avalanches, body temperature, wildfires, leaf piles, all of it. Make a value gentler or harsher, switch a mechanic off, and put everything back to default with one click. Changes work at once, in the world you are playing.
+**Play how you want.** Living Seasons brings four seasons to the Overworld, and every part of it is yours to change. There are 346 settings on a clear in-game screen: snow, avalanches, body temperature, wildfires, leaf piles, all of it. Make a value gentler or harsher, switch a mechanic off, and put everything back to default with one click. Changes work at once, in the world you are playing.
 
 *[Screenshot: settings screen]*
 
@@ -23,9 +23,9 @@ A season lasts 18 days and has an early, a middle and a late stage, so nothing c
 
 **Summer.** Long days and little rain. Patches of dry grass spread, ponds left by the thaw dry up, the sun makes you hot, and one spark in dry grass can become a wildfire. Burned grass recovers, and plants grow faster on it.
 
-**Autumn.** Trees turn, starting on the mountaintops. Then the leaves fall, block by block, and gather in piles that drift with the wind and give way when you walk through them. Fog, mushrooms, and a last big harvest.
+**Autumn.** Trees turn, starting on the mountaintops. Then the leaves fall, block by block, and cover the forest floor. They drift with the wind, and walking opens a clear path. Fog, mushrooms, and a last big harvest.
 
-**Winter.** Snow has no height limit. Steep slopes slide, flat roofs far from a wall can give in, lakes freeze from the shore. Thin ice breaks under you. Blizzards take your sight and your warmth. Crops need a greenhouse with a glass roof and a heat source.
+**Winter.** Snow has no height limit. One slide too many brings down a whole slope, flat roofs far from a wall can give in, lakes freeze from the shore. Thin ice breaks under you. Blizzards take your sight and your warmth. Crops need a greenhouse with a glass roof and a heat source.
 
 Deserts, jungles, oceans, taigas and mountains each have their own version of the year. The calendar tells you which seasons matter where you stand. The calendar tells you which seasons matter where you stand.
 
